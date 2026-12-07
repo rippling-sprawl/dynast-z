@@ -307,8 +307,10 @@
 .pp-notes b { color: var(--text-2); font-weight: 650; }
 .pp-notes i { font-style: normal; color: var(--text-2); }
 
-/* The top 20 before a pick: defense-vs-players' table, at its own height. */
-.pp-best-scroll { max-height: none; min-height: 0; }
+/* The top 20 before a pick and the Defense tab: defense-vs-players' table,
+ * at its own height. The page scrolls, not the box. */
+.pp-best-scroll,
+#defp .dvp-scroll { max-height: none; min-height: 0; }
 .pp-best td { padding-top: 4px; padding-bottom: 4px; }
 .pp-best img { width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px; }
 .pp-best-rank { color: var(--text-4); }

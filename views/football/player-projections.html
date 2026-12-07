@@ -570,16 +570,23 @@
       return c && c.teams && c.teams[team] ? { team: c.teams[team], opp: c.teams[opp], player_id: id } : null;
     }
 
+    function fetchInputs(d) {
+      return Promise.all([defDoc(d), propsFor(d), contextFor(d)]).then(function (res) {
+        return { d: d, defDoc: res[0], props: res[1], ctx: res[2] };
+      });
+    }
+
+    // load() brings the first defense's inputs in with his logs, so the
+    // page draws at once; only a new defense picked after waits here.
     function renderProj(d) {
       var token = ++projToken;
-      if (modelDef !== d) {
-        inputs = null;
-        proj.innerHTML = '<p class="sched-empty">Projecting against ' + esc(d) + '…</p>';
-        defp.innerHTML = '<p class="sched-empty">Loading the ' + esc(d) + ' defense…</p>';
-      }
-      Promise.all([defDoc(d), propsFor(d), contextFor(d)]).then(function (res) {
+      if (inputs && inputs.d === d) { rebuild(); return; }
+      inputs = null;
+      proj.innerHTML = '<p class="sched-empty">Projecting against ' + esc(d) + '…</p>';
+      defp.innerHTML = '<p class="sched-empty">Loading the ' + esc(d) + ' defense…</p>';
+      fetchInputs(d).then(function (inp) {
         if (token !== projToken || !doc) return;
-        inputs = { d: d, defDoc: res[0], props: res[1], ctx: res[2] };
+        inputs = inp;
         rebuild();
       });
     }
@@ -887,8 +894,10 @@
         showTop();
         return;
       }
-      renderHead();
-      board.innerHTML = '<p class="sched-empty">Loading ' + esc(player.name) + '\'s game logs…</p>';
+      // One message until his logs, the projection's inputs and the Adjust
+      // role are all in, then the whole page at once — head included.
+      who.hidden = true;
+      board.innerHTML = '<p class="sched-empty">Loading ' + esc(player.name) + '…</p>';
       var q = new URLSearchParams({ name: player.name, pos: player.pos, team: player.team });
       fetch('/api/player-projections?' + q.toString())
         .then(function (r) {
@@ -900,12 +909,18 @@
         .then(function (d) {
           if (token !== loadToken) return;
           doc = d;
-          syncDef();
-          writeParams();
-          render();
+          var opp = defense();
+          return Promise.all([opp ? fetchInputs(opp) : null, adjustable]).then(function (res) {
+            if (token !== loadToken) return;
+            inputs = res[0];
+            syncDef();
+            writeParams();
+            render();
+          });
         })
         .catch(function (e) {
           if (token !== loadToken) return;
+          renderHead();
           board.innerHTML = '<p class="sched-empty">Error: ' + esc(e.message) + '</p>';
         });
     }
@@ -981,7 +996,8 @@
 
     // Only an admin or editor gets the Adjust controls, and the server says
     // which: a role granted since sign-in is not in the browser yet.
-    if (isLoggedIn()) {
+    // load() waits on it, so the Adjust controls come with the card.
+    var adjustable = !isLoggedIn() ? Promise.resolve() :
       fetch('/api/player-projections?can_adjust=1', { headers: { 'X-User-Id': getUser().user_id } })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
@@ -989,7 +1005,6 @@
           if (canAdjust && model && !model.error) drawProj();
         })
         .catch(function () {});
-    }
 
     Promise.all([schedLoad(season), loadPlayers()]).then(function (res) {
       sched = res[0];
