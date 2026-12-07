@@ -105,10 +105,27 @@
 
     // A game opens with one full-width row carrying the week and opponent.
     // Within it each position is a narrow column cell spanning its players'
-    // rows, its label turned on its side. A bye is a thin row of its own
-    // wherever the regular-season weeks skip one. The labels are sticky so
-    // they stay in view on a horizontal scroll.
-    var lastGame = null, lastPos = null, lastWeek = null;
+    // rows, its label turned on its side. A regular-season week with no rows
+    // is a thin row of its own: a bye when the defense had no game, No
+    // Qualifiers when it played but the filters left nobody. The labels are
+    // sticky so they stay in view on a horizontal scroll.
+    var regWeeks = {}, maxWk = -Infinity, minWk = Infinity;
+    doc.games.forEach(function (g) {
+      if (g.postseason) return;
+      regWeeks[g.week] = true;
+      maxWk = Math.max(maxWk, g.week);
+      minWk = Math.min(minWk, g.week);
+    });
+    // The weeks strictly between hi and lo, latest first.
+    function skipped(hi, lo) {
+      var out = '';
+      for (var w = hi - 1; w > lo; w--) {
+        out += '<tr class="dvp-bye"><th colspan="' + cols + '"><span class="dvp-label">Wk ' + w + ' &middot; ' +
+          (regWeeks[w] ? 'No Qualifiers' : 'Bye') + '</span></th></tr>';
+      }
+      return out;
+    }
+    var lastGame = null, lastPos = null, lastWeek = null, drewReg = false;
     var span = {};
     rows.forEach(function (r) { var k = r.game_id + '|' + r.pos; span[k] = (span[k] || 0) + 1; });
     var body = rows.map(function (r) {
@@ -116,11 +133,11 @@
       if (r.game_id !== lastGame) {
         var g = byGame[r.game_id];
         // Games run latest first, so a skipped week sits between this game's
-        // week and the one before it in the list.
-        if (lastWeek != null && g && !g.postseason) {
-          for (var w = lastWeek - 1; w > g.week; w--) {
-            out += '<tr class="dvp-bye"><th colspan="' + cols + '"><span class="dvp-label">Wk ' + w + ' &middot; Bye</span></th></tr>';
-          }
+        // week and the one before it in the list — or, for the first one
+        // drawn, between it and the defense's latest game.
+        if (g && !g.postseason) {
+          out += skipped(drewReg ? lastWeek : maxWk + 1, g.week);
+          drewReg = true;
         }
         lastWeek = g && !g.postseason ? g.week : null;
         // The opponent is its logo alone; @ / vs still says home or away.
@@ -145,7 +162,10 @@
         (showRec ? num(r.targets, false, true) + num(r.rec) + num(r.rec_yds) + num(r.rec_td) + num(r.rec_lng) : '') +
         (showTot ? num(r.tot_yds, true, true) + num(r.tot_td, true) : '') +
         '</tr>';
-    }).join('') || '<tr><td class="dvp-none" colspan="' + cols + '">No players match these filters.</td></tr>';
+    }).join('');
+    // Down to week 1, for weeks after the last game drawn.
+    if (drewReg) body += skipped(lastWeek, minWk - 1);
+    if (!rows.length) body = '<tr><td class="dvp-none" colspan="' + cols + '">No players match these filters.</td></tr>';
 
     var c = { cols: cols, showPos: showPos, showPass: showPass, showRush: showRush, showRec: showRec, showTot: showTot };
     var opening = lead ? lead(c) : '';
