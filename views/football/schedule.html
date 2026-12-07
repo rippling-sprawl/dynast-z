@@ -92,10 +92,9 @@
      * reload in the URL. */
 
     var doc = null;
-    /* Scores, spreads and totals for the season in view, keyed by game id —
-     * /api/game-odds, fetched alongside the fixture list rather than with it.
-     * Empty until it lands and empty for ever if it never does, which is the
-     * page as it was before it carried a line. */
+    /* Scores, spreads and totals for the view on screen, keyed by game id —
+     * /api/game-odds, scoped to that week or team (see scope()). Empty if it
+     * never lands, which is the page as it was before it carried a line. */
     var live = {};
     // The week the clock is in, for the season in view — and null for a season
     // that has already finished, which has no current week to be in. It decides
@@ -226,7 +225,7 @@
         var v = opt.getAttribute('data-week');
         state.week = v === 'all' ? 'all' : Number(v);
         closeDropdown(weekDd, true);
-        apply();
+        show();
       });
 
       // Picking a team means looking for that team, and a team plays once a
@@ -241,7 +240,7 @@
         state.team = state.team === abbr ? '' : abbr;
         if (state.team) state.week = 'all';
         closeDropdown(teamDd, true);
-        apply();
+        show();
       });
 
       // The team survives a season change — comparing a team's two seasons is
@@ -263,73 +262,103 @@
           load(SCHED_CURRENT_SEASON, false);
         } else {
           state.week = defaultWeek();
-          apply();
+          show();
         }
       });
     }
 
-    function apply() {
+    /* The lines a view needs, and no more: a week is one week's games, a team
+     * is that team's season, and only the all-weeks board asks for the whole
+     * season. A week with a team picked is still one week — the team's game is
+     * in it. */
+    function scope() {
+      if (state.week !== 'all') return { week: state.week };
+      return state.team ? { team: state.team } : {};
+    }
+
+    // Bumped by every show() and load(), so whichever answer lands last is
+    // never let overwrite the screen with a question the reader no longer has
+    // open — a week picked while the previous week's lines are in the air.
+    var loadToken = 0;
+
+    /* The one way anything reaches the list — the first load, every pick, a
+     * tab coming back into view, a restored page. All of them draw exactly
+     * once, after the view's lines are in hand, so the first paint is the
+     * same filtered, reordered, odds-applied board a pick would give and never
+     * a fixtures-only pass that reshuffles when the scores arrive.
+     *
+     * The controls and the URL follow the pick at once; the board follows its
+     * data. Until that lands the board being replaced stays up, dimmed — or,
+     * on the first load, the loading line the markup ships with. A view whose
+     * lines are already held (a week visited before, or any settled one)
+     * draws in the same tick. */
+    function show() {
+      var token = ++loadToken;
       syncFilters();
       resetBtn.hidden = state.season === SCHED_CURRENT_SEASON &&
         state.week === nowWeek && !state.team;
+      writeParams();
+      // A finished week — or a finished team season — is in the committed file
+      // with its scores, and drawn from that alone: no request, same tick.
+      if (schedScopeFinal(doc, scope())) {
+        live = {};
+        render();
+        return;
+      }
+      listEl.classList.add('is-loading');
+      schedLoadLines(state.season, scope()).then(function (byId) {
+        if (token !== loadToken) return;
+        live = byId;
+        render();
+      });
+    }
+
+    function render() {
       var html = state.week === 'all'
         ? schedRenderAll(doc, { team: state.team, lines: live })
         : schedRenderWeek(doc, state.week, { team: state.team, lines: live });
       // Below the schedule, not above it: the games are what was asked for and
       // the links are where to go next.
       listEl.innerHTML = html + (state.team ? schedTeamLinks(doc, state.team) : '');
-      writeParams();
+      listEl.classList.remove('is-loading');
     }
 
-    /* Only used to catch a tab back up on its lines once it is already fully
-     * drawn (see the visibilitychange handler below) — the initial draw waits
-     * for both the fixture list and the lines together, so what lands on
-     * screen is always the filtered, reordered, odds-applied result and never
-     * a pass missing one of the three.
-     *
-     * The season guard is the reader having moved on: they can pick 2025 while
-     * 2026's lines are still in the air, and a late answer must not repaint
-     * the season they left. */
-    function loadLines(season) {
-      schedLoadLines(season).then(function (byId) {
-        if (state.season !== season) return;
-        live = byId;
-        apply();
-      });
+    // Before anything loads: the week the URL asks for, so the control does not
+    // open on the markup's placeholder and then change its mind. A URL with no
+    // week leaves it on "Week" — which week is "now" is the file's to say.
+    function presetLabels() {
+      var w = new URLSearchParams(location.search).get('week');
+      weekBtn.querySelector('.dd-value').textContent =
+        w === 'all' ? 'All weeks' : (/^[0-9]{1,2}$/.test(w || '') ? 'Week ' + w : 'Week');
+      seasonBtn.querySelector('.dd-value').textContent = String(state.season);
     }
-
-    // Guards against two load()s in flight at once — a season picked while
-    // the previous pick is still loading — so whichever finishes last is not
-    // let overwrite the screen with an answer to a question the reader no
-    // longer has open.
-    var loadToken = 0;
 
     /* `fromParams` is the first load only: an explicit ?week=/?team= is the
      * reader arriving with a question already asked, and it outranks the
      * defaults. A season picked from the menu is a question asked here, and
      * carrying the old URL's week into it would be answering the wrong one.
      *
-     * The fixture list and its lines are fetched together and drawn together:
-     * schedLoadLines never rejects (a dead odds API resolves to an empty map,
-     * not an error), so waiting on both costs nothing when lines are down and
-     * means the one paint that happens is already filtered, reordered and
-     * odds-applied — never a rows-only pass followed by a second repaint. */
+     * Only the fixture list is loaded here — it is what decides which week is
+     * "now" and which weeks and teams the controls offer. The lines are the
+     * view's, and show() fetches them the same way for this first draw as for
+     * every pick after it. */
     function load(season, fromParams) {
       var token = ++loadToken;
-      listEl.innerHTML = '<p class="sched-empty">Loading schedule…</p>';
-      Promise.all([schedLoad(season), schedLoadLines(season)]).then(function (results) {
+      if (!doc) listEl.innerHTML = '<p class="sched-empty">Loading schedule…</p>';
+      else listEl.classList.add('is-loading');
+      schedLoad(season).then(function (d) {
         if (token !== loadToken) return;
-        doc = results[0];
-        live = results[1];
+        doc = d;
         state.season = season;
         nowWeek = season === SCHED_CURRENT_SEASON ? schedCurrentWeek(doc) : null;
         state.week = state.team ? 'all' : defaultWeek();
 
         if (fromParams) readParams();
         refreshPanels();
-        apply();
+        show();
       }).catch(function (e) {
         if (token !== loadToken) return;
+        listEl.classList.remove('is-loading');
         listEl.innerHTML = '<p class="sched-empty">Error: ' + esc(e.message) + '</p>';
       });
     }
@@ -348,14 +377,12 @@
      * would reset them to the defaults for the season. */
     function restore() {
       schedInvalidate();
-      var season = state.season;
       var token = ++loadToken;
-      Promise.all([schedLoad(season), schedLoadLines(season)]).then(function (results) {
+      schedLoad(state.season).then(function (d) {
         if (token !== loadToken) return;
-        doc = results[0];
-        live = results[1];
+        doc = d;
         refreshPanels();
-        apply();
+        show();
       }).catch(function () {
         // Offline, most likely. What is on the page is stale but readable, and
         // wiping it for an error message trades one wrong thing for a worse one.
@@ -387,10 +414,11 @@
       if (Date.now() - refreshedAt < REFRESH_FLOOR_MS) return;
       refreshedAt = Date.now();
       schedInvalidateLines();
-      loadLines(state.season);
+      show();
     });
 
     state.season = readSeasonParam();
+    presetLabels();
     wireFilters();
     load(state.season, true);
   })();

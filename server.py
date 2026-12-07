@@ -2154,17 +2154,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             api = game_odds_api()
             try:
                 if not game_id:
-                    # The listing's filters, same validation as the function:
-                    # /football/schedule asks for one season with ?lines=1, and
-                    # a value that is not a number is dropped rather than
-                    # 400ing — see load_index().
-                    season = (query.get("season") or [""])[0].strip()
-                    week = (query.get("week") or [""])[0].strip()
-                    self._json_response(200, api.load_index(
-                        season=int(season) if api.SEASON_RE.match(season) else None,
-                        week=int(week) if api.WEEK_RE.match(week) else None,
-                        lines=(query.get("lines") or [""])[0].strip()
-                        in ("1", "true", "yes")))
+                    # The listing's filters, parsed by the function's own
+                    # helper: /football/schedule asks for the week or team in
+                    # view with ?lines=1 — see load_index().
+                    self._json_response(
+                        200, api.load_index(**api.parse_index_query(query)))
                 elif not api.GAME_ID_RE.match(game_id):
                     self._json_response(400, {"error": "game must be a numeric game id"})
                 else:

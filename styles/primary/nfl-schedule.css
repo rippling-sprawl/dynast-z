@@ -380,3 +380,11 @@
   border-color: var(--vi-gold);
   background: var(--vi-gold-soft);
 }
+
+/* --- A view on its way ----------------------------------------------------
+ * Every week and team pick fetches that view's lines before it draws, and the
+ * board it is replacing stays up until then rather than blanking — dimmed, so
+ * the reader can see the pick was taken. See show() in the page's script. */
+
+#list { transition: opacity 120ms ease; }
+#list.is-loading { opacity: 0.45; pointer-events: none; }

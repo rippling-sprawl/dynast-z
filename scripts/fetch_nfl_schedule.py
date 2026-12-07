@@ -57,6 +57,13 @@ change (flex), but on a timescale of weeks; a final score never does. Re-run
 this script when a week gets flexed, and once after a season ends to fill in the
 last of its scores — after that its file is static forever.
 
+In season, re-run it weekly (Tuesday, once Monday night is final) with --record.
+/football/schedule draws any week whose every game is scored here straight from
+this file, with no /api/game-odds request at all (schedScopeFinal in
+scripts/components/nfl-schedule.js), so every week this file has caught up on
+is a week that loads instantly. --record matters: the default mode replays the
+cassette from the last run, which has none of the scores since.
+
 Kickoff slots
 -------------
 Every game is bucketed into `regular` or `odd`, in US Eastern — the timezone the
@@ -83,6 +90,7 @@ Usage:
     python3 scripts/fetch_nfl_schedule.py              # current season
     python3 scripts/fetch_nfl_schedule.py --season 2026
     python3 scripts/fetch_nfl_schedule.py --season 2025   # last season, with scores
+    python3 scripts/fetch_nfl_schedule.py --season 2026 --record   # weekly, in season
 
     # validate against the file already on disk; writes nothing
     python3 scripts/fetch_nfl_schedule.py --season 2026 --compare

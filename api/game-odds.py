@@ -4,10 +4,10 @@
 GET  /api/game-odds              -> {"games": {id: {...summary...}}}
 GET  /api/game-odds?game=<id>    -> the full bundle for that game
 
-The listing takes `season` and `week` to narrow it, and `lines=1` to add each
-game's score and its spread/total to the summary -- what /football/schedule
-needs to render a week's board without opening a single bundle. See
-load_index().
+The listing takes `season`, `week` and `team` to narrow it, and `lines=1` to
+add each game's score and its spread/total to the summary -- what
+/football/schedule needs to render a week's board without opening a single
+bundle. See load_index().
 
 Both public: this is the data /football/schedule/game/<id> renders, and that
 page is public. The page route carries the id as a path segment; this endpoint
@@ -47,7 +47,11 @@ and a game page polls itself for as long as it is open. Read the etag, and read
 the data only when it is one this instance has not already rendered.
 
 The listing is the exception: it carries no odds, only which games exist, so it
-is cheap to rebuild and does not need a validator at all.
+is cheap to rebuild and does not need a validator at all. What it does get is a
+"settled" answer: a listing whose every game is final will never say anything
+different, so it is memoised per warm instance and cached at Vercel's edge (see
+SETTLED_TTL) -- a finished week costs the database one read a day, not one per
+reader.
 """
 from http.server import BaseHTTPRequestHandler
 import json
@@ -56,6 +60,7 @@ import re
 import sys
 import urllib.error
 import urllib.parse
+import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -97,6 +102,19 @@ LINE_BOOKS = ("draftkings", "fanduel", "betmgm", "caesars", "fanatics", "betrive
 # reaches a PostgREST filter, which is the same reason GAME_ID_RE exists above.
 SEASON_RE = re.compile(r"^[0-9]{4}$")
 WEEK_RE = re.compile(r"^[0-9]{1,2}$")
+TEAM_RE = re.compile(r"^[A-Z]{2,3}$")
+
+# How long a settled listing -- every game in it final -- is held, both in the
+# warm-instance memo below and at the edge. A final score does not move; the
+# day is there for the one thing that can still change a finished week, a game
+# whose bundle was never captured and is backfilled later, which would
+# otherwise be missing from that week for good.
+SETTLED_TTL = 86400
+
+# Warm-instance memo for settled listings, keyed by the query's filters ->
+# (stored_at, index). Unsettled listings are never memoised: a week with one
+# game still to play is the week whose lines are moving.
+_INDEX_MEMO = {}
 
 # Warm-instance memo, keyed by game id -> (etag, bundle-json-bytes). A Vercel
 # instance handling several requests for the same game skips both the round trip
@@ -218,27 +236,55 @@ def score_of(score):
     return [away, home]
 
 
-def load_index(season=None, week=None, lines=False):
-    """-> {"games": {"<id>": {...}}, "updated_at": ...}
+def parse_index_query(params):
+    """-> load_index()'s kwargs from a parsed query string. Shared with
+    server.py so dev and prod validate the listing's filters identically.
+
+    An unparseable filter is dropped rather than 400ing: the listing's contract
+    is "every game we have, narrowed if you asked", and a wider answer is still
+    a correct one. A malformed value never reaches the query either way."""
+    def one(name):
+        return (params.get(name) or [""])[0].strip()
+    season, week, team = one("season"), one("week"), one("team").upper()
+    return {
+        "season": int(season) if SEASON_RE.match(season) else None,
+        "week": int(week) if WEEK_RE.match(week) else None,
+        "team": team if TEAM_RE.match(team) else None,
+        "lines": one("lines") in ("1", "true", "yes"),
+    }
+
+
+def load_index(season=None, week=None, team=None, lines=False):
+    """-> {"games": {"<id>": {...}}, "updated_at": ..., "settled": bool}
 
     Shaped as a map keyed by id because that is what the page reads, and because
     it makes "do we have this game?" a lookup rather than a scan.
 
-    `season` and `week` narrow it. /football/schedule asks for one season at a
-    time because that is what it has loaded, and the filter is what keeps the
-    ?lines=1 projection off the 273 finished games of a season nobody is
-    looking at.
+    `season`, `week` and `team` narrow it. /football/schedule asks for exactly
+    what it is showing -- one week, one team's season, or (for the all-weeks
+    board) the whole season -- because ?lines=1 detoasts every bundle it
+    touches, and a season of them is seconds where a week is a fraction of one.
 
     `lines` adds `score` and `line` per game. Both are None on a row that has
     them absent, and the key is present either way -- a consumer can tell "this
     game has no line" from "this listing does not carry lines" only if the
-    field is there to be null."""
+    field is there to be null.
+
+    `settled` is true when there are games and every one is final -- the
+    listing can no longer change, which is what the handler caches on."""
+    key = (season, week, team, lines)
+    cached = _INDEX_MEMO.get(key)
+    if cached and time.time() - cached[0] < SETTLED_TTL:
+        return cached[1]
+
     select = SUMMARY_COLUMNS + ("," + LINE_COLUMNS if lines else "")
     where = ""
     if season is not None:
         where += f"&season=eq.{season}"
     if week is not None:
         where += f"&week=eq.{week}"
+    if team is not None:
+        where += f"&or=(away.eq.{team},home.eq.{team})"
     rows = supabase_request(
         f"game_odds?select={select}{where}&order=kickoff.desc") or []
     games = {}
@@ -257,7 +303,11 @@ def load_index(season=None, week=None, lines=False):
         games[str(r["game_id"])] = g
         if r.get("updated_at") and (newest is None or r["updated_at"] > newest):
             newest = r["updated_at"]
-    return {"games": games, "updated_at": newest}
+    settled = bool(games) and all(g["phase"] == "final" for g in games.values())
+    index = {"games": games, "updated_at": newest, "settled": settled}
+    if settled:
+        _INDEX_MEMO[key] = (time.time(), index)
+    return index
 
 
 def load_etag(game_id):
@@ -294,20 +344,19 @@ class handler(BaseHTTPRequestHandler):
         game_id = (params.get("game") or [""])[0].strip()
 
         if not game_id:
-            season = (params.get("season") or [""])[0].strip()
-            week = (params.get("week") or [""])[0].strip()
-            lines = (params.get("lines") or [""])[0].strip() in ("1", "true", "yes")
-            # An unparseable filter is dropped rather than 400ing: the listing's
-            # contract is "every game we have, narrowed if you asked", and a
-            # wider answer is still a correct one. A malformed value never
-            # reaches the query either way.
             try:
-                self._json(200, load_index(
-                    season=int(season) if SEASON_RE.match(season) else None,
-                    week=int(week) if WEEK_RE.match(week) else None,
-                    lines=lines))
+                index = load_index(**parse_index_query(params))
             except Exception as e:                       # noqa: BLE001
                 self._json(500, {"error": str(e)})
+                return
+            # A settled listing is cached at the edge, so a finished week is
+            # served without this function running at all. Vercel-CDN-Cache-
+            # Control rather than Cache-Control because vercel.json overwrites
+            # the latter with no-store on every /api/* route; this one is read
+            # by Vercel's CDN only and never reaches the browser.
+            extra = ({"Vercel-CDN-Cache-Control": f"max-age={SETTLED_TTL}"}
+                     if index.get("settled") else None)
+            self._json(200, index, extra=extra)
             return
 
         if not GAME_ID_RE.match(game_id):
@@ -369,13 +418,14 @@ class handler(BaseHTTPRequestHandler):
         payload = bundle if full else trim_for_wire(bundle)
         self._json(200, dict(payload, etag=etag), etag=quoted)
 
-    def _json(self, status, data, etag=None):
+    def _json(self, status, data, etag=None, extra=None):
         # No `cache` argument any more: vercel.json puts every /api/* route on
         # no-store, and a header set here would only be overwritten. Freshness
         # is `?known=`, not HTTP.
         headers = {"Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"}
         if etag:
             headers["ETag"] = etag
+        headers.update(extra or {})
         send_json(self, status, data, headers)
 
     def do_OPTIONS(self):

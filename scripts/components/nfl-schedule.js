@@ -14,9 +14,10 @@
  *
  * The file in data/ is the fixture list and nothing else — it is committed, so
  * it cannot know a score or a line. A consumer that wants either asks for them
- * separately and hands them in as `opts.lines`:
+ * separately — for exactly the view it is drawing — and hands them in as
+ * `opts.lines`:
  *
- *   schedLoadLines(2026).then(function (lines) {
+ *   schedLoadLines(2026, { week: 2 }).then(function (lines) {
  *     el.innerHTML = schedRenderWeek(doc, 2, { lines: lines });
  *   });
  *
@@ -97,25 +98,72 @@
    * board and the schedule archive read, with `lines=1` for the two fields
    * only this page renders.
    *
-   * One request per season, not per week: the page already has the whole season
-   * in hand and switches weeks without touching the network, so a week-scoped
-   * fetch would trade ~14 KB once for a request on every pick.
+   * Scoped to the view, not the season: `scope` is { week } for one week,
+   * { team } for one team's season, and nothing for the all-weeks board. Each
+   * line is projected out of a megabyte bundle server-side, so a season's worth
+   * is seconds where a week is a fraction of one — and the page only ever shows
+   * one of these at a time. Each scope is fetched at most once per page load.
+   *
+   * A scope the API calls `settled` — every game in it final — can never
+   * change, and is kept even through schedInvalidateLines(): a refresh is for
+   * the week being played, not the ones that are history.
    *
    * A failure is an empty map, not an error. The schedule is the page; the
    * lines are what the page says about it, and a row with no line renders as
-   * the fixture it always was rather than as a broken one.
+   * the fixture it always was rather than as a broken one. A failure is not
+   * cached either, so the next ask retries.
    */
 
   var lines = {};
 
-  function schedLoadLines(season) {
-    if (lines[season]) return lines[season];
-    lines[season] = fetch('/api/game-odds?season=' + encodeURIComponent(season) +
-                          '&lines=1')
+  function linesKey(season, scope) {
+    scope = scope || {};
+    return season + '|' + (scope.week || '') + '|' + (scope.team || '');
+  }
+
+  function schedLoadLines(season, scope) {
+    scope = scope || {};
+    var key = linesKey(season, scope);
+    if (lines[key]) return lines[key].promise;
+    var entry = { settled: false };
+    var q = 'season=' + encodeURIComponent(season) +
+      (scope.week ? '&week=' + encodeURIComponent(scope.week) : '') +
+      (scope.team ? '&team=' + encodeURIComponent(scope.team) : '') + '&lines=1';
+    entry.promise = fetch('/api/game-odds?' + q)
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { return (d && d.games) || {}; })
-      .catch(function () { return {}; });
-    return lines[season];
+      .then(function (d) {
+        if (!d || !d.games) throw new Error('no lines');
+        entry.settled = !!d.settled;
+        return d.games;
+      })
+      .catch(function () {
+        if (lines[key] === entry) delete lines[key];
+        return {};
+      });
+    lines[key] = entry;
+    return entry.promise;
+  }
+
+  /* True when every game a scope covers already has its final score in the
+   * committed file — the scope's lines could say nothing the file does not,
+   * so a caller skips schedLoadLines and renders from the file alone. That is
+   * every past week once scripts/fetch_nfl_schedule.py has been re-run after
+   * it, and a whole season once it has ended: no request, no wait.
+   *
+   * A final game renders its score and nothing else (see gameRow), which is why
+   * the file's score is the whole of what the lines would have added. */
+  function schedScopeFinal(doc, scope) {
+    scope = scope || {};
+    var any = false;
+    var all = doc.weeks.every(function (wk) {
+      if (scope.week && wk.week !== scope.week) return true;
+      return wk.games.every(function (g) {
+        if (!matches(g, scope.team)) return true;
+        any = true;
+        return !!g.score;
+      });
+    });
+    return any && all;
   }
 
   /* pregame | live | final, for a game the caller may or may not have lines for.
@@ -645,9 +693,11 @@
    * page open for an hour is holding a correct copy of it; what has moved in
    * that hour is which games are under way, what they are, and what the market
    * is — so a page that wants to catch up drops this half and keeps the 35 KB
-   * it already has. */
+   * it already has. Settled scopes stay: nothing in them can have moved. */
   function schedInvalidateLines() {
-    lines = {};
+    Object.keys(lines).forEach(function (k) {
+      if (!lines[k].settled) delete lines[k];
+    });
   }
 
   global.SCHED_SEASONS = SEASONS;
@@ -655,6 +705,7 @@
   global.schedLoad = schedLoad;
   global.schedLoadLines = schedLoadLines;
   global.schedPhase = schedPhase;
+  global.schedScopeFinal = schedScopeFinal;
   global.schedInvalidate = schedInvalidate;
   global.schedInvalidateLines = schedInvalidateLines;
   global.schedTeamsByAbbr = schedTeamsByAbbr;
