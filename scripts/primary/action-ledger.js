@@ -328,6 +328,8 @@
   // day. One series, so no legend: the title names it. Green above zero, red
   // below, split by clip at the zero line as on /bets/history. Colours come
   // from CSS classes rather than attributes, so a theme switch repaints it.
+  const BREAK_DAYS = 30, BREAK_GAP = 14;
+
   function renderChart(rows) {
     if (state.view !== 'all') { els.graph.hidden = true; lastChart = null; return; }
     els.graph.hidden = false;
@@ -410,12 +412,40 @@
     const pad = (max - min) * 0.06;
     min -= pad; max += pad;
     const tLo = pts[0].t, tHi = pts[pts.length - 1].t;
-    const xAt = t => x0 + (t - tLo) / (tHi - tLo) * (x1 - x0);
+    // More than BREAK_DAYS between settled days is an offseason: the time
+    // axis skips it, leaving a BREAK_GAP-pixel slot where the line, area and
+    // grid stop and the x axis carries a break mark. Each run of play between
+    // breaks keeps one time scale; a run of a single day gets one day's width.
+    const segs = [];
+    pts.forEach((p, i) => {
+      const s = segs[segs.length - 1];
+      if (s && p.t - s.hi <= BREAK_DAYS * 864e5) { s.hi = p.t; s.i1 = i; } else segs.push({ lo: p.t, hi: p.t, i0: i, i1: i });
+    });
+    const k = (x1 - x0 - BREAK_GAP * (segs.length - 1)) / segs.reduce((a, s) => a + Math.max(s.hi - s.lo, 864e5), 0);
+    let sx = x0;
+    segs.forEach(s => { s.x = sx; s.w = Math.max(s.hi - s.lo, 864e5) * k; sx += s.w + BREAK_GAP; });
+    const segOf = t => segs.find(s => t <= s.hi) || segs[segs.length - 1];
+    const xAt = t => { const s = segOf(t); return s.x + (t - s.lo) * k; };
     const yAt = v => yTop + (1 - (v - min) / (max - min)) * (yBot - yTop);
     const zeroY = yAt(0).toFixed(1);
 
-    const line = pts.map((p, i) => (i ? 'L' : 'M') + xAt(p.t).toFixed(1) + ',' + yAt(p.cum).toFixed(1)).join('');
-    const area = `M${xAt(tLo).toFixed(1)},${zeroY}` + line.replace(/^M/, 'L') + `L${xAt(tHi).toFixed(1)},${zeroY}Z`;
+    // Per run: the line, held to the run's right edge (only a one-day run has
+    // room past its last point), and the area under it.
+    const runLine = s => pts.slice(s.i0, s.i1 + 1)
+      .map((p, i) => (i ? 'L' : 'M') + xAt(p.t).toFixed(1) + ',' + yAt(p.cum).toFixed(1)).join('') +
+      `L${(s.x + s.w).toFixed(1)},${yAt(pts[s.i1].cum).toFixed(1)}`;
+    const line = segs.map(runLine).join('');
+    const area = segs.map(s => `M${s.x.toFixed(1)},${zeroY}` + runLine(s).replace(/^M/, 'L') +
+      `L${(s.x + s.w).toFixed(1)},${zeroY}Z`).join('');
+    // A horizontal rule, broken across every offseason.
+    const hRule = (cls, y) => segs.map(s =>
+      `<line class="${cls}" x1="${s.x.toFixed(1)}" x2="${(s.x + s.w).toFixed(1)}" y1="${y}" y2="${y}"/>`).join('');
+    const axisBreaks = segs.slice(1).map(s => {
+      const cx = s.x - BREAK_GAP / 2;
+      return '<g class="al-break">' +
+        [-3, 3].map(d => `<line x1="${(cx + d - 3).toFixed(1)}" x2="${(cx + d + 3).toFixed(1)}" y1="${yBot + 5}" y2="${yBot - 5}"/>`).join('') +
+        '</g>';
+    }).join('');
     const ticks = niceTicks(min, max, 4);
     const short = v => (v < 0 ? '−' : '') + '$' + (Math.abs(v) >= 1000
       ? (Math.abs(v) / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1) + 'k' : Math.round(Math.abs(v)));
@@ -425,12 +455,14 @@
     // near either end that it runs into the first or last day's date, which
     // are always labelled, so even a window with no break in it is dated.
     const unit = gridUnit(pts);
-    const breaks = gridBreaks(unit, tLo, tHi);
+    // Grid lines only inside a run, labels kept clear of the break marks too.
+    const breaks = gridBreaks(unit, tLo, tHi).filter(b => segs.some(s => b.t >= s.lo && b.t <= s.hi));
     let every = Math.max(1, Math.ceil(56 / ((x1 - x0) / Math.max(1, breaks.length))));
     if (unit === 'month') every = [1, 2, 3, 6, 12].find(n => n >= every) || 12;
     const vGrid = breaks.map((b, i) => {
-      const x = xAt(b.t);
-      const label = (unit === 'month' ? b.month % every === 0 : i % every === 0) && x - x0 > 72 && x1 - x > 72
+      const x = xAt(b.t), s = segOf(b.t);
+      const label = (unit === 'month' ? b.month % every === 0 : i % every === 0) && x - x0 > 72 && x1 - x > 72 &&
+        (s === segs[0] || x - s.x > 24) && (s === segs[segs.length - 1] || s.x + s.w - x > 24)
         ? `<text class="al-ax" x="${x.toFixed(1)}" y="${yBot + 18}" text-anchor="middle">${b.label}</text>` : '';
       return `<line class="al-grid" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${yTop}" y2="${yBot}"/>` + label;
     }).join('') + [[tLo, 'start'], [tHi, 'end']].map(([t, anchor]) =>
@@ -444,13 +476,13 @@
           `<clipPath id="al-down"><rect x="${x0}" y="${zeroY}" width="${x1 - x0}" height="${H}"/></clipPath>` +
         '</defs>' +
         `<text class="al-title" x="${x0}" y="16">Cumulative net · <tspan class="${total >= 0 ? 'al-pos' : 'al-neg'}">${signed(total)}</tspan></text>` +
-        ticks.map(v => `<line class="al-grid" x1="${x0}" x2="${x1}" y1="${yAt(v).toFixed(1)}" y2="${yAt(v).toFixed(1)}"/>` +
+        ticks.map(v => hRule('al-grid', yAt(v).toFixed(1)) +
           `<text class="al-ax" x="${x0 - 8}" y="${(yAt(v) + 3.5).toFixed(1)}" text-anchor="end">${short(v)}</text>`).join('') +
         vGrid +
         // The x title, under the dates, names what the vertical lines mark.
         // The y axis has none: the chart's title already says what it counts.
         `<text class="al-ax-title" x="${((x0 + x1) / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle">Date · by ${unit}</text>` +
-        `<line class="al-zero" x1="${x0}" x2="${x1}" y1="${zeroY}" y2="${zeroY}"/>` +
+        hRule('al-zero', zeroY) + axisBreaks +
         `<path class="al-area-up" d="${area}" clip-path="url(#al-up)"/>` +
         `<path class="al-area-down" d="${area}" clip-path="url(#al-down)"/>` +
         `<path class="al-line-up" d="${line}" clip-path="url(#al-up)"/>` +
@@ -466,10 +498,10 @@
     const hide = () => { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; };
     const move = e => {
       const box = svg.getBoundingClientRect();
+      // Nearest on screen, not in time: the axis skips the offseasons.
       const x = (e.clientX - box.left) * (W / box.width);
-      const t = tLo + (x - x0) / (x1 - x0) * (tHi - tLo);
       let best = 0;
-      for (let i = 1; i < pts.length; i++) if (Math.abs(pts[i].t - t) < Math.abs(pts[best].t - t)) best = i;
+      for (let i = 1; i < pts.length; i++) if (Math.abs(xAt(pts[i].t) - x) < Math.abs(xAt(pts[best].t) - x)) best = i;
       const p = pts[best];
       const px = xAt(p.t), py = yAt(p.cum);
       cross.setAttribute('x1', px); cross.setAttribute('x2', px);
@@ -677,6 +709,21 @@
     renderBuckets(lastRows);
     renderHead();
     renderBody(lastRows);
+    pinHead();
+  }
+
+  // Holds the column head just under the site header once the table's top
+  // passes it, and lets it go with the table's last row. The wrap scrolls
+  // sideways, which rules out `top: sticky` against the page (see the CSS),
+  // so the head's cells are moved by transform: they still scroll sideways
+  // with their columns, and the first keeps its left pin.
+  function pinHead() {
+    const table = els.head.parentElement;
+    const top = window.Sticky ? Sticky.topOf([document.querySelector('header.site-header')]) : 0;
+    const box = table.getBoundingClientRect();
+    const dy = Math.max(0, Math.min(top - box.top, box.height - els.head.offsetHeight));
+    const t = dy ? `translateY(${dy}px)` : '';
+    els.head.querySelectorAll('th').forEach(th => { th.style.transform = t; });
   }
 
   function update(patch) {
@@ -725,6 +772,7 @@
     sorts[state.view] = cur.key === k && cur.dir !== first ? dateSort() : Sort.toggle(cur, k, first);
     renderHead();
     renderBody(lastRows);
+    pinHead();
   });
   els.body.addEventListener('click', e => {
     const b = e.target.closest('.al-legs-btn');
@@ -787,9 +835,15 @@
     if (!e.target.closest('#al-more-btn')) return;
     shown += PAGE;
     renderBody(lastRows);
+    pinHead();
   });
+  let pinFrame = 0;
+  window.addEventListener('scroll', () => {
+    if (!pinFrame) pinFrame = requestAnimationFrame(() => { pinFrame = 0; pinHead(); });
+  }, { passive: true });
   let rTimer;
   window.addEventListener('resize', () => {
+    pinHead();
     clearTimeout(rTimer);
     rTimer = setTimeout(() => { if (lastChart) drawChart(lastChart); }, 120);
   });
