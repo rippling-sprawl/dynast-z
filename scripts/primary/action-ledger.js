@@ -61,7 +61,7 @@
 
   const $ = id => document.getElementById(id);
   const els = {
-    sub: $('al-sub'), stats: $('al-stats'), graph: $('al-graph'), buckets: $('al-buckets'),
+    sub: $('al-sub'), stats: $('al-stats'), graph: $('al-graph'), units: $('al-units'), odds: $('al-odds'), buckets: $('al-buckets'),
     head: $('al-head'), body: $('al-body'), more: $('al-more'),
     from: $('f-from'), to: $('f-to'), q: $('f-q'),
     reset: $('f-reset'), tabs: document.querySelectorAll('.al-tab'),
@@ -153,6 +153,7 @@
     const r = state.range;
     if (r === 'all') return [-Infinity, Infinity];
     if (r === 'ytd') return [new Date(new Date().getFullYear(), 0, 1).getTime(), Infinity];
+    if (r === 'pro') return [new Date(PRO_START + 'T00:00').getTime(), Infinity];
     if (r === 'custom') {
       const lo = state.from ? new Date(state.from + 'T00:00').getTime() : -Infinity;
       const hi = state.to ? new Date(state.to + 'T23:59:59.999').getTime() : Infinity;
@@ -210,11 +211,13 @@
   // Each filter is one of the schedule's dropdowns (nfl-pickers.js): a button
   // showing the value, over a menu of .dd-opt buttons carrying data-v.
   const PICKERS = {};
+  // "Since Pro": the day the betting went pro, through today.
+  const PRO_START = '2024-09-07';
   const RANGE_OPTS = [
     { value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' },
     { value: '60', label: 'Last 60 days' }, { value: '90', label: 'Last 90 days' },
     { value: '365', label: 'Last 365 days' }, { value: 'ytd', label: 'This year' },
-    { value: 'all', label: 'All time' }, { value: 'custom', label: 'Custom…', groupStart: true },
+    { value: 'pro', label: 'Since Pro' }, { value: 'all', label: 'All time' }, { value: 'custom', label: 'Custom…', groupStart: true },
   ];
   const RESULT_OPTS = [{ value: '', label: 'Any result' }].concat(
     ['win', 'loss', 'push', 'pending'].map(v => ({ value: v, label: RESULT_LABEL[v] })));
@@ -315,8 +318,9 @@
     const net = settled.reduce((a, r) => a + r.n, 0);
     const roi = staked ? net / staked * 100 : null;
     const tone = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
-    els.stats.innerHTML = tile('Tickets', rows.length.toLocaleString()) +
-      tile('Record', `${w}-${l}${p ? '-' + p : ''}`) +
+    els.stats.innerHTML =
+      tile('Record', `${w}-${l}${p ? '-' + p : ''}<span class="al-stat-sub">${rows.length.toLocaleString()} tickets</span>`) +
+      tile('Win %', w + l ? (w / (w + l) * 100).toFixed(1) + '%' : '—') +
       tile('Staked', money(staked)) +
       tile('Net', signed(net), tone(net)) +
       tile('ROI', roi == null ? '—' : (roi > 0 ? '+' : '') + roi.toFixed(1) + '%', tone(roi)) +
@@ -563,6 +567,54 @@
       row('Total', '', total, 'al-outlook-total') + '</tbody></table>';
   }
 
+  // ---- by stake, by odds --------------------------------------------------
+  // The settled tickets in the filter, banded two ways: by stake in units of
+  // UNIT dollars, and by American odds. Each band takes values from its
+  // `min` up to the band above. American odds order straight from favorite
+  // to longshot (−200 < −110 < +100 < +1000), so they band on the raw number.
+  const UNIT = 100;
+  const STAKE_BANDS = [
+    { min: 2, label: '2u+' }, { min: 1, label: '1–2u' },
+    { min: 0.5, label: '0.5–1u' }, { min: -Infinity, label: '<0.5u' },
+  ];
+  const ODDS_BANDS = [
+    { min: 1000, label: '+1000 or longer' }, { min: 300, label: '+300 to +999' },
+    { min: 150, label: '+150 to +299' }, { min: 100, label: '+100 to +149' },
+    { min: -120, label: '−120 to −100' }, { min: -199, label: '−199 to −121' },
+    { min: -Infinity, label: '−200 or shorter' },
+  ];
+  function bandTable(rows, caption, colLabel, bands, valueOf) {
+    const agg = () => ({ w: 0, l: 0, net: 0, n: 0 });
+    const by = bands.map(agg), none = agg(), total = agg();
+    rows.forEach(r => {
+      if (r.n == null || r.r === 'pending') return;
+      const v = valueOf(r);
+      const a = v == null ? none : by[bands.findIndex(b => v >= b.min)];
+      for (const t of [a, total]) {
+        t.n += 1;
+        if (r.r === 'win') t.w += 1; else if (r.r === 'loss') t.l += 1;
+        t.net += r.n;
+      }
+    });
+    const tone = v => v > 0 ? 'al-pos' : v < 0 ? 'al-neg' : '';
+    const row = (label, a, cls) => `<tr class="${cls || ''}"><th scope="row">${label}</th>` +
+      `<td class="al-r al-num">${a.w.toLocaleString()}</td><td class="al-r al-num">${a.l.toLocaleString()}</td>` +
+      `<td class="al-r al-num ${tone(a.net)}">${signed(Math.round(a.net * 100) / 100)}</td></tr>`;
+    return `<table class="al-table al-outlook"><caption class="al-outlook-cap">${caption}</caption>` +
+      `<thead><tr><th scope="col">${colLabel}</th><th scope="col" class="al-r">Win</th><th scope="col" class="al-r">Loss</th>` +
+      '<th scope="col" class="al-r">Net ($)</th></tr></thead><tbody>' +
+      bands.map((b, i) => row(b.label, by[i])).join('') +
+      (none.n ? row('No odds', none) : '') +
+      row('Total', total, 'al-outlook-total') + '</tbody></table>';
+  }
+  function renderUnits(rows) {
+    const on = state.view === 'all';
+    els.units.hidden = els.odds.hidden = !on;
+    if (!on) return;
+    els.units.innerHTML = bandTable(rows, `By stake · 1u = ${money(UNIT)}`, 'Stake', STAKE_BANDS, r => (r.s || 0) / UNIT);
+    els.odds.innerHTML = bandTable(rows, 'By odds', 'Odds', ODDS_BANDS, r => r.o == null ? null : r.o);
+  }
+
   // ---- table --------------------------------------------------------------
   // The date is not a column: it heads each day's run of tickets as a
   // full-width row (DATE_KEY is what that row shows and the view's default
@@ -706,6 +758,7 @@
     if (!columns().includes(sorts[state.view].key)) sorts[state.view] = dateSort();
     renderStats(lastRows);
     renderChart(lastRows);
+    renderUnits(lastRows);
     renderBuckets(lastRows);
     renderHead();
     renderBody(lastRows);

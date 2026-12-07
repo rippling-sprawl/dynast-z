@@ -66,18 +66,26 @@
   display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 8px; margin-bottom: 12px;
 }
+/* Each tile is its own size container, so a value scales to the tile's width
+ * and a long one ("+$13,571.56", "212 · $12,272") stays inside it. */
 .al-stat {
   background: var(--surface); border: 1px solid var(--border);
   border-top: 2px solid var(--vi-gold); border-radius: 2px; padding: 9px 12px 10px;
+  min-width: 0; container-type: inline-size;
 }
 .al-stat-label {
   font-family: var(--vi-display); font-size: 11px; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-4);
 }
 .al-stat-value {
-  font-family: var(--vi-display); font-size: 20px; font-weight: 700;
+  font-family: var(--vi-display); font-size: clamp(12px, 12.5cqi, 16px); font-weight: 700;
   color: var(--text-hi); margin-top: 2px;
   font-variant-numeric: tabular-nums; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.al-stat-sub {
+  display: block; font-family: inherit; font-size: 11px; font-weight: 500;
+  color: var(--text-4); margin-top: 1px;
 }
 .al-pos { color: var(--good-strong); fill: var(--good-strong); }
 .al-neg { color: var(--bad); fill: var(--bad); }
@@ -252,6 +260,8 @@ th[aria-sort="ascending"] .al-sort, th[aria-sort="descending"] .al-sort { font-w
   margin-bottom: 12px; overflow-x: auto;
 }
 .al-buckets[hidden] { display: none; }
+/* The by-stake and by-odds tables: side by side when there is room. */
+.al-bands { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 12px; align-items: start; }
 .al-outlook-cap {
   text-align: left; padding: 12px 8px 4px; font-family: var(--vi-display); font-size: 11px;
   font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-4);
