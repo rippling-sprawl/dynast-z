@@ -130,13 +130,13 @@
     <div class="dvp-toggle-set pp-views" id="views" role="tablist" aria-label="View" hidden>
       <button type="button" class="dd-btn dvp-toggle" role="tab" data-view="proj" id="tab-proj" aria-controls="proj">Model</button>
       <button type="button" class="dd-btn dvp-toggle" role="tab" data-view="defense" id="tab-defense" aria-controls="defp">Defense</button>
-      <button type="button" class="dd-btn dvp-toggle" role="tab" data-view="games" id="tab-games" aria-controls="games">Games</button>
       <button type="button" class="dd-btn dvp-toggle" role="tab" data-view="logs" id="tab-logs" aria-controls="logs">Game logs</button>
+      <button type="button" class="dd-btn dvp-toggle" role="tab" data-view="games" id="tab-games" aria-controls="games">Games</button>
     </div>
     <div id="proj" role="tabpanel" aria-labelledby="tab-proj"></div>
     <div id="defp" role="tabpanel" aria-labelledby="tab-defense" hidden></div>
     <div id="games" role="tabpanel" aria-labelledby="tab-games">
-      <div id="board"><p class="sched-empty">Loading players…</p></div>
+      <div id="board"></div>
       <p class="dvp-note" id="note"></p>
     </div>
     <div id="logs" role="tabpanel" aria-labelledby="tab-logs" hidden></div>
@@ -177,7 +177,7 @@
     var defp = document.getElementById('defp');
     var viewsEl = document.getElementById('views');
     var logsEl = document.getElementById('logs');
-    var VIEWS = { proj: proj, defense: defp, games: document.getElementById('games'), logs: logsEl };
+    var VIEWS = { proj: proj, defense: defp, logs: logsEl, games: document.getElementById('games') };
     // The tabs that need a defense; Game logs does not.
     var DEF_VIEWS = { proj: true, defense: true, games: true };
     var who = document.getElementById('who');
@@ -191,6 +191,15 @@
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
     }
+
+    // The page's one loading state, from the lists through his logs and the
+    // model: his name over a wave of dots.
+    function loading(name) {
+      return '<div class="pp-loading" role="status" aria-label="Loading' + (name ? ' ' + esc(name) : '') + '">' +
+        (name ? '<span class="pp-loading-name">' + esc(name) + '</span>' : '') +
+        '<span class="pp-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>';
+    }
+    board.innerHTML = loading(new URLSearchParams(location.search).get('player') || '');
 
     // Case, accents and punctuation dropped, so "amon ra" finds Amon-Ra and
     // "jsn" does not need its hyphen.
@@ -325,6 +334,24 @@
       return rosters[team];
     }
 
+    // The box score injury report's badges (game-odds.html): Q and OUT
+    // tinted, the rest of the list neutral.
+    var STATUS_ABBR = {
+      'questionable': 'Q', 'doubtful': 'D', 'out': 'OUT',
+      'injured reserve': 'IR', 'ir': 'IR', 'ir-r': 'IR-R',
+      'pup-p': 'PUP-P', 'pup-r': 'PUP-R', 'nfi-a': 'NFI-A', 'nfi-r': 'NFI-R',
+      'reserve-dnr': 'DNR', 'suspended': 'SUSP', 'active': 'ACT'
+    };
+    var STATUS_TONE = { 'questionable': 'is-q', 'out': 'is-out' };
+
+    function statusBadge(v) {
+      var full = String(v == null ? '' : v).trim();
+      if (!full) return '';
+      var k = full.toLowerCase();
+      return '<span class="pp-team-status ' + (STATUS_TONE[k] || '') + '" title="' + esc(full) + '">' +
+        esc(STATUS_ABBR[k] || full) + '</span>';
+    }
+
     function renderRoster(team, d) {
       var current = fold(doc ? doc.player.name : player ? player.name : '');
       shownRoster = d.players;
@@ -336,8 +363,7 @@
         return head + '<button type="button" class="nav-search-opt pp-team-opt" data-i="' + i + '"' +
           (here ? ' aria-current="true"' : '') + '>' +
           '<span class="pp-team-name">' + esc(p.name) + '</span>' +
-          (p.status ? '<span class="pp-team-status">' + esc(p.status) + '</span>' : '') +
-          '<span class="nav-search-pos">' + (p.season_yds ? p.season_yds.toLocaleString('en-US') + ' yds' : '') + '</span>' +
+          statusBadge(p.status) +
           '</button>';
       }).join('') || '<div class="nav-search-note">No players listed for ' + esc(team) + '.</div>';
     }
@@ -582,7 +608,7 @@
       var token = ++projToken;
       if (inputs && inputs.d === d) { rebuild(); return; }
       inputs = null;
-      proj.innerHTML = '<p class="sched-empty">Projecting against ' + esc(d) + '…</p>';
+      proj.innerHTML = loading(doc.player.name);
       defp.innerHTML = '<p class="sched-empty">Loading the ' + esc(d) + ' defense…</p>';
       fetchInputs(d).then(function (inp) {
         if (token !== projToken || !doc) return;
@@ -897,7 +923,7 @@
       // One message until his logs, the projection's inputs and the Adjust
       // role are all in, then the whole page at once — head included.
       who.hidden = true;
-      board.innerHTML = '<p class="sched-empty">Loading ' + esc(player.name) + '…</p>';
+      board.innerHTML = loading(player.name);
       var q = new URLSearchParams({ name: player.name, pos: player.pos, team: player.team });
       fetch('/api/player-projections?' + q.toString())
         .then(function (r) {
