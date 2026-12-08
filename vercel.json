@@ -269,6 +269,14 @@
       "destination": "/views/league/schedule.html"
     },
     {
+      "source": "/football/contracts",
+      "destination": "/views/league/contracts.html"
+    },
+    {
+      "source": "/league/:leagueId/contracts",
+      "destination": "/views/league/contracts.html"
+    },
+    {
       "source": "/league/:leagueId/scout",
       "destination": "/views/league/scout.html"
     },

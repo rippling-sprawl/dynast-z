@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <!-- Home-screen install. The two *-capable tags are what make an iOS icon
+       launch the site standalone — its own window, no address bar — instead of
+       opening a Safari tab; the manifest says the same thing to everyone else,
+       and to iOS 16.4+. standalone.js keys the drawer's share row off exactly
+       that state, so dropping these tags silently removes the row too. -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/app-touch-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dynast-Z">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Contracts | Dynast-Z</title>
+  <!-- Theme first: theme.js sets <html data-theme> before the first paint,
+       theme.css holds every colour token the sheets below spend. -->
+  <script src="/scripts/base/theme.js"></script>
+  <link rel="stylesheet" href="/styles/base/theme.css">
+  <link rel="stylesheet" href="/styles/base/styles.css">
+  <link rel="stylesheet" href="/styles/primary/league.css">
+  <link rel="stylesheet" href="/styles/primary/league-contracts.css">
+  <link rel="stylesheet" href="/styles/base/lightbox.css">
+  <!-- Vercel Web Analytics. The /_vercel/insights/* routes are injected by
+       Vercel at deploy time, so this 404s harmlessly when serving locally. -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div id="header-mount"></div>
+  <div id="nav-drawer-mount"></div>
+  <script src="/scripts/base/standalone.js"></script>
+  <script src="/scripts/base/nav.js"></script>
+  <script src="/scripts/base/lightbox.js"></script>
+  <script src="/scripts/components/tabs.js"></script>
+  <script>initPage();</script>
+
+  <div class="league-content contracts-content">
+    <div class="tabs" id="tab-bar"></div>
+    <div id="loading">Loading contracts...</div>
+    <div id="contracts-mount" style="display:none;">
+      <div class="contracts-filters">
+        <div class="owner-chips" id="owner-chips"></div>
+        <label class="expiring-toggle">
+          <input type="checkbox" id="expiring-only"> <span id="expiring-label">Final year only</span>
+        </label>
+      </div>
+      <p class="contracts-summary" id="contracts-summary"></p>
+      <div class="contracts-scroll"><table class="contracts-table" id="contracts-table"></table></div>
+      <p class="contracts-intro" id="contracts-intro"></p>
+    </div>
+  </div>
+
+  <script>
+    // Two pages in one. Under /league/{id} it is that league's Contracts tab:
+    // its rostered players, with an owner column and owner filter. At
+    // /football/contracts (the home page's link) there is no league, so it is
+    // every fantasy-position NFL player and owners do not exist.
+    const leagueMatch = window.location.pathname.match(/\/league\/([^/]+)/);
+    const leagueId = leagueMatch ? leagueMatch[1] : null;
+    if (leagueId) initTabBar(leagueId);
+    else {
+      document.getElementById('tab-bar').outerHTML = '<h1 class="contracts-title">NFL Contracts</h1>';
+      document.getElementById('owner-chips').remove();
+    }
+
+    const FA_TYPES = {
+      UFA: 'Unrestricted free agent',
+      RFA: 'Restricted free agent — his team can match an offer sheet',
+      ERFA: 'Exclusive-rights free agent — his team can keep him with a minimum tender',
+      Void: 'Contract voids — he is an unrestricted free agent',
+    };
+
+    let data = null;
+    let teamByRid = {};
+    const selectedOwners = new Set();  // roster_ids; empty means everyone
+    let sortState = { key: 'fa', dir: 'asc' };
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function fmtMoney(n) {
+      if (n == null) return '—';
+      const a = Math.abs(n);
+      const s = a >= 1e6 ? `$${(a / 1e6).toFixed(1)}M` : a >= 1e3 ? `$${Math.round(a / 1e3)}K` : `$${a}`;
+      return n < 0 ? `-${s}` : s;
+    }
+
+    // Contract seasons left after the current one: 0 is a free agent this
+    // coming offseason. null when there is no contract to count.
+    function yearsLeft(p) {
+      const c = p.contract;
+      return c && c.faYear ? c.faYear - 1 - data.league_year : null;
+    }
+
+    function avatarHtml(t) {
+      return t && t.avatar
+        ? `<img class="team-avatar" src="${esc(t.avatar)}" alt="" referrerpolicy="no-referrer">`
+        : '<div class="team-avatar"></div>';
+    }
+
+    // Sort values. Missing contracts and values sort last in either direction,
+    // so flipping a column never floods the top with blanks.
+    const SORTS = {
+      player: p => p.name.toLowerCase(),
+      owner: p => (teamByRid[p.roster_id]?.team_name || '').toLowerCase(),
+      age: p => p.age,
+      value: p => p.aggregate,
+      cap: p => p.contract?.cap,
+      fa: p => yearsLeft(p),
+      cut: p => p.contract?.cutYear,
+      gtd: p => p.contract?.guaranteedAfter,
+    };
+    const DEFAULT_DIR = { player: 'asc', owner: 'asc', age: 'desc', value: 'desc', cap: 'desc', fa: 'asc', cut: 'asc', gtd: 'desc' };
+
+    function sortRows(rows) {
+      const get = SORTS[sortState.key];
+      const dir = sortState.dir === 'asc' ? 1 : -1;
+      return rows.slice().sort((a, b) => {
+        const av = get(a), bv = get(b);
+        if (av == null && bv == null) return (b.aggregate ?? -999) - (a.aggregate ?? -999);
+        if (av == null) return 1;
+        if (bv == null) return -1;
+        if (av < bv) return -dir;
+        if (av > bv) return dir;
+        // Ties (a whole FA class, a whole roster) fall back to value, best first.
+        return (b.aggregate ?? -999) - (a.aggregate ?? -999);
+      });
+    }
+
+    function th(key, label, title) {
+      const active = sortState.key === key;
+      const arrow = active ? (sortState.dir === 'asc' ? ' ▲' : ' ▼') : '';
+      return `<th class="col-${key}${active ? ' active' : ''}" data-sort="${key}"${title ? ` title="${esc(title)}"` : ''}>${label}${arrow}</th>`;
+    }
+
+    function faCell(p) {
+      const c = p.contract;
+      if (!c) {
+        return p.team === 'FA'
+          ? '<span class="fa-none">NFL free agent</span>'
+          : '<span class="fa-none" title="Over The Cap has no contract on file for this player">Not listed</span>';
+      }
+      const left = yearsLeft(p);
+      const leftLabel = left === 0 ? 'Final year' : `${left} yr${left === 1 ? '' : 's'} left`;
+      return `<span class="fa-year">${c.faYear}</span>`
+        + `<span class="fa-type fa-type-${esc(c.faType)}" title="${esc(FA_TYPES[c.faType] || c.faType)}">${esc(c.faType)}</span>`
+        + `<span class="fa-left${left === 0 ? ' fa-left-now' : ''}">${leftLabel}</span>`;
+    }
+
+    function cutCell(c) {
+      if (!c) return '';
+      if (!c.cutYear) return '<span class="muted" title="No offseason before free agency where a cut saves more cap than it leaves in dead money">—</span>';
+      const title = `Cut pre-June 1 in ${c.cutYear}: ${fmtMoney(c.cutDead)} dead money, saves ${fmtMoney(c.cutSave)}`;
+      const soon = c.cutYear === data.league_year + 1;
+      return `<span class="cut-year${soon ? ' cut-soon' : ''}" title="${esc(title)}">${c.cutYear}</span>`;
+    }
+
+    function render() {
+      const final = data.league_year;
+      const expiringOnly = document.getElementById('expiring-only').checked;
+      const byOwner = data.players.filter(p => !leagueId || !selectedOwners.size || selectedOwners.has(p.roster_id));
+      const rows = sortRows(byOwner.filter(p => !expiringOnly || yearsLeft(p) === 0));
+
+      const expiring = byOwner.filter(p => yearsLeft(p) === 0).length;
+      document.getElementById('expiring-label').textContent = `Final year only (${expiring})`;
+      document.getElementById('contracts-summary').innerHTML =
+        `<strong>${expiring}</strong> of ${byOwner.length} ${leagueId ? 'rostered ' : ''}players are in the final year of their NFL contract and become free agents after the ${final} season.`;
+
+      let html = '<thead><tr>'
+        + th('player', 'Player')
+        + th('fa', 'Free agent', 'League year he becomes a free agent, and how')
+        + (leagueId ? th('owner', 'Owner') : '')
+        + th('age', 'Age')
+        + th('value', 'Value', 'Dynasty value (KTC / FantasyCalc / FantasyPros z-score)')
+        + th('cap', `${final} cap`, `${final} cap number`)
+        + th('cut', 'Cuttable', 'First offseason a pre-June 1 cut saves more cap than it leaves in dead money')
+        + th('gtd', 'Gtd left', `Guaranteed salary still owed after the ${final} season`)
+        + '</tr></thead><tbody>';
+
+      for (const p of rows) {
+        const t = teamByRid[p.roster_id];
+        const c = p.contract;
+        const tags = (p.rookie ? '<span class="taxi-label">R</span>' : '') + (p.taxi ? '<span class="taxi-label">TX</span>' : '');
+        html += `<tr class="${yearsLeft(p) === 0 ? 'row-final' : ''}">
+          <td class="col-player">
+            <div class="player-cell">
+              <span class="pos-badge pos-${esc(p.position)}">${esc(p.position)}</span>
+              <div class="player-text">
+                <div class="player-name">${esc(p.name)}${tags}</div>
+                <div class="player-nfl">${esc(p.team)}</div>
+              </div>
+            </div>
+          </td>
+          <td class="col-fa">${faCell(p)}</td>
+          ${leagueId ? `<td class="col-owner">
+            <div class="owner-cell">${avatarHtml(t)}<div class="owner-text">
+              <div class="owner-team">${esc(t?.team_name)}</div>
+              ${t && t.display_name !== t.team_name ? `<div class="owner-name">${esc(t.display_name)}</div>` : ''}
+            </div></div>
+          </td>` : ''}
+          <td class="num">${p.age ?? '—'}</td>
+          <td class="num">${p.aggregate != null ? Math.round(p.aggregate) : '—'}</td>
+          <td class="num">${c ? fmtMoney(c.cap) : ''}</td>
+          <td class="num">${cutCell(c)}</td>
+          <td class="num">${c ? (c.guaranteedAfter ? fmtMoney(c.guaranteedAfter) : '<span class="muted">$0</span>') : ''}</td>
+        </tr>`;
+      }
+      if (!rows.length) html += `<tr><td colspan="${leagueId ? 8 : 7}" class="empty">No players match.</td></tr>`;
+      html += '</tbody>';
+
+      const table = document.getElementById('contracts-table');
+      table.innerHTML = html;
+      table.querySelectorAll('[data-sort]').forEach(el => el.addEventListener('click', () => {
+        const key = el.dataset.sort;
+        if (sortState.key === key) sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+        else sortState = { key, dir: DEFAULT_DIR[key] };
+        render();
+      }));
+    }
+
+    function renderOwnerChips() {
+      const mount = document.getElementById('owner-chips');
+      mount.innerHTML = `<button class="owner-chip${selectedOwners.size ? '' : ' active'}" data-rid="all">All</button>`
+        + data.teams.map(t => `<button class="owner-chip${selectedOwners.has(t.roster_id) ? ' active' : ''}" data-rid="${t.roster_id}" title="${esc(t.team_name)}">
+            ${avatarHtml(t)}<span>${esc(t.display_name)}</span></button>`).join('');
+      mount.querySelectorAll('.owner-chip').forEach(el => el.addEventListener('click', () => {
+        if (el.dataset.rid === 'all') selectedOwners.clear();
+        else {
+          const rid = Number(el.dataset.rid);
+          selectedOwners.has(rid) ? selectedOwners.delete(rid) : selectedOwners.add(rid);
+          // Every owner picked is the same as none: fold it back into All.
+          if (selectedOwners.size === data.teams.length) selectedOwners.clear();
+        }
+        renderOwnerChips();
+        render();
+      }));
+    }
+
+    async function loadContracts() {
+      try {
+        const resp = await fetch(leagueId ? `/api/league/${leagueId}/contracts` : '/api/contracts');
+        data = await resp.json();
+        if (data.error) throw new Error(data.error);
+
+        for (const t of data.teams || []) teamByRid[t.roster_id] = t;
+        document.title = leagueId ? `Dynast-Z - ${data.league_name} - Contracts` : 'NFL Contracts | Dynast-Z';
+        const updated = data.fetched_at ? new Date(data.fetched_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : null;
+        document.getElementById('contracts-intro').innerHTML =
+          `NFL contracts from <a href="https://overthecap.com/free-agency" target="_blank" rel="noreferrer">Over The Cap</a>${updated ? `, updated ${updated}` : ''}. `
+          + '<strong>Cuttable</strong> is the first offseason a pre-June 1 release saves more cap than it leaves in dead money — hover it for the numbers. '
+          + 'Void means the deal ends early by design: he becomes an unrestricted free agent that year.';
+        document.getElementById('expiring-only').addEventListener('change', render);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('contracts-mount').style.display = '';
+        if (leagueId) renderOwnerChips();
+        render();
+      } catch (e) {
+        document.getElementById('loading').textContent = 'Error: ' + e.message;
+      }
+    }
+
+    loadContracts();
+  </script>
+</body>
+</html>

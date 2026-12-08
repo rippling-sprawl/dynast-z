@@ -1,0 +1,284 @@
+/* === League contracts table === */
+.contracts-content {
+  max-width: 1000px;
+  padding: 16px;
+}
+
+.contracts-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-hi);
+  margin: 0 0 14px;
+}
+
+.contracts-intro {
+  font-size: 12px;
+  color: var(--text-3);
+  margin: 12px 0 0;
+  line-height: 1.5;
+}
+
+.contracts-intro a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.contracts-intro a:hover {
+  text-decoration: underline;
+}
+
+.contracts-summary {
+  font-size: 13px;
+  color: var(--text-2);
+  margin: 0 0 10px;
+}
+
+.contracts-summary strong {
+  color: var(--warn);
+}
+
+/* --- Filters --- */
+.contracts-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.owner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.owner-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.owner-chip[data-rid="all"] {
+  padding: 4px 12px;
+}
+
+.owner-chip .team-avatar {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.owner-chip:hover {
+  color: var(--text-hi);
+  border-color: var(--accent);
+}
+
+.owner-chip.active {
+  background: var(--info-tint);
+  color: var(--text-hi);
+  border-color: var(--accent);
+}
+
+.expiring-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+/* --- Table --- */
+.contracts-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.contracts-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  width: 100%;
+}
+
+.contracts-table th,
+.contracts-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--surface-2);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.contracts-table thead th {
+  background: var(--surface);
+  color: var(--text-3);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  cursor: pointer;
+  user-select: none;
+}
+
+.contracts-table thead th:hover,
+.contracts-table thead th.active {
+  color: var(--text-hi);
+}
+
+.contracts-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.contracts-table td.num,
+.contracts-table th.col-age,
+.contracts-table th.col-value,
+.contracts-table th.col-cap,
+.contracts-table th.col-cut,
+.contracts-table th.col-gtd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pinned player column, as on the schedule grid. */
+.contracts-table .col-player {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg);
+  box-shadow: 1px 0 0 var(--border);
+}
+
+.contracts-table thead th.col-player {
+  z-index: 3;
+  background: var(--surface);
+}
+
+/* Final contract year: the row the page exists for. */
+.contracts-table tr.row-final td {
+  background: var(--warn-tint);
+}
+
+.player-cell,
+.owner-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pos-badge {
+  font-size: 10px;
+  font-weight: 700;
+  width: 26px;
+  text-align: center;
+  padding: 2px 0;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.player-name,
+.owner-team {
+  color: var(--text-hi);
+  font-weight: 500;
+}
+
+.player-nfl,
+.owner-name {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.owner-cell .team-avatar {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+.fa-year {
+  color: var(--text-hi);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fa-type {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 4px;
+  margin-left: 6px;
+  border-radius: 3px;
+  line-height: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.fa-type-RFA,
+.fa-type-ERFA {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+.fa-left {
+  margin-left: 8px;
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.fa-left-now {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.fa-none,
+.muted {
+  color: var(--text-4);
+}
+
+.cut-year {
+  border-bottom: 1px dotted var(--text-4);
+  cursor: help;
+}
+
+.cut-soon {
+  color: var(--bad-soft);
+  font-weight: 600;
+}
+
+.contracts-table td.empty {
+  text-align: center;
+  color: var(--text-4);
+  padding: 24px;
+}
+
+@media (max-width: 500px) {
+  .contracts-content {
+    padding: 12px;
+  }
+
+  .owner-name,
+  .player-nfl {
+    display: none;
+  }
+
+  .owner-team {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

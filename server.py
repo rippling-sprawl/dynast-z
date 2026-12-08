@@ -57,6 +57,7 @@ SLEEPER_PLAYERS_TTL = 86400  # 24 hours for the big players file
 LEAGUE_DATA_TTL = 3600  # 1 hour for league rosters/users
 FP_DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "fp.json")
 POWER_RANKINGS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "power_rankings.json")
+CONTRACTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "nfl_contracts.json")
 REGULAR_SEASON_WEEKS = 14
 MASTERS_SCORES_TTL = 300  # 5 minutes
 
@@ -1159,13 +1160,10 @@ def fetch_league_transactions(league_id):
     return result
 
 
-def build_team_roster(league_id, roster_id):
-    """Build roster for a specific team by roster_id."""
-    rosters, users, league = fetch_league_data(league_id)
-    sleeper_players = fetch_sleeper_players()
-
-    # Build value lookups from trade calculator data: z_lookup keyed by
-    # normalized name (players), pick_lookup keyed by canonical pick key (picks).
+def build_value_lookups():
+    """Value lookups from trade calculator data: z_lookup keyed by normalized
+    name (players), pick_lookup keyed by canonical pick key (picks). Both come
+    back empty if the sources are down — values are a bonus, not required."""
     z_lookup = {}
     pick_lookup = {}
     try:
@@ -1186,7 +1184,15 @@ def build_team_roster(league_id, roster_id):
                 if key:
                     pick_lookup[key] = p
     except Exception:
-        pass  # values are a bonus, not required
+        pass
+    return z_lookup, pick_lookup
+
+
+def build_team_roster(league_id, roster_id):
+    """Build roster for a specific team by roster_id."""
+    rosters, users, league = fetch_league_data(league_id)
+    sleeper_players = fetch_sleeper_players()
+    z_lookup, pick_lookup = build_value_lookups()
 
     # Find the roster by roster_id
     target_roster = None
@@ -1250,6 +1256,132 @@ def build_team_roster(league_id, roster_id):
     ))
 
     return {"league_name": league.get("name", "League"), "team_name": team_name, "players": players}
+
+
+def _contract_key(name):
+    """Name join key for Over The Cap <-> Sleeper: norm_name, then letters only,
+    so "Ja'Marr" / "JaMarr" and "Amon-Ra" / "Amon Ra" meet."""
+    return re.sub(r"[^a-z]", "", norm_name(name).lower())
+
+
+def _contract_rows():
+    """(league_year, fetched_at, row_for) over data/nfl_contracts.json
+    (scripts/fetch_nfl_contracts.py). row_for(pid, sp, z_lookup) is a page row
+    for one Sleeper player, its "contract" None when no contract joins.
+
+    The join is name + NFL team, falling back to name alone when exactly one
+    contract carries it — that covers a trade one side has not caught up on.
+    Then nicknames: OTC files the legal first name (Matthew, Kenneth, Chigoziem)
+    where Sleeper often has the short one, so the last resort is same team, same
+    last name, first names agreeing on their first three letters — again only
+    when that leaves exactly one contract."""
+    if not os.path.exists(CONTRACTS_PATH):
+        raise RuntimeError("No contract data — run scripts/fetch_nfl_contracts.py")
+    with open(CONTRACTS_PATH, "r") as f:
+        sheet = json.load(f)
+    league_year = sheet["leagueYear"]
+    by_name_team, by_name, by_last_team = {}, {}, {}
+    for c in sheet["players"].values():
+        key = _contract_key(c["name"])
+        by_name_team[(key, c.get("team"))] = c
+        by_name.setdefault(key, []).append(c)
+        first, _, last = norm_name(c["name"]).partition(" ")
+        by_last_team.setdefault((_contract_key(last), c.get("team")), []).append((_contract_key(first), c))
+
+    def nickname_match(first, last, team):
+        f3 = _contract_key(first)[:3]
+        hits = [c for f, c in by_last_team.get((_contract_key(last), team), []) if f[:3] == f3]
+        return hits[0] if len(hits) == 1 else None
+
+    def row_for(pid, sp, z_lookup):
+        name = f"{sp.get('first_name', '')} {sp.get('last_name', '')}".strip()
+        team = normalize_team(sp.get("team"))
+        key = _contract_key(name)
+        c = by_name_team.get((key, team))
+        if c is None and len(by_name.get(key, [])) == 1:
+            c = by_name[key][0]
+        if c is None and team != "FA":
+            c = nickname_match(sp.get("first_name", ""), norm_name(sp.get("last_name", "")), team)
+        row = {
+            "player_id": pid,
+            "name": name,
+            "position": sp.get("position", ""),
+            "team": team,
+            "age": sp.get("age"),
+            "rookie": sp.get("years_exp") == 0,
+            "contract": None,
+        }
+        z = z_lookup.get(norm_name(name))
+        if z:
+            row["aggregate"] = z["aggregate"]
+        if c:
+            years = c.get("years", {})
+            cut = years.get(str(c["cutYear"])) if c.get("cutYear") else None
+            now = years.get(str(league_year))
+            row["contract"] = {
+                "faYear": c.get("faYear"),
+                "faType": c.get("faType"),
+                "cutYear": c.get("cutYear"),
+                "cutDead": cut[2] if cut else None,
+                "cutSave": cut[3] if cut else None,
+                "cap": now[0] if now else None,
+                # Guarantees still owed after this season — the money that
+                # keeps him rostered, and so the slower half of "cuttable".
+                "guaranteedAfter": sum((r[1] or 0) for y, r in years.items()
+                                       if int(y) > league_year),
+            }
+        return row
+
+    return league_year, sheet.get("fetchedAt"), row_for
+
+
+def build_league_contracts(league_id):
+    """Every rostered player in the league with his NFL contract."""
+    league_year, fetched_at, row_for = _contract_rows()
+    teams = build_teams_list(league_id)
+    rosters, _, league = fetch_league_data(league_id)
+    sleeper_players = fetch_sleeper_players()
+    z_lookup, _ = build_value_lookups()
+
+    players = []
+    for roster in rosters:
+        taxi = set(roster.get("taxi") or [])
+        for pid in roster.get("players") or []:
+            sp = sleeper_players.get(pid)
+            if not sp or sp.get("position") == "DEF":
+                continue
+            row = row_for(pid, sp, z_lookup)
+            row["roster_id"] = roster["roster_id"]
+            row["taxi"] = pid in taxi
+            players.append(row)
+
+    return {
+        "league_name": league.get("name", "League"),
+        "league_year": league_year,
+        "fetched_at": fetched_at,
+        "teams": teams["teams"],
+        "players": players,
+    }
+
+
+# The league-free board lists the fantasy positions only: OTC carries every
+# lineman and long snapper, and none of them is anyone's question here.
+NFL_CONTRACT_POSITIONS = ("QB", "RB", "WR", "TE")
+
+
+def build_nfl_contracts():
+    """Every fantasy-position player on an NFL roster with a contract on file —
+    the /football/contracts board, which has no league and so no owners."""
+    league_year, fetched_at, row_for = _contract_rows()
+    z_lookup, _ = build_value_lookups()
+    players = []
+    for pid, sp in fetch_sleeper_players().items():
+        if sp.get("position") not in NFL_CONTRACT_POSITIONS or not sp.get("team"):
+            continue
+        row = row_for(pid, sp, z_lookup)
+        if row["contract"]:
+            players.append(row)
+    return {"league_year": league_year, "fetched_at": fetched_at, "players": players}
 
 
 def merge_players(*source_pairs):
@@ -1562,6 +1694,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif re.match(r"/api/league/[^/]+/schedule", self.path):
             league_id = self.path.split("/api/league/")[1].split("/schedule")[0]
             self._api_json(lambda: fetch_league_schedule(league_id), cache=True)
+        elif self.path.split("?")[0] == "/api/contracts":
+            self._api_json(build_nfl_contracts, cache=True)
+        elif re.match(r"/api/league/[^/]+/contracts", self.path):
+            league_id = self.path.split("/api/league/")[1].split("/contracts")[0]
+            self._api_json(lambda: build_league_contracts(league_id), cache=True)
         elif self.path == "/api/trades":
             def trades_payload():
                 trades_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trades.json")
@@ -2322,6 +2459,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
         elif re.match(r"/league/[^/]+/schedule", self.path):
             self.path = "/views/league/schedule.html"
+            super().do_GET()
+        elif self.path.split("?")[0].rstrip("/") == "/football/contracts":
+            self.path = "/views/league/contracts.html"
+            super().do_GET()
+        elif re.match(r"/league/[^/]+/contracts", self.path):
+            self.path = "/views/league/contracts.html"
             super().do_GET()
         elif re.match(r"/league/[^/]+/rosters", self.path):
             self.path = "/views/league/league.html"

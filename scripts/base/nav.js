@@ -36,13 +36,6 @@ const NAV_SECTIONS = [
       // filtered set. Admin-only, and enforced: /api/action-ledger checks
       // X-User-Id, so the gate is more than this flag.
       { label: 'Action Ledger', href: '/football/action-ledger', emoji: '📒', admin: true },
-      // /football/schedule: the week's slate, read for its lines rather than
-      // its kickoff times, which is what puts it under Gambling.
-      { label: 'Schedule', href: '/football/schedule', emoji: '📅' },
-      // The week's slate read for its edges: the softest and toughest
-      // matchups, and the DraftKings yards lines the projection model
-      // disagrees with most.
-      { label: 'Weekly Edges', href: '/football/weekly-edges', emoji: '⚡', beta: true },
       // Season-to-date team numbers, read side by side across the league.
       // One card here; its pages are the Team Stats section below.
       { label: 'Team Stats', href: '/football/team-stats', emoji: '📈' },
@@ -51,11 +44,24 @@ const NAV_SECTIONS = [
   {
     label: 'Fantasy',
     items: [
+      { label: 'Trade Calculator', href: '/football/trade-calculator', emoji: '⚖️' },
       // Baker's Oven holds per-account leagues and boards, but the landing
       // page is public and pitches itself to signed-out visitors, so it is
       // listed for everyone.
       { label: "Baker's Oven", href: '/football/bakers-oven', emoji: '🔥' },
-      { label: 'Trade Calculator', href: '/football/trade-calculator', emoji: '⚖️' },
+    ],
+  },
+  {
+    // The football pages split three ways by what you are actually doing on
+    // them: betting, playing a pool, or running a fantasy roster.
+    label: 'NFL',
+    items: [
+      // /football/schedule: the week's slate, read for its lines rather than
+      // its kickoff times, which is what puts it under Gambling.
+      { label: 'Schedule', href: '/football/schedule', emoji: '📅' },
+      // Every QB/RB/WR/TE's NFL contract: when he is a free agent, when he is
+      // cuttable. The league-free cut of the Contracts tab under /league/{id}.
+      { label: 'NFL Contracts', href: '/football/contracts', emoji: '📝' },
     ],
   },
   {
@@ -72,6 +78,10 @@ const NAV_SECTIONS = [
     // above until they earn a place there.
     label: 'Sandbox',
     items: [
+      // The week's slate read for its edges: the softest and toughest
+      // matchups, and the DraftKings yards lines the projection model
+      // disagrees with most.
+      { label: 'Weekly Edges', href: '/football/weekly-edges', emoji: '⚡', beta: true },
       { label: "Baker's Buns", href: '/football/bakers-buns', emoji: '🍞' },
       // The week's longest-reception prices against a likelihood built from
       // play-by-play rather than from the ladder being priced.
