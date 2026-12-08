@@ -85,14 +85,14 @@ const NAV_SECTIONS = [
       { label: "Baker's Buns", href: '/football/bakers-buns', emoji: '🍞' },
       // The week's longest-reception prices against a likelihood built from
       // play-by-play rather than from the ladder being priced.
-      { label: 'Longest Reception', href: '/football/long-reception', emoji: '📏' },
+      { label: 'Longest Reception', href: '/football/long-reception', emoji: '📏', hidden: true },
       // A finished season's waiver market, not a live board: the Cut Throat 2025
       // FAAB log, frozen. League history rather than anything to act on this
       // week.
-      { label: 'Waiver Board', href: '/football/waivers', emoji: '💸', admin: true },
+      { label: 'Waiver Board', href: '/football/waivers', emoji: '💸', admin: true, hidden: true },
       // The JHBC power rankings as swipeable trading cards, built from
       // the power_rankings table.
-      { label: 'Power Rankings', href: '/power-rankings', emoji: '🐝' },
+      { label: 'JHBC Power Rankings', href: '/power-rankings', emoji: '🐝' },
     ],
   },
   {
