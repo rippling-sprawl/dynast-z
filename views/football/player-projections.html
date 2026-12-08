@@ -269,7 +269,22 @@
       syncMore();
       var str = q.toString().replace(/%2C/g, ',');
       var url = location.pathname + (str ? '?' + str : '');
-      if (url !== location.pathname + location.search) history.replaceState(null, '', url);
+      if (pushNext) {
+        pushNext = false;
+        history.pushState({ entry: url }, '', url);
+      } else if (url !== location.pathname + location.search) {
+        history.replaceState(history.state, '', url);
+      }
+    }
+
+    /* ---------- the back stack ----------
+     * Each player is his own history entry, so Back walks the players
+     * viewed. An entry keeps only the query it landed with (state.entry):
+     * the filters change the address bar in place but are dropped on the way
+     * out, so going back to a player opens him as he first opened. */
+    var pushNext = false;
+    function entryUrl() {
+      return (history.state && history.state.entry) || location.pathname + location.search;
     }
 
     function applyParams(search) {
@@ -983,6 +998,10 @@
       tgt = 0;
       logsOpen = {};
       syncToggles();
+      // Leave this entry as it landed, then open a new one for him.
+      var back = entryUrl();
+      if (back !== location.pathname + location.search) history.replaceState(history.state, '', back);
+      pushNext = true;
       load();
     }
 
@@ -999,7 +1018,8 @@
 
     window.addEventListener('popstate', function () {
       if (!sched) return;
-      applyParams(location.search);
+      applyParams(entryUrl().replace(/^[^?]*/, ''));
+      logsOpen = {};
       load();
     });
 
@@ -1038,6 +1058,9 @@
       week = schedCurrentWeek(sched);
       players = res[1];
       buildTeamPicker(teamGrid, teams, { anyLabel: 'This week\'s opponent' });
+      if (!history.state || !history.state.entry) {
+        history.replaceState({ entry: location.pathname + location.search }, '', location.href);
+      }
       applyParams(location.search);
       load();
     }).catch(function (e) {
