@@ -69,6 +69,18 @@
       });
   }
 
+  /* The list as this device last stored it, read synchronously — no server
+   * pull. null when nothing is stored yet (a new device, or cleared storage),
+   * which is a cache miss rather than an empty list. Every change made on the
+   * leagues page goes through persist(), which rewrites this copy, so it is
+   * only ever as stale as the last visit to that page from this device. */
+  function peek() {
+    try {
+      var blob = JSON.parse(localStorage.getItem(localKey(C.LEAGUES_STORAGE_BASE)) || 'null');
+      return blob && Array.isArray(blob.leagues) ? blob.leagues : null;
+    } catch (e) { return null; }
+  }
+
   function list() { return cache || []; }
 
   function get(leagueId) {
@@ -155,6 +167,16 @@
     persist();
   }
 
+  // Hidden leagues stay saved and stay on the leagues page; the home page's
+  // Fantasy grid skips them.
+  function setHidden(leagueId, hidden) {
+    var rec = get(leagueId);
+    if (!rec) return null;
+    rec.hidden = !!hidden;
+    persist();
+    return rec;
+  }
+
   function setMyTeam(leagueId, team) {
     var rec = get(leagueId);
     if (!rec || !team) return null;
@@ -219,12 +241,14 @@
     boardKeys: boardKeys,
     targetKeys: targetKeys,
     load: load,
+    peek: peek,
     list: list,
     get: get,
     parseId: parseId,
     fetchMeta: fetchMeta,
     add: add,
     remove: remove,
+    setHidden: setHidden,
     setMyTeam: setMyTeam,
     refreshFromCtx: refreshFromCtx,
     lastLeagueId: lastLeagueId,

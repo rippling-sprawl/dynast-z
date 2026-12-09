@@ -1,0 +1,249 @@
+/* Manage My Leagues — /football/bakers-oven
+ *
+ * The leagues list, on the hub shell rather than the Oven's kiln palette: the
+ * home page links straight here from its Fantasy grid, so the two read as one
+ * board. Loaded after styles/primary/hub.css, whose VegasInsider skin carries
+ * the faces and the colour tokens; the league rows are .hub-card, and this
+ * sheet adds only what a card does not: the avatar, the row actions, the add
+ * form and its messages, and the signed-out pitch. */
+
+/* --- Panels ---------------------------------------------------------------
+ * The add form and the signed-out pitch. The home page's sign-in card, so the
+ * one form on each page looks the same. */
+
+.lg-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 14px 16px;
+}
+
+.lg-panel p {
+  font-family: var(--vi-body);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-3);
+  margin: 0;
+  max-width: 60ch;
+}
+
+.lg-panel h3 {
+  font-family: var(--vi-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--text-hi);
+  margin: 0 0 8px;
+}
+
+.lg-panel code {
+  background: var(--surface);
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.lg-panel strong { color: var(--text-hi); font-weight: 600; }
+
+.lg-panel .lg-note { margin-top: 12px; font-size: 12px; color: var(--text-4); }
+
+/* --- Buttons --------------------------------------------------------------- */
+
+.lg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-3);
+  font-family: var(--vi-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.lg-btn:hover { color: var(--text-hi); border-color: var(--vi-gold); }
+
+.lg-btn.primary {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: var(--on-accent);
+}
+
+.lg-btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+.lg-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+/* --- My leagues -------------------------------------------------------------
+ * One card per league, full width. A row needs both a whole-card link and two
+ * real buttons, and a <button> can't live inside an <a>, so the name is the
+ * link and its ::after stretches over the card behind the actions. */
+
+.lg-list { display: grid; gap: 8px; }
+
+/* Close up under the section band, as the hub grid does. */
+.hub-section + .lg-list,
+.hub-section + .lg-panel { margin-top: 10px; }
+
+.lg-league {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.lg-avatar {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface-2);
+  object-fit: cover;
+}
+
+.lg-meta { min-width: 0; flex: 1; }
+
+.hub-card.lg-league h3 { margin-bottom: 2px; }
+
+.lg-league h3,
+.lg-league p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lg-link { color: inherit; text-decoration: none; }
+.lg-link::after { content: ''; position: absolute; inset: 0; }
+
+.lg-league .lg-team { color: var(--text-2); }
+.lg-unclaimed { font-style: italic; }
+
+/* Hidden from the home page: still here, still openable, just quieter. */
+.lg-league.is-hidden .lg-avatar,
+.lg-league.is-hidden .lg-meta { opacity: 0.5; }
+
+.lg-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.lg-icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-3);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.lg-icon-btn svg { width: 16px; height: 16px; }
+.lg-icon-btn:hover { color: var(--text-hi); border-color: var(--vi-gold); }
+.lg-icon-btn.danger:hover { color: var(--bad-soft); border-color: var(--bad-soft); }
+
+/* --- Add a league ---------------------------------------------------------- */
+
+.lg-field-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.lg-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 8px 10px;
+  font-family: var(--vi-body);
+  font-size: 14px;
+  color: var(--text-bright);
+}
+
+.lg-input::placeholder { color: var(--text-4); }
+.lg-input:focus { outline: none; border-color: var(--vi-gold); }
+
+.lg-msg {
+  font-family: var(--vi-body);
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px 12px;
+  margin-top: 10px;
+  background: var(--surface);
+  border-left: 2px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-2);
+}
+
+.lg-msg.ok   { border-left-color: var(--good); }
+.lg-msg.warn { border-left-color: var(--vi-gold); }
+.lg-msg.err  { border-left-color: var(--bad); color: var(--bad-soft); }
+
+/* The "which team is yours?" picker: hub cards as buttons, two up. */
+.lg-panel .lg-picker-label {
+  margin: 14px 0 8px;
+  color: var(--text-2);
+}
+
+.lg-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+button.hub-card.lg-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+
+/* --- Signed out ------------------------------------------------------------
+ * Half-width: a taste of the board, not the board. Full width on a phone. The
+ * shared lightbox (scripts/base/lightbox.js) opens it, as a <figure> image. */
+
+.lg-preview { margin: 16px 0 0; }
+
+.lg-preview img {
+  display: block;
+  width: 50%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.lg-preview figcaption {
+  font-family: var(--vi-display);
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-4);
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .lg-picker { grid-template-columns: 1fr; }
+  .lg-preview img { width: 100%; }
+}

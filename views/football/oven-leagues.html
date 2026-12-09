@@ -21,14 +21,18 @@
   <script src="/scripts/base/theme.js"></script>
   <link rel="stylesheet" href="/styles/base/theme.css">
   <link rel="stylesheet" href="/styles/base/styles.css">
-  <link rel="stylesheet" href="/styles/primary/bakers-oven.css">
+  <!-- The hub shell and its VegasInsider skin, the same sheets the home page
+       wears, so the list reads as the page its Fantasy cards link to. -->
+  <link rel="stylesheet" href="/styles/base/hub.css">
   <link rel="stylesheet" href="/styles/base/lightbox.css">
+  <link rel="stylesheet" href="/styles/primary/hub.css">
+  <link rel="stylesheet" href="/styles/primary/oven-leagues.css">
   <!-- Vercel Web Analytics. The /_vercel/insights/* routes are injected by
        Vercel at deploy time, so this 404s harmlessly when serving locally. -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body>
+<body class="masters-body">
   <div id="header-mount"></div>
   <div id="nav-drawer-mount"></div>
   <script src="/scripts/base/auth.js"></script>
@@ -42,63 +46,53 @@
   <script src="/scripts/primary/oven-board.js"></script>
   <script>initPage();</script>
 
-  <main class="oven-content">
-    <h2 class="oven-h2">Manage My Leagues</h2>
-    <p class="oven-sub">Your leagues, live against the Sleeper draft. Open a league to load your rankings and your draft board — players cross off as they're picked or kept, and your next pick tracks itself down the board.</p>
+  <div class="masters-content">
+    <h2>Manage My Leagues</h2>
+    <p class="subtitle">Your leagues, live against the Sleeper draft. Open a league to load your rankings and your draft board.</p>
 
-    <div id="loading">Loading your leagues…</div>
+    <div id="loading" class="lg-msg">Loading your leagues…</div>
 
     <!-- Signed-out pitch. The page is public; everything it does is not. -->
     <div id="signed-out" style="display:none;">
-      <div class="oven-card oven-signin">
+      <div class="lg-panel">
         <h3>Sign in to open the Oven</h3>
         <p>
           Your leagues, rankings and draft board live on your account, so the Oven needs
           one before it can load anything. Creating one takes a username and a password.
         </p>
-        <div class="oven-btn-row">
-          <a class="oven-btn primary" href="/account?next=/football/bakers-oven">Sign in</a>
-          <a class="oven-btn" href="/account?next=/football/bakers-oven">Create account</a>
+        <div class="lg-btn-row">
+          <a class="lg-btn primary" href="/account?next=/football/bakers-oven">Sign in</a>
+          <a class="lg-btn" href="/account?next=/football/bakers-oven">Create account</a>
         </div>
       </div>
 
-      <!-- Opted out of the shared lightbox (scripts/base/lightbox.js): this
-           preview already opens its own full-size viewer below. -->
-      <figure class="oven-preview" data-no-lightbox>
-        <button type="button" class="oven-preview-shot" id="preview-open"
-                aria-label="Open a larger preview of the draft board">
-          <img src="/assets/screenshots/bakers-oven-preview.png" alt="Baker's Oven draft board mid-draft: your pick on the clock, the big board tiered and crossed off, and the projections drawer showing who is likely to reach each of your next picks.">
-        </button>
+      <!-- A <figure>, so the shared lightbox (scripts/base/lightbox.js)
+           opens it full size. -->
+      <figure class="lg-preview">
+        <img src="/assets/screenshots/bakers-oven-preview.png" alt="Baker's Oven draft board mid-draft: your pick on the clock, the big board tiered and crossed off, and the projections drawer showing who is likely to reach each of your next picks.">
         <figcaption>The board, live at 1.01 — click to enlarge</figcaption>
       </figure>
     </div>
 
     <div id="sections" style="display:none;">
-      <div class="oven-card">
-        <h3>My leagues</h3>
-        <div class="oven-team-grid one-col" id="leagues"></div>
-      </div>
+      <h3 class="hub-section">My Leagues</h3>
+      <div class="lg-list" id="leagues"></div>
 
-      <div class="oven-card">
-        <h3>Add a league</h3>
-        <div class="oven-field-row">
-          <input type="text" class="oven-search" id="add-input" placeholder="Sleeper league ID or league URL" autocomplete="off">
-          <button class="oven-btn primary" id="add-btn">Look up</button>
+      <h3 class="hub-section">Add a League</h3>
+      <div class="lg-panel">
+        <div class="lg-field-row">
+          <input type="text" class="lg-input" id="add-input" placeholder="Sleeper league ID or league URL" autocomplete="off" aria-label="Sleeper league ID or league URL">
+          <button type="button" class="lg-btn primary" id="add-btn">Look up</button>
         </div>
         <div id="add-msg"></div>
         <div id="picker"></div>
-        <p class="oven-note">
+        <p class="lg-note">
           Find the ID in your Sleeper league URL: <code>sleeper.com/leagues/<strong>1384025526670233600</strong>/team</code>.
           Paste either the ID or the whole URL. Your leagues and your rankings are private to your
           account.
         </p>
       </div>
     </div>
-  </main>
-
-  <div class="oven-lightbox" id="lightbox" hidden>
-    <button type="button" class="oven-lightbox-close" id="lightbox-close" aria-label="Close preview">&times;</button>
-    <img src="/assets/screenshots/bakers-oven-preview.png" alt="Baker's Oven draft board, full size.">
   </div>
 
   <script>
@@ -110,6 +104,14 @@
     // knows which league it is completing the add for.
     var pending = null;   // { league, teams }
 
+    // Shown on the home page / hidden from it. Feather's eye and eye-off.
+    var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    var EYE = SVG_OPEN + '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var EYE_OFF = SVG_OPEN + '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>' +
+      '<path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>' +
+      '<path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
     /* ---------- my leagues ---------- */
 
     function renderLeagues() {
@@ -120,34 +122,49 @@
       navSetLeagueCount(leagues.length);
 
       if (!leagues.length) {
-        el.innerHTML = '<div class="oven-msg warn">No leagues yet — add one below.</div>';
+        el.innerHTML = '<div class="lg-msg warn">No leagues yet — add one below.</div>';
         return;
       }
 
       el.innerHTML = leagues.map(function (l) {
-        var sub = [l.season, (l.total_rosters || '?') + ' teams', (l.status || '').replace('_', ' ')]
+        var sub = [l.season, (l.status || '').replace('_', ' ')]
           .filter(Boolean).map(OvenBoard.esc).join(' · ');
         var mine = l.my_team_name
-          ? '<span class="oven-you-tag">you</span> ' + OvenBoard.esc(l.my_team_name)
-          : '<span class="oven-league-unclaimed">no team picked</span>';
-        return '<div class="oven-team-card is-league" data-id="' + OvenBoard.esc(l.league_id) + '">' +
+          ? '<p class="lg-team">' + OvenBoard.esc(l.my_team_name) + '</p>'
+          : '<p class="lg-unclaimed">No team picked</p>';
+        var eye = l.hidden
+          ? { icon: EYE_OFF, label: 'Show on home page' }
+          : { icon: EYE, label: 'Hide from home page' };
+        return '<div class="hub-card lg-league' + (l.hidden ? ' is-hidden' : '') + '" data-id="' + OvenBoard.esc(l.league_id) + '">' +
           (l.avatar
-            ? '<img class="oven-team-avatar" src="' + OvenBoard.esc(l.avatar) + '" alt="" referrerpolicy="no-referrer">'
-            : '<div class="oven-team-avatar"></div>') +
-          '<div class="oven-team-meta">' +
-            '<a class="oven-league-link oven-team-name" href="/football/bakers-oven/' + OvenBoard.esc(l.league_id) + '">' +
-              OvenBoard.esc(l.name) + '</a>' +
-            '<div class="oven-team-sub">' + sub + '</div>' +
-            '<div class="oven-team-sub">' + mine + '</div>' +
+            ? '<img class="lg-avatar" src="' + OvenBoard.esc(l.avatar) + '" alt="" referrerpolicy="no-referrer">'
+            : '<span class="lg-avatar"></span>') +
+          '<div class="lg-meta">' +
+            '<h3><a class="lg-link" href="/football/bakers-oven/' + OvenBoard.esc(l.league_id) + '">' +
+              OvenBoard.esc(l.name) + '</a></h3>' +
+            mine +
+            (sub ? '<p>' + sub + '</p>' : '') +
           '</div>' +
-          '<div class="oven-league-actions">' +
-            '<button class="oven-btn sm" data-act="remove">Remove</button>' +
+          '<div class="lg-actions">' +
+            '<button type="button" class="lg-icon-btn" data-act="toggle" aria-pressed="' + (l.hidden ? 'false' : 'true') +
+              '" aria-label="' + eye.label + '" title="' + eye.label + '">' + eye.icon + '</button>' +
+            '<button type="button" class="lg-icon-btn danger" data-act="remove" aria-label="Remove league" title="Remove league">&times;</button>' +
           '</div></div>';
       }).join('');
 
+      el.querySelectorAll('button[data-act="toggle"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.closest('.lg-league').getAttribute('data-id');
+          var rec = OvenLeagues.get(id);
+          if (!rec) return;
+          OvenLeagues.setHidden(id, !rec.hidden);
+          renderLeagues();
+        });
+      });
+
       el.querySelectorAll('button[data-act="remove"]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var id = btn.closest('.oven-team-card').getAttribute('data-id');
+          var id = btn.closest('.lg-league').getAttribute('data-id');
           var rec = OvenLeagues.get(id);
           if (!confirm('Remove ' + (rec ? rec.name : 'this league') + ' from your leagues? Its rankings are kept.')) return;
           OvenLeagues.remove(id);
@@ -160,7 +177,7 @@
 
     function addMsg(cls, text) {
       document.getElementById('add-msg').innerHTML = text
-        ? '<div class="oven-msg ' + cls + '">' + text + '</div>' : '';
+        ? '<div class="lg-msg ' + cls + '">' + text + '</div>' : '';
     }
 
     async function lookup(raw) {
@@ -191,16 +208,16 @@
       var el = document.getElementById('picker');
       if (!pending) { el.innerHTML = ''; return; }
 
-      el.innerHTML = '<p class="oven-picker-label">Which team is yours in ' +
+      el.innerHTML = '<p class="lg-picker-label">Which team is yours in ' +
           OvenBoard.esc(pending.league.name) + '?</p>' +
-        '<div class="oven-team-grid">' + pending.teams.map(function (t) {
-          return '<button type="button" class="oven-team-card" data-roster="' + t.roster_id + '">' +
+        '<div class="lg-picker">' + pending.teams.map(function (t) {
+          return '<button type="button" class="hub-card lg-pick" data-roster="' + t.roster_id + '">' +
             (t.avatar
-              ? '<img class="oven-team-avatar" src="' + OvenBoard.esc(t.avatar) + '" alt="" referrerpolicy="no-referrer">'
-              : '<div class="oven-team-avatar"></div>') +
-            '<div class="oven-team-meta">' +
-              '<div class="oven-team-name">' + OvenBoard.esc(t.teamName) + '</div>' +
-              '<div class="oven-team-sub">@' + OvenBoard.esc(t.username) + '</div>' +
+              ? '<img class="lg-avatar" src="' + OvenBoard.esc(t.avatar) + '" alt="" referrerpolicy="no-referrer">'
+              : '<span class="lg-avatar"></span>') +
+            '<div class="lg-meta">' +
+              '<h3>' + OvenBoard.esc(t.teamName) + '</h3>' +
+              '<p>@' + OvenBoard.esc(t.username) + '</p>' +
             '</div></button>';
         }).join('') + '</div>';
 
@@ -230,25 +247,6 @@
       });
     }
 
-    /* ---------- signed-out preview ---------- */
-
-    function wireLightbox() {
-      var box = document.getElementById('lightbox');
-      function close() { box.hidden = true; document.body.style.overflow = ''; }
-      document.getElementById('preview-open').addEventListener('click', function () {
-        box.hidden = false;
-        document.body.style.overflow = 'hidden';
-        document.getElementById('lightbox-close').focus();
-      });
-      document.getElementById('lightbox-close').addEventListener('click', close);
-      // Anywhere on the scrim closes it — the image is the only thing in there,
-      // and clicking the image is how you'd expect to dismiss a lightbox too.
-      box.addEventListener('click', close);
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !box.hidden) close();
-      });
-    }
-
     async function boot() {
       // No requireLogin() here: the route is public so the tool can be seen
       // before it's used. There is nothing to gate — every league and board on
@@ -257,7 +255,6 @@
       if (!isLoggedIn()) {
         loading.style.display = 'none';
         document.getElementById('signed-out').style.display = '';
-        wireLightbox();
         return;
       }
 
