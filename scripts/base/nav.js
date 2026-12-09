@@ -36,19 +36,15 @@ const NAV_SECTIONS = [
       // filtered set. Admin-only, and enforced: /api/action-ledger checks
       // X-User-Id, so the gate is more than this flag.
       { label: 'Action Ledger', href: '/football/action-ledger', emoji: '📒', admin: true },
-      // Season-to-date team numbers, read side by side across the league.
-      // One card here; its pages are the Team Stats section below.
-      { label: 'Team Stats', href: '/football/team-stats', emoji: '📈' },
     ],
   },
   {
     label: 'Fantasy',
     items: [
       { label: 'Trade Calculator', href: '/football/trade-calculator', emoji: '⚖️' },
-      // Baker's Oven holds per-account leagues and boards, but the landing
-      // page is public and pitches itself to signed-out visitors, so it is
-      // listed for everyone.
-      { label: "Baker's Oven", href: '/football/bakers-oven', emoji: '🔥' },
+      // The leagues page (/football/bakers-oven) is not a card here: it is the
+      // drawer's Manage My Leagues row, and the home page lists the leagues
+      // themselves under this heading. See buildNavLeaguesHTML.
     ],
   },
   {
@@ -56,6 +52,9 @@ const NAV_SECTIONS = [
     // them: betting, playing a pool, or running a fantasy roster.
     label: 'NFL',
     items: [
+      // Season-to-date team numbers, read side by side across the league.
+      // One card here; its pages are the Team Stats section below.
+      { label: 'Team Stats', href: '/football/team-stats', emoji: '📈' },
       // /football/schedule: the week's slate, read for its lines rather than
       // its kickoff times, which is what puts it under Gambling.
       { label: 'Schedule', href: '/football/schedule', emoji: '📅' },
@@ -179,7 +178,37 @@ function buildNavAccountHTML() {
   return `<li class="nav-account"><a class="nav-section-label" href="/account">${label}</a>${themeHTML}</li>`;
 }
 
-// Account and theme, then Appendix and the projection model's explainer.
+// The leagues page, named for what you'd do there: manage the leagues you have,
+// or add your first. Read synchronously from the leagues blob oven-leagues.js
+// caches in localStorage (OVEN.LEAGUES_STORAGE_BASE + ':' + user_id) — nav.js
+// runs on pages that never load the Oven scripts. A page that does load the
+// list fresh corrects the row with navSetLeagueCount.
+const NAV_LEAGUES_STORAGE_BASE = 'dz_oven_leagues_v1';
+
+function navLeagueCount() {
+  const user = typeof getUser === 'function' ? getUser() : null;
+  if (!user) return 0;
+  try {
+    const blob = JSON.parse(localStorage.getItem(NAV_LEAGUES_STORAGE_BASE + ':' + user.user_id) || 'null');
+    return blob && Array.isArray(blob.leagues) ? blob.leagues.length : 0;
+  } catch { return 0; }
+}
+
+function navLeaguesLabel(count) {
+  return count > 0 ? 'Manage My Leagues' : '+ Add Dynasty League';
+}
+
+function buildNavLeaguesHTML() {
+  return `<li class="nav-standalone"><a href="/football/bakers-oven" id="nav-leagues-link">${navLeaguesLabel(navLeagueCount())}</a></li>`;
+}
+
+function navSetLeagueCount(count) {
+  const link = document.getElementById('nav-leagues-link');
+  if (link) link.textContent = navLeaguesLabel(count);
+}
+
+// Account and theme, then the leagues row, Appendix and the projection model's
+// explainer.
 // Every other destination is on a hub grid or the bar, so the drawer does not
 // list them again.
 function buildNavDrawerHTML() {
@@ -195,6 +224,7 @@ function buildNavDrawerHTML() {
       </div>
       <ul>
         ${buildNavAccountHTML()}
+        ${buildNavLeaguesHTML()}
         ${appendixHTML}
         ${modelHTML}
         ${typeof Standalone !== 'undefined' ? Standalone.rowHTML() : ''}

@@ -15,7 +15,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Dynast-Z">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <title>Baker's Oven | Dynast-Z</title>
+  <title>Manage My Leagues | Dynast-Z</title>
   <!-- Theme first: theme.js sets <html data-theme> before the first paint,
        theme.css holds every colour token the sheets below spend. -->
   <script src="/scripts/base/theme.js"></script>
@@ -43,7 +43,7 @@
   <script>initPage();</script>
 
   <main class="oven-content">
-    <h2 class="oven-h2">🔥 Baker's Oven</h2>
+    <h2 class="oven-h2">Manage My Leagues</h2>
     <p class="oven-sub">Your leagues, live against the Sleeper draft. Open a league to load your rankings and your draft board — players cross off as they're picked or kept, and your next pick tracks itself down the board.</p>
 
     <div id="loading">Loading your leagues…</div>
@@ -115,6 +115,9 @@
     function renderLeagues() {
       var el = document.getElementById('leagues');
       var leagues = OvenLeagues.list();
+      // Adding the first league or removing the last flips the drawer's
+      // "+ Add Dynasty League" / "Manage My Leagues" row.
+      navSetLeagueCount(leagues.length);
 
       if (!leagues.length) {
         el.innerHTML = '<div class="oven-msg warn">No leagues yet — add one below.</div>';

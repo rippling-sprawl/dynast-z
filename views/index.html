@@ -158,6 +158,36 @@
     .home-search:focus-visible { outline: none; border-color: var(--accent-2); color: var(--text-3); }
     .home-search .nav-tab-icon { width: 18px; height: 18px; flex: none; color: var(--accent-2); }
 
+    /* Saved leagues, appended to the Fantasy grid for a signed-in visitor
+       with leagues saved. Same hub card as the nav cards beside them,
+       with the Sleeper league avatar in front and one line of detail under
+       the name. */
+    .home-league {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .home-league-avatar {
+      width: 28px;
+      height: 28px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--hairline);
+      object-fit: cover;
+    }
+
+    .home-league-meta { min-width: 0; }
+
+    .home-league p {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hub-card.home-league h3 { margin-bottom: 2px; }
+
     @media (max-width: 640px) {
       .home-search { display: none; }
     }
@@ -224,7 +254,9 @@
     <div class="hub-grid" data-nav-section="Gambling"></div>
 
     <h3 class="hub-section">Fantasy</h3>
-    <div class="hub-grid" data-nav-section="Fantasy"></div>
+    <!-- Your saved leagues, or a card to add one, follow the nav cards here;
+         see mountLeagues below. -->
+    <div class="hub-grid" data-nav-section="Fantasy" id="home-fantasy"></div>
 
     <h3 class="hub-section">NFL</h3>
     <div class="hub-grid" data-nav-section="NFL"></div>
@@ -237,8 +269,41 @@
   </div>
 
   <script src="/scripts/base/sync.js"></script>
+  <script src="/scripts/primary/oven-config.js"></script>
+  <script src="/scripts/primary/oven-leagues.js"></script>
   <script>
     mountHubGrids();
+
+    // The Fantasy grid ends with your saved leagues, each a card linking
+    // straight to its league page — or, with none saved (or signed out), one
+    // card to go add one. Paints from the stored snapshot, the same as the
+    // leagues page — no Sleeper call from the home page.
+    (function mountLeagues() {
+      const grid = document.getElementById('home-fantasy');
+      const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g,
+        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const addCard = '<a class="hub-card is-title-only" href="/football/bakers-oven"><h3>+ Add Dynasty League</h3></a>';
+
+      if (!isLoggedIn()) {
+        grid.insertAdjacentHTML('beforeend', addCard);
+        return;
+      }
+
+      OvenLeagues.load().then((leagues) => {
+        // The drawer row was labelled from the local cache; this is the
+        // server's answer, so it gets the final word.
+        navSetLeagueCount(leagues.length);
+        grid.insertAdjacentHTML('beforeend', leagues.length ? leagues.map((l) => {
+          const sub = [l.season, l.total_rosters ? l.total_rosters + ' teams' : '', l.my_team_name]
+            .filter(Boolean).map(esc).join(' · ');
+          const avatar = l.avatar
+            ? `<img class="home-league-avatar" src="${esc(l.avatar)}" alt="" referrerpolicy="no-referrer">`
+            : '<span class="home-league-avatar"></span>';
+          return `<a class="hub-card home-league" href="/football/bakers-oven/${esc(l.league_id)}">${avatar}`
+            + `<div class="home-league-meta"><h3>${esc(l.name)}</h3><p>${sub}</p></div></a>`;
+        }).join('') : addCard);
+      }).catch(() => {});
+    })();
     document.getElementById('home-search').insertAdjacentHTML('afterbegin', navIconHTML('search'));
 
     // Only offer the form to signed-out visitors. It ships `hidden` so a signed-in
