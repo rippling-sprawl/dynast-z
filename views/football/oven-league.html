@@ -66,19 +66,7 @@
         <div class="oven-card">
           <h3>Draft</h3>
           <div id="draft-status"></div>
-        </div>
-
-        <div class="oven-card">
-          <h3>Open Draft Board</h3>
           <div class="oven-team-grid one-col" id="open-board"></div>
-        </div>
-
-        <div class="oven-card">
-          <h3>Week 1 Projections</h3>
-          <div class="oven-team-grid one-col" id="week1-link"></div>
-        </div>
-
-        <div class="oven-card">
           <h3>My Rankings</h3>
           <div class="oven-rank-actions">
             <div class="oven-rank-tile oven-drop" id="drop">
@@ -102,6 +90,11 @@
           <div id="import-confirm" hidden></div>
           <div id="import-msg"></div>
         </div>
+<!-- 
+        <div class="oven-card">
+          <h3>Week 1 Projections</h3>
+          <div class="oven-team-grid one-col" id="week1-link"></div>
+        </div> -->
 
         <div class="oven-card full">
           <h3>Readme</h3>
@@ -781,7 +774,7 @@
         renderOpenBoard(draft);
         // tp.picks, not a local: rebuildTargetState() above is what fills it,
         // and on a league with no draft it is still the empty array it started as.
-        renderWeek1(draft, tp.picks);
+        // renderWeek1(draft, tp.picks);
         renderLeagueTools();
         wireImport();
 
