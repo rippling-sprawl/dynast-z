@@ -52,15 +52,15 @@ const NAV_SECTIONS = [
     // them: betting, playing a pool, or running a fantasy roster.
     label: 'NFL',
     items: [
-      // Season-to-date team numbers, read side by side across the league.
-      // One card here; its pages are the Team Stats section below.
-      { label: 'Team Stats', href: '/football/team-stats', emoji: '📈' },
+      // Points by quarter, scored and allowed, one team's games stacked.
+      { label: 'Quarter Splits', href: '/football/team-stats/quarter-splits', emoji: '⏱️' },
       // /football/schedule: the week's slate, read for its lines rather than
-      // its kickoff times, which is what puts it under Gambling.
+      // its kickoff times.
       { label: 'Schedule', href: '/football/schedule', emoji: '📅' },
+      { label: 'Yards vs Points', href: '/football/team-stats/yards-vs-points', emoji: '📐' },
       // Every QB/RB/WR/TE's NFL contract: when he is a free agent, when he is
       // cuttable. The league-free cut of the Contracts tab under /league/{id}.
-      { label: 'NFL Contracts', href: '/football/contracts', emoji: '📝' },
+      { label: 'Contracts', href: '/football/contracts', emoji: '📝' },
     ],
   },
   {
@@ -74,8 +74,10 @@ const NAV_SECTIONS = [
   },
   {
     // Experiments: boards still being proven out, kept apart from the pages
-    // above until they earn a place there.
+    // above until they earn a place there. Like Appendix, the drawer links it
+    // as a single row to /sandbox, and these are the cards on that page.
     label: 'Sandbox',
+    href: '/sandbox',
     items: [
       // The week's slate read for its edges: the softest and toughest
       // matchups, and the DraftKings yards lines the projection model
@@ -92,6 +94,8 @@ const NAV_SECTIONS = [
       // The JHBC power rankings as swipeable trading cards, built from
       // the power_rankings table.
       { label: 'JHBC Power Rankings', href: '/power-rankings', emoji: '🐝' },
+      // How the player projections are built, one page.
+      { label: 'Projection Model', href: '/football/projection-model', emoji: '🧮' },
     ],
   },
   {
@@ -108,8 +112,8 @@ const NAV_SECTIONS = [
   {
     label: 'Appendix',
     href: '/appendix',
-    // The one section the drawer links, as a single row to /appendix. The
-    // items below are the cards on that page.
+    // The drawer links it as a single row to /appendix, the same as Sandbox.
+    // The items below are the cards on that page.
     items: [
       { label: 'Golf', href: '/golf', emoji: '🏌️' },
       // Reference rather than a football destination: it is not a slate to bet
@@ -207,14 +211,15 @@ function navSetLeagueCount(count) {
   if (link) link.textContent = navLeaguesLabel(count);
 }
 
-// Account and theme, then the leagues row, Appendix and the projection model's
-// explainer.
+// Account and theme, then the leagues row, and the Sandbox and Appendix
+// sections as one row each, linking their landing pages.
 // Every other destination is on a hub grid or the bar, so the drawer does not
 // list them again.
 function buildNavDrawerHTML() {
-  const appendix = NAV_SECTIONS.find(s => s.label === 'Appendix');
-  const appendixHTML = `<li class="nav-standalone"><a href="${appendix.href}">${appendix.label}</a></li>`;
-  const modelHTML = '<li class="nav-standalone"><a href="/football/projection-model">Projection Model</a></li>';
+  const sectionRow = (label) => {
+    const section = NAV_SECTIONS.find(s => s.label === label);
+    return `<li class="nav-standalone"><a href="${section.href}">${section.label}</a></li>`;
+  };
 
   return `<div class="nav-overlay" id="nav-overlay">
     <div class="nav-drawer">
@@ -225,8 +230,8 @@ function buildNavDrawerHTML() {
       <ul>
         ${buildNavAccountHTML()}
         ${buildNavLeaguesHTML()}
-        ${appendixHTML}
-        ${modelHTML}
+        ${sectionRow('Sandbox')}
+        ${sectionRow('Appendix')}
         ${typeof Standalone !== 'undefined' ? Standalone.rowHTML() : ''}
       </ul>
     </div>

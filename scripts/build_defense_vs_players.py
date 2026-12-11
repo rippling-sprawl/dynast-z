@@ -380,8 +380,8 @@ def offense_leaders(by_team):
 # The box-score fields /football/player-projections adjusts by: what a defense
 # allowed is read against what the same players do everywhere else.
 EXPECTED_STATS = ("pass_att", "pass_cmp", "pass_yds", "pass_td",
-                  "rush_att", "rush_yds", "rush_td",
-                  "targets", "rec", "rec_yds", "rec_td", "tot_td")
+                  "rush_att", "rush_yds", "rush_td", "rush_lng",
+                  "targets", "rec", "rec_yds", "rec_td", "rec_lng", "tot_td")
 
 
 def attach_expected(by_team):

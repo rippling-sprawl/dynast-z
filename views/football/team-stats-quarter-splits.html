@@ -61,13 +61,19 @@
             <div class="tp" id="team-grid"></div>
           </div>
         </div>
+        <!-- Flips to the next opponent, the team stacked above this one. -->
+        <button type="button" class="dd-swap" id="f-swap" hidden></button>
       </div>
       <div class="qs-seg" role="group" aria-label="Points">
-        <button type="button" data-view="for" aria-pressed="true">Scored</button>
-        <button type="button" data-view="against" aria-pressed="false">Allowed</button>
-        <button type="button" data-view="diff" aria-pressed="false">Diff</button>
+        <button type="button" data-view="for" aria-pressed="true">Offense</button>
+        <button type="button" data-view="against" aria-pressed="false">Defense</button>
+        <button type="button" data-view="diff" aria-pressed="false">Net</button>
       </div>
     </div>
+
+    <!-- With no team picked, the league is laid out here rather than behind
+         the filter; a pick hides it and the filter takes over. -->
+    <div class="tp qs-list" id="team-list" aria-label="Pick a team" hidden></div>
 
     <div id="board"><p class="sched-empty">Loading teams…</p></div>
     <p class="qs-note" id="note"></p>
@@ -92,9 +98,10 @@
     var doc = null;       // the picked team's games
     var oppDoc = null;    // its next opponent's games, or null
     var next = null;      // { opp, week, home, neutral } from the schedule
+    var pinWeek = null;   // the matchup's week, held across an opponent swap
 
     var VIEWS = ['for', 'against', 'diff'];
-    var VIEW_WORD = { 'for': 'scored', against: 'allowed', diff: 'diff' };
+    var VIEW_WORD = { 'for': 'offense', against: 'defense', diff: 'net' };
     // The opponent's side of what the toggle shows: what the team scores is
     // set against what the opponent allows, and the other way round.
     var OPP_VIEW = { 'for': 'against', against: 'for', diff: 'diff' };
@@ -103,6 +110,8 @@
     var note = document.getElementById('note');
     var teamBtn = document.getElementById('f-team');
     var teamGrid = document.getElementById('team-grid');
+    var teamList = document.getElementById('team-list');
+    var swapBtn = document.getElementById('f-swap');
     var segBtns = [].slice.call(document.querySelectorAll('.qs-seg button'));
 
     function esc(s) {
@@ -116,10 +125,12 @@
     }
 
     /* ---------- the URL is the state ----------
-     *   ?team=DAL&view=against     (view=for, the default, is left out) */
+     *   ?team=DAL&view=against     (view=for, the default, is left out)
+     *   &week=15                   the matchup, once an opponent swap pins it */
     function writeParams() {
       var q = new URLSearchParams();
       if (team) q.set('team', team);
+      if (team && pinWeek != null) q.set('week', String(pinWeek));
       if (view !== 'for') q.set('view', view);
       var str = q.toString();
       var url = location.pathname + (str ? '?' + str : '');
@@ -131,6 +142,8 @@
       var q = new URLSearchParams(search);
       var t = (q.get('team') || '').toUpperCase();
       team = t && schedTeamsByAbbr(sched)[t] ? t : '';
+      var w = Number(q.get('week'));
+      pinWeek = team && sched.weeks.some(function (x) { return x.week === w; }) ? w : null;
       var v = (q.get('view') || '').toLowerCase();
       view = VIEWS.indexOf(v) >= 0 ? v : 'for';
       syncSeg();
@@ -144,7 +157,7 @@
 
     /* ---------- the numbers ----------
      * A game's line is [q1, q2, q3, q4, ot]. The periods shown are the four
-     * quarters plus three totals: HT after the 2nd, 2H (3rd + 4th) after the
+     * quarters plus three totals: 1H after the 2nd, 2H (3rd + 4th) after the
      * 4th, and FT at the end with overtime folded in. OT never gets a column
      * of its own, and is left out of 2H.
      *
@@ -169,7 +182,7 @@
       return [l[0], l[1], l[0] + l[1], l[2], l[3], l[2] + l[3], l[0] + l[1] + l[2] + l[3] + l[4]];
     }
 
-    var COLS = ['1st', '2nd', 'HT', '3rd', '4th', '2H', 'FT'];
+    var COLS = ['1st', '2nd', '1H', '3rd', '4th', '2H', 'FT'];
     var IS_TOT = [false, false, true, false, false, true, true];
     var FT = COLS.length - 1;
     var NCOL = COLS.length + 1;
@@ -183,12 +196,12 @@
      * Every colour is read from the PICKED team's side: green is good for it,
      * red is bad, and the deeper the colour the further from the middle.
      *
-     *   Scored   high is green, low red — for the team's scoring and for what
+     *   Offense  high is green, low red — for the team's scoring and for what
      *            the opponent allows alike: a defense that gives up a lot is
      *            the team's chance to score.
-     *   Allowed  low is green, high red — for what the team allows and for
+     *   Defense  low is green, high red — for what the team allows and for
      *            what the opponent scores.
-     *   Diff     the team's differential green when positive; the opponent's
+     *   Net      the team's differential green when positive; the opponent's
      *            green when negative, since a quarter the opponent loses is
      *            one the team can win.
      *
@@ -216,7 +229,7 @@
       return view === 'for' ? s : -s;
     }
 
-    // HT, 2H and FT are not heatmapped, but a differential's total is still
+    // 1H, 2H and FT are not heatmapped, but a differential's total is still
     // coloured by whose favour it runs, from the picked team's side.
     function totTone(x, opp) {
       if (!x) return '';
@@ -253,7 +266,7 @@
     function round1(x) { return Math.round(x * 10) / 10; }
 
     // -> { avg: [7], med: [7], n, ot } over a list of games, to one decimal as
-    // shown. Each column's median is its own: HT's is the median halftime
+    // shown. Each column's median is its own: 1H's is the median halftime
     // score, not 1st + 2nd, and likewise 2H's.
     function aggregate(games, v) {
       var cols = COLS.map(function () { return []; }), ot = 0;
@@ -295,14 +308,17 @@
       return row('Average', a.avg) + row('Median', a.med);
     }
 
-    function gamesLabel(n) { return n + ' game' + (n === 1 ? '' : 's'); }
-
     function byeRow(w) {
       return '<tr class="qs-bye"><th colspan="' + NCOL + '">Wk ' + w + ' · Bye</th></tr>';
     }
 
+    // The week alone: the Weeks row above the games names the column.
     function weekLabel(g) {
-      return g.postseason ? 'P' + g.week : 'Wk ' + g.week;
+      return g.postseason ? 'P' + g.week : String(g.week);
+    }
+
+    function weeksRow() {
+      return '<tr class="qs-weeks"><th colspan="' + NCOL + '">Weeks</th></tr>';
     }
 
     function oppRows(a) {
@@ -311,8 +327,7 @@
         return groupRow(team, 'opponent', '') + msgRow('No game left on ' + team + '\'s schedule.');
       }
       var sub = 'Wk ' + esc(next.week) + ' · ' + esc(team) + ' ' +
-        (next.home || next.neutral ? 'vs' : '@') + ' ' + esc(next.opp) +
-        (a.n ? ' · ' + gamesLabel(a.n) : '');
+        (next.home || next.neutral ? 'vs' : '@') + ' ' + esc(next.opp);
       return groupRow(next.opp, VIEW_WORD[v], sub) +
         (a.n ? aggRows(a, v, true) : msgRow('No completed games yet for ' + next.opp + '.'));
     }
@@ -322,7 +337,7 @@
     // between its latest game and the one coming up.
     function teamRows(a) {
       var games = (doc.games || []).slice().reverse();
-      var head = groupRow(team, VIEW_WORD[view], games.length ? gamesLabel(games.length) : '');
+      var head = groupRow(team, VIEW_WORD[view], '');
       if (!games.length) return head + msgRow('No completed games yet this season.');
       var lines = games.map(function (g) { return periods(lineOf(g, view)); });
       var lastWeek = next && !games[0].postseason ? next.week : null;
@@ -338,7 +353,7 @@
           lines[k].map(function (x, i) { return cell(x, i, view, 0, star && i === FT); }).join('') +
           '</tr>';
       }).join('');
-      return head + aggRows(a, view, false) + body;
+      return head + aggRows(a, view, false) + weeksRow() + body;
     }
 
     function render() {
@@ -353,25 +368,27 @@
         (view === 'diff'
           ? 'Colours run on a fixed league-wide range: even at 0, deepest at ±10 or more in a quarter · '
           : 'Colours run on a fixed league-wide range: 0 points in a quarter, 5.5 average (uncoloured), 7 above average, 10 high, 13+ the most · ') +
-        'The opponent is read from the other side: under Scored it shows what they allow, under Allowed what they score · ' +
-        'HT, 2H and FT are totals and are not heatmapped · 2H is the 3rd plus the 4th · OT has no column of its own: its points are in FT only, marked * · ' +
-        (view === 'diff' ? 'Diff is points scored minus points allowed in that period · ' : '') +
+        'The opponent is read from the other side: under Offense it shows what they allow, under Defense what they score · ' +
+        '1H, 2H and FT are totals and are not heatmapped · 2H is the 3rd plus the 4th · OT has no column of its own: its points are in FT only, marked * · ' +
+        (view === 'diff' ? 'Net is points scored minus points allowed in that period · ' : '') +
         'rebuilt Tuesdays 5am ET';
     }
 
     /* ---------- the next opponent ----------
      * The first game on the picked team's schedule that has not finished. A
      * game counts as finished four hours after kickoff, which is when the
-     * weekly build would have it anyway. */
+     * weekly build would have it anyway. With a week pinned by an opponent
+     * swap, that week's game instead, finished or not. */
     var GAME_MS = 4 * 3600 * 1000;
     function nextGame(abbr) {
       var now = Date.now();
       for (var i = 0; i < sched.weeks.length; i++) {
         var wk = sched.weeks[i];
+        if (pinWeek != null && wk.week !== pinWeek) continue;
         for (var j = 0; j < (wk.games || []).length; j++) {
           var g = wk.games[j];
           if (g.away !== abbr && g.home !== abbr) continue;
-          if (new Date(g.kickoff).getTime() + GAME_MS < now) continue;
+          if (pinWeek == null && new Date(g.kickoff).getTime() + GAME_MS < now) continue;
           var home = g.home === abbr;
           return { opp: home ? g.away : g.home, week: wk.week, home: home && !g.neutral, neutral: !!g.neutral };
         }
@@ -402,16 +419,25 @@
 
     function load() {
       writeParams();
-      syncTeamPicker(teamBtn, teamGrid, team, teams, { emptyLabel: 'Pick a team', nicknameOnly: true });
+      // Rebuilt on every load so the Recent row follows the picks. No "no
+      // team" choice: the page has nothing to show without one.
+      if (!team) pinWeek = null;
+      recentTeamsSave(team);
+      var pickerOpts = { recent: { exclude: team } };
+      buildTeamPicker(teamGrid, teams, pickerOpts);
+      syncTeamPicker(teamBtn, teamGrid, team, teams, { emptyLabel: 'Pick a team', nicknameOnly: true, logoOnly: true });
       note.textContent = '';
       doc = oppDoc = null;
       var token = ++loadToken;
+      next = team ? nextGame(team) : null;
+      syncTeamSwap(swapBtn, next && next.opp, teams);
+      teamList.hidden = !!team;
       if (!team) {
-        board.innerHTML = '<p class="sched-empty">Pick a team to see its points by quarter, game by game.</p>';
+        buildTeamPicker(teamList, teams, pickerOpts);
+        board.innerHTML = '';
         return;
       }
       board.innerHTML = '<p class="sched-empty">Loading…</p>';
-      next = nextGame(team);
       Promise.all([fetchTeam(team), next ? fetchTeam(next.opp) : Promise.resolve(null)])
         .then(function (res) {
           if (token !== loadToken) return;
@@ -436,11 +462,23 @@
 
     var teamDd = registerDropdown(document.getElementById('dd-team'));
 
-    teamGrid.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('.tp-team, .tp-any') : null;
-      if (!btn || !teamGrid.contains(btn)) return;
-      team = btn.getAttribute('data-team');
-      closeDropdown(teamDd, true);
+    // The filter's grid and the inline list pick the same way.
+    [teamGrid, teamList].forEach(function (grid) {
+      grid.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.tp-team') : null;
+        if (!btn || !grid.contains(btn)) return;
+        team = btn.getAttribute('data-team');
+        pinWeek = null;
+        closeDropdown(teamDd, true);
+        load();
+      });
+    });
+
+    swapBtn.addEventListener('click', function () {
+      var opp = swapBtn.getAttribute('data-team');
+      if (!opp) return;
+      team = opp;
+      pinWeek = next.week;
       load();
     });
 
@@ -453,7 +491,6 @@
     schedLoad(season).then(function (d) {
       sched = d;
       teams = d.teams;
-      buildTeamPicker(teamGrid, teams, { anyLabel: 'No team' });
       applyParams(location.search);
       load();
     }).catch(function (e) {

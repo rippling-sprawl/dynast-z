@@ -57,7 +57,8 @@
   }
 
   // doc: the defense's payload. view: { pos: { QB: true, … } (none = all),
-  // att, tgt (minimums), hide: { pass, rush, rec } }. lead(c): optional rows
+  // att, tgt, patt, pcmp (minimums: rush attempts, targets, pass attempts,
+  // completions; the last two optional), hide: { pass, rush, rec } }. lead(c): optional rows
   // to open the body with, given the column layout c, under which the
   // defense's own games get a group row titled by `leadGroup(c)`.
   // -> the table's HTML, or '' when the defense has no completed games.
@@ -75,7 +76,8 @@
     var showTot = showRush && showRec;
     var rows = doc.rows.filter(function (r) {
       return (anyPos || view.pos[r.pos]) &&
-        r.rush_att >= view.att && r.targets >= view.tgt;
+        r.rush_att >= view.att && r.targets >= view.tgt &&
+        r.pass_att >= (view.patt || 0) && r.pass_cmp >= (view.pcmp || 0);
     }).sort(function (a, b) {
       return (gameOrder[b.game_id] - gameOrder[a.game_id]) ||
         (posRank(a.pos) - posRank(b.pos)) || String(a.pos).localeCompare(String(b.pos)) ||

@@ -1951,6 +1951,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif self.path == "/appendix":
             self.path = "/views/home/appendix.html"
             super().do_GET()
+        # /sandbox: the experiments, off the home page and linked from the drawer.
+        elif self.path == "/sandbox":
+            self.path = "/views/home/sandbox.html"
+            super().do_GET()
         elif self.path == "/golf":
             self.path = "/views/home/golf-hub.html"
             super().do_GET()

@@ -159,34 +159,31 @@
     .home-search .nav-tab-icon { width: 18px; height: 18px; flex: none; color: var(--accent-2); }
 
     /* Saved leagues, appended to the Fantasy grid for a signed-in visitor
-       with leagues saved. Same hub card as the nav cards beside them,
-       with the Sleeper league avatar in front and your team's name under
-       the league's. */
-    .home-league {
+       with leagues saved. Same title-only hub card as the nav cards beside
+       them: your Sleeper team avatar in the emoji's place, then
+       "League: Team" on the one line. */
+    .home-league h3 {
       display: flex;
       align-items: center;
-      gap: 10px;
       min-width: 0;
     }
 
     .home-league-avatar {
-      width: 28px;
-      height: 28px;
+      width: 18px;
+      height: 18px;
       flex: none;
+      margin-right: 6px;
       border-radius: 50%;
       background: var(--hairline);
       object-fit: cover;
     }
 
-    .home-league-meta { min-width: 0; }
-
-    .home-league p {
+    .home-league-name {
+      min-width: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    .hub-card.home-league h3 { margin-bottom: 2px; }
 
     @media (max-width: 640px) {
       .home-search { display: none; }
@@ -239,7 +236,7 @@
          /football hub and the drawer can never disagree about what the site
          contains. Three headings rather than one Football heading: the split is
          by what you are doing, not by sport. Everything outside them lives on
-         /appendix, which the drawer links to directly.
+         /sandbox and /appendix, which the drawer links to directly.
 
          The headings are plain text, not links — none of the three has a
          landing page of its own; /football is the hub for all three. -->
@@ -263,9 +260,6 @@
 
     <h3 class="hub-section">Games</h3>
     <div class="hub-grid" data-nav-section="Games"></div>
-
-    <h3 class="hub-section">Sandbox</h3>
-    <div class="hub-grid" data-nav-section="Sandbox"></div>
   </div>
 
   <script src="/scripts/base/sync.js"></script>
@@ -293,13 +287,40 @@
       // add card is only for an account with none saved at all.
       function paint(leagues) {
         grid.insertAdjacentHTML('beforeend', leagues.length ? leagues.filter((l) => !l.hidden).map((l) => {
-          const avatar = l.avatar
-            ? `<img class="home-league-avatar" src="${esc(l.avatar)}" alt="" referrerpolicy="no-referrer">`
-            : '<span class="home-league-avatar"></span>';
-          return `<a class="hub-card home-league" href="/football/bakers-oven/${esc(l.league_id)}">${avatar}`
-            + `<div class="home-league-meta"><h3>${esc(l.name)}</h3>`
-            + (l.my_team_name ? `<p>${esc(l.my_team_name)}</p>` : '') + '</div></a>';
+          const avatar = l.my_avatar
+            ? `<img class="home-league-avatar" src="${esc(l.my_avatar)}" alt="" referrerpolicy="no-referrer" data-league="${esc(l.league_id)}">`
+            : `<span class="home-league-avatar" data-league="${esc(l.league_id)}"></span>`;
+          const name = l.my_team_name ? `${l.name}: ${l.my_team_name}` : l.name;
+          return `<a class="hub-card is-title-only home-league" href="/football/bakers-oven/${esc(l.league_id)}">`
+            + `<h3>${avatar}<span class="home-league-name">${esc(name)}</span></h3></a>`;
         }).join('') : addCard);
+        backfillAvatars(leagues);
+      }
+
+      // Leagues saved before my_avatar was recorded don't have it until their
+      // league page next refreshes the snapshot. Look those up once from
+      // Sleeper, swap the image in, and save it so later visits skip this.
+      function backfillAvatars(leagues) {
+        const missing = leagues.filter((l) => !l.hidden && l.my_owner_id && !('my_avatar' in l));
+        if (!missing.length) return;
+        Promise.all(missing.map((l) =>
+          fetch(`https://api.sleeper.app/v1/league/${encodeURIComponent(l.league_id)}/users`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((users) => {
+              if (!users) return null;
+              const u = users.find((x) => x.user_id === l.my_owner_id);
+              return { id: l.league_id, url: u && u.avatar ? 'https://sleepercdn.com/avatars/thumbs/' + u.avatar : null };
+            })
+            .catch(() => null)
+        )).then((found) => {
+          found = found.filter(Boolean);
+          found.forEach(({ id, url }) => {
+            const slot = grid.querySelector(`.home-league-avatar[data-league="${CSS.escape(id)}"]`);
+            if (!slot || !url) return;
+            slot.outerHTML = `<img class="home-league-avatar" src="${esc(url)}" alt="" referrerpolicy="no-referrer" data-league="${esc(id)}">`;
+          });
+          if (found.length) OvenLeagues.setMyAvatars(found).catch(() => {});
+        });
       }
 
       if (!isLoggedIn()) {

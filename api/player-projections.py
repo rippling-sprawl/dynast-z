@@ -455,7 +455,8 @@ def load(name, pos, team):
 #
 # GET /api/player-projections?props=<game id>&player_id=<balldontlie id>
 #     -> {"game_id", "player_id", "props": {prop_type: {"vendor", "line",
-#         "over", "under"}}, "anytime_td": {"vendor", "odds"} | null}
+#         "over", "under"}}, "anytime_td": {"vendor", "odds"} | null,
+#         "ladders": {prop_type: [20, 25, 30]}}
 #
 # The page's projection is drawn against the line a book is actually hanging,
 # so it reads the one game bundle scripts/bdl_refresh.py keeps in Supabase
@@ -468,9 +469,17 @@ def load(name, pos, team):
 # second market under the first one's name (views/football/game-odds.html,
 # "markets wearing another market's name"): the lowest is the real one,
 # because every impostor is a superset of it.
+#
+# A longest-play market's line is one rung of the book's own ladder: an
+# over/under (18.5) and its "20+", "25+", "30+" milestones. `ladders` is
+# those milestones, from the over/under's book when it has them (else the
+# best-ranked book that does), so the page's − / + walk the rungs the book
+# is actually pricing.
 
 PROP_MARKETS = ("passing_yards", "passing_completions", "passing_tds",
-                "rushing_yards", "rushing_attempts", "receptions", "receiving_yards")
+                "rushing_yards", "rushing_attempts", "receptions", "receiving_yards",
+                "longest_rush", "longest_reception")
+LADDER_MARKETS = ("longest_rush", "longest_reception")
 PROP_BOOKS = ("draftkings", "fanduel", "betmgm", "caesars", "fanatics", "betrivers")
 PROPS_CACHE_CONTROL = "s-maxage=300, stale-while-revalidate=600"
 GAME_ID_RE = re.compile(r"^[0-9]{1,12}$")
@@ -511,7 +520,7 @@ def book_rank(vendor):
 
 
 def load_props(game_id, player_id):
-    best, td = {}, None
+    best, td, rungs = {}, None, {}
     for r in game_props(game_id):
         if r.get("player_id") != player_id:
             continue
@@ -525,6 +534,9 @@ def load_props(game_id, player_id):
             if m.get("odds") is not None and (td is None or book_rank(vendor) < book_rank(td["vendor"])):
                 td = {"vendor": vendor, "odds": m.get("odds")}
             continue
+        if r.get("prop_type") in LADDER_MARKETS and m.get("type") == "milestone":
+            rungs.setdefault(r["prop_type"], {}).setdefault(vendor, set()).add(line)
+            continue
         if r.get("prop_type") not in PROP_MARKETS or m.get("type") != "over_under":
             continue
         quote = {"vendor": vendor, "line": line,
@@ -534,7 +546,13 @@ def load_props(game_id, player_id):
         if (cur is None or book_rank(vendor) < book_rank(cur["vendor"]) or
                 (vendor == cur["vendor"] and line < cur["line"])):
             best[r["prop_type"]] = quote
-    return {"game_id": int(game_id), "player_id": player_id, "props": best, "anytime_td": td}
+    ladders = {}
+    for market, by_book in rungs.items():
+        q = best.get(market)
+        vendor = q["vendor"] if q and q["vendor"] in by_book else min(by_book, key=book_rank)
+        ladders[market] = sorted(by_book[vendor])
+    return {"game_id": int(game_id), "player_id": player_id, "props": best,
+            "anytime_td": td, "ladders": ladders}
 
 
 # ---------------------------------------------------------------------------

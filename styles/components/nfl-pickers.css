@@ -67,6 +67,30 @@
   display: block;
 }
 
+/* Logo only, no name: a size up, since it is the whole label. */
+.dd-btn .dd-logo.dd-logo-only { width: 20px; height: 20px; }
+
+/* The opponent swap beside the team filter: the trigger's box, no caret —
+ * it switches rather than opens. */
+.dd-swap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  font-family: inherit;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.dd-swap[hidden] { display: none; }
+.dd-swap:hover { border-color: var(--text-5); color: var(--text); }
+.dd-swap:focus-visible { outline: none; border-color: var(--accent); }
+.dd-swap .dd-logo { width: 20px; height: 20px; }
+
 /* One caret, drawn the same on both, so neither filter looks like the more
  * important one. */
 .dd-btn::after {
@@ -285,6 +309,12 @@
 .tp-stray { display: block; }
 .tp-stray .tp-teams { grid-template-columns: repeat(4, 1fr); }
 .tp-stray .tp-div { border-width: 2px; }
+
+/* The recently picked teams, one row across the top: the same block as the
+ * stray one, five across. */
+.tp-recent { display: block; }
+.tp-recent .tp-teams { grid-template-columns: repeat(5, 1fr); }
+.tp-recent .tp-div { border-width: 2px; }
 
 .tp-team {
   display: flex;

@@ -221,6 +221,32 @@
       '</button>';
   }
 
+  /* ---------- recent teams ----------
+   * The last few teams picked, newest first, in this browser only. One list
+   * shared by every picker that asks for it, so a team looked at on one page
+   * is a tap away on the next. Storage can be missing or full (private
+   * windows); recents are a convenience, so any failure is an empty list. */
+  var RECENT_TEAMS_KEY = 'dz_recent_teams';
+  var RECENT_TEAMS_MAX = 5;
+
+  function recentTeamsLoad() {
+    try {
+      var list = JSON.parse(localStorage.getItem(RECENT_TEAMS_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(function (a) { return typeof a === 'string' && a; }) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function recentTeamsSave(abbr) {
+    if (!abbr) return;
+    // One past the max, so the row still has a full five once the picked team
+    // is left out of it.
+    var list = [abbr].concat(recentTeamsLoad().filter(function (a) { return a !== abbr; }))
+      .slice(0, RECENT_TEAMS_MAX + 1);
+    try { localStorage.setItem(RECENT_TEAMS_KEY, JSON.stringify(list)); } catch (e) { /* recents are optional */ }
+  }
+
   /* Fill a `.tp` grid with the league.
    *
    *   grid   the .tp element
@@ -228,6 +254,10 @@
    *   opts   { anyLabel } adds a full-width "no team" choice (data-team="") for
    *          a picker where no team is a real answer rather than the absence of
    *          one. The schedule passes none: there, un-picking is re-tapping.
+   *          { recent } adds a row of the recently picked teams above the
+   *          conferences, leaving out `recent.exclude` (the current pick). The
+   *          consumer saves picks with recentTeamsSave and rebuilds the grid to
+   *          show them.
    */
   function buildTeamPicker(grid, teams, opts) {
     opts = opts || {};
@@ -258,6 +288,18 @@
         '</div></div></div>';
     }
 
+    if (opts.recent) {
+      var exclude = opts.recent.exclude || '';
+      var recent = recentTeamsLoad().filter(function (a) { return a !== exclude && byAbbr[a]; })
+        .slice(0, RECENT_TEAMS_MAX);
+      if (recent.length) {
+        html = '<div class="tp-conf tp-recent"><h3 class="tp-conf-name">Recent</h3>' +
+          '<div class="tp-div" role="group" aria-label="Recent teams"><div class="tp-teams">' +
+          recent.map(function (a) { return teamButton(a, byAbbr); }).join('') +
+          '</div></div></div>' + html;
+      }
+    }
+
     if (opts.anyLabel) {
       html = '<button type="button" class="tp-any" data-team="" aria-pressed="false">' +
         esc(opts.anyLabel) + '</button>' + html;
@@ -271,15 +313,20 @@
    * the name, so the closed control still shows the same thing the open grid
    * does. With a pick made, everything else steps back so the one selected logo
    * is the only thing at full strength. */
+  /* opts.logoOnly drops the name and leaves the logo, named for screen readers
+   * and on hover — a filter row has more controls in it than room for words. */
   function syncTeamPicker(btn, grid, team, teams, opts) {
     opts = opts || {};
     var byAbbr = teamMap(teams);
     var t = team ? (byAbbr[team] || { abbr: team }) : null;
+    var name = t ? (opts.nicknameOnly ? nickname(teamName(t) || t.abbr) : (teamName(t) || t.abbr)) : '';
 
-    btn.querySelector('.dd-value').innerHTML = t
-      ? '<img class="dd-logo" src="/assets/icons/nfl/' + esc(t.abbr) + '.svg" alt="">' +
-        esc(opts.nicknameOnly ? nickname(teamName(t) || t.abbr) : (teamName(t) || t.abbr))
-      : esc(opts.emptyLabel || 'All teams');
+    btn.querySelector('.dd-value').innerHTML = !t
+      ? esc(opts.emptyLabel || 'All teams')
+      : opts.logoOnly
+        ? '<img class="dd-logo dd-logo-only" src="/assets/icons/nfl/' + esc(t.abbr) + '.svg" alt="' +
+          esc(name) + '" title="' + esc(teamName(t) || t.abbr) + '">'
+        : '<img class="dd-logo" src="/assets/icons/nfl/' + esc(t.abbr) + '.svg" alt="">' + esc(name);
 
     grid.classList.toggle('has-pick', !!team);
     var btns = grid.querySelectorAll('.tp-team, .tp-any');
@@ -288,6 +335,30 @@
       btns[i].classList.toggle('is-on', on);
       btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+  }
+
+  /* ---------- the opponent swap ----------
+   * A button beside the team filter that switches it to the other side of the
+   * matchup, so a reader can flip back and forth between the two teams in a
+   * game. It shows the logo it switches to, and hides when there is no
+   * opponent to switch to (a bye, or no team picked). The consumer decides
+   * which game "the matchup" is (schedOpponent in nfl-schedule.js) and what a
+   * switch does; a click reads the team off data-team.
+   *
+   *   <button type="button" class="dd-swap" id="f-swap" hidden></button>
+   */
+  var SWAP_ICON = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor"' +
+    ' stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M2.5 5.5h10M10 3l2.5 2.5L10 8M13.5 10.5h-10M6 8l-2.5 2.5L6 13"/></svg>';
+
+  function syncTeamSwap(btn, opp, teams) {
+    btn.hidden = !opp;
+    btn.setAttribute('data-team', opp || '');
+    if (!opp) { btn.innerHTML = ''; return; }
+    var name = teamName(teamMap(teams)[opp]) || opp;
+    btn.title = 'Switch to the opponent: ' + name;
+    btn.setAttribute('aria-label', 'Switch to the opponent, ' + name);
+    btn.innerHTML = SWAP_ICON + '<img class="dd-logo" src="/assets/icons/nfl/' + esc(opp) + '.svg" alt="">';
   }
 
   /* ---------- the page siblings ----------
@@ -366,6 +437,9 @@
   global.anyDropdownOpen = anyDropdownOpen;
   global.buildTeamPicker = buildTeamPicker;
   global.syncTeamPicker = syncTeamPicker;
+  global.syncTeamSwap = syncTeamSwap;
+  global.recentTeamsLoad = recentTeamsLoad;
+  global.recentTeamsSave = recentTeamsSave;
   global.syncPageSiblings = syncPageSiblings;
   global.buildOptionMenu = buildOptionMenu;
   global.syncOptionMenu = syncOptionMenu;

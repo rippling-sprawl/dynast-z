@@ -286,6 +286,31 @@
     return doc.weeks[doc.weeks.length - 1].week;
   }
 
+  /* -> { opp, week }: who `abbr` plays in the matchup a page is looking at.
+   * With a `week`, that week's game — null on a bye. Without one, the next game
+   * that has not finished (four hours after kickoff), or the season's last game
+   * once every one has. "Next" is not symmetric — one side can have a bye the
+   * other doesn't — so a page flipping between the two sides pins the week it
+   * got back. */
+  var GAME_MS = 4 * 3600 * 1000;
+
+  function schedOpponent(doc, abbr, week) {
+    if (!doc || !abbr) return null;
+    var now = Date.now(), last = null;
+    for (var i = 0; i < doc.weeks.length; i++) {
+      var wk = doc.weeks[i];
+      if (week != null && wk.week !== week) continue;
+      for (var j = 0; j < (wk.games || []).length; j++) {
+        var g = wk.games[j];
+        if (g.away !== abbr && g.home !== abbr) continue;
+        var m = { opp: g.home === abbr ? g.away : g.home, week: wk.week };
+        if (week != null || toDate(g.kickoff).getTime() + GAME_MS >= now) return m;
+        last = m;
+      }
+    }
+    return week != null ? null : last;
+  }
+
   function matches(g, team) {
     return !team || g.away === team || g.home === team;
   }
@@ -710,6 +735,7 @@
   global.schedInvalidateLines = schedInvalidateLines;
   global.schedTeamsByAbbr = schedTeamsByAbbr;
   global.schedCurrentWeek = schedCurrentWeek;
+  global.schedOpponent = schedOpponent;
   global.schedRenderWeek = schedRenderWeek;
   global.schedRenderSeason = schedRenderSeason;
   global.schedRenderAll = schedRenderAll;

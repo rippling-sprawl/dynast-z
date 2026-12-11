@@ -71,7 +71,7 @@
       <!-- defense-vs-players' filters button and modal, less its position
            filter: the position is the player's. Each minimum shows only for a
            position it can cut (no rush attempts for a WR or TE, no targets
-           for a QB). -->
+           for a QB, pass attempts and completions only for a QB). -->
       <button type="button" class="dd-btn dvp-filters-btn" id="f-more" aria-haspopup="dialog" aria-expanded="false" aria-label="More filters" title="Filters">
         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
           <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -91,6 +91,24 @@
           <button type="button" class="dvp-modal-x" data-close aria-label="Close">&times;</button>
         </div>
         <div class="dvp-modal-body">
+          <div class="dvp-filter" id="w-patt" hidden>
+            <span class="dvp-flabel" id="l-patt">Min. pass att</span>
+            <div class="dd" id="dd-patt">
+              <button type="button" class="dd-btn" id="f-patt" aria-haspopup="true" aria-expanded="false" aria-labelledby="l-patt f-patt">
+                <span class="dd-value">0+</span>
+              </button>
+              <div class="dd-pop dd-menu" id="patt-menu" role="menu" aria-label="Minimum pass attempts" hidden></div>
+            </div>
+          </div>
+          <div class="dvp-filter" id="w-pcmp" hidden>
+            <span class="dvp-flabel" id="l-pcmp">Min. completions</span>
+            <div class="dd" id="dd-pcmp">
+              <button type="button" class="dd-btn" id="f-pcmp" aria-haspopup="true" aria-expanded="false" aria-labelledby="l-pcmp f-pcmp">
+                <span class="dd-value">0+</span>
+              </button>
+              <div class="dd-pop dd-menu" id="pcmp-menu" role="menu" aria-label="Minimum pass completions" hidden></div>
+            </div>
+          </div>
           <div class="dvp-filter" id="w-att" hidden>
             <span class="dvp-flabel" id="l-att">Min. rush att</span>
             <div class="dd" id="dd-att">
@@ -167,6 +185,7 @@
     var def = '';      // the defense picked by hand; '' means this week's opponent
     var hide = {};     // column groups hidden: { pass, rush, rec }
     var att = 0, tgt = 0; // the defense table's minimums: rush attempts, targets
+    var patt = 0, pcmp = 0; // ... and for a QB, pass attempts and completions
     var stat = '';     // the projection's stat; '' means the position's first
     var lines = {};    // lines moved by hand, by stat; reset with the matchup
     var view = 'proj'; // the tab: proj (Model) | defense (2026 NE) | games (vs NE) | logs
@@ -235,7 +254,7 @@
     function defense() { return def || scheduledOpp(); }
 
     /* ---------- the URL is the state ----------
-     *   ?player=Breece%20Hall&pos=RB[&def=NE][&hide=rec][&att=4][&tgt=2][&stat=rec_yds][&view=defense]
+     *   ?player=Breece%20Hall&pos=RB[&def=NE][&hide=rec][&att=4][&tgt=2][&patt=20][&pcmp=15][&stat=rec_yds][&view=defense]
      * `def` only when it is not this week's opponent, so a shared link keeps
      * following the schedule. `hide` only where it differs from what the
      * position hides on its own (posDefaults); an empty `hide=` shows every
@@ -243,6 +262,8 @@
     var GROUPS = ['pass', 'rush', 'rec'];
     var ATT_STEPS = [0, 1, 4, 6, 8, 10];
     var TGT_STEPS = [0, 1, 2, 3, 4, 5];
+    var PATT_STEPS = [0, 10, 15, 20, 25, 30];
+    var PCMP_STEPS = [0, 5, 10, 15, 20, 25];
     function hideList(h) { return GROUPS.filter(function (g) { return h[g]; }).join(','); }
 
     // defense-vs-players' posDefaults with one position, which is all a
@@ -253,9 +274,10 @@
     }
 
     // The minimums by the same rule: rush attempts cut only QBs and RBs,
-    // targets only RBs, WRs and TEs.
+    // targets only RBs, WRs and TEs, passes only QBs.
     function hasAtt(pos) { return pos === 'QB' || pos === 'RB'; }
     function hasTgt(pos) { return pos === 'RB' || pos === 'WR' || pos === 'TE'; }
+    function hasPass(pos) { return pos === 'QB'; }
 
     function writeParams() {
       var q = new URLSearchParams();
@@ -264,6 +286,8 @@
       if (player && hideList(hide) !== hideList(posDefaults(player.pos))) q.set('hide', hideList(hide));
       if (player && att) q.set('att', att);
       if (player && tgt) q.set('tgt', tgt);
+      if (player && patt) q.set('patt', patt);
+      if (player && pcmp) q.set('pcmp', pcmp);
       if (player && stat && stat !== (PlayerProjection.BY_POS[player.pos] || [])[0]) q.set('stat', stat);
       if (player && view !== 'proj') q.set('view', view);
       syncMore();
@@ -310,6 +334,9 @@
       var a = Number(q.get('att')), t = Number(q.get('tgt'));
       att = player && hasAtt(player.pos) && ATT_STEPS.indexOf(a) >= 0 ? a : 0;
       tgt = player && hasTgt(player.pos) && TGT_STEPS.indexOf(t) >= 0 ? t : 0;
+      var pa = Number(q.get('patt')), pc = Number(q.get('pcmp'));
+      patt = player && hasPass(player.pos) && PATT_STEPS.indexOf(pa) >= 0 ? pa : 0;
+      pcmp = player && hasPass(player.pos) && PCMP_STEPS.indexOf(pc) >= 0 ? pc : 0;
       syncToggles();
     }
 
@@ -684,7 +711,7 @@
       if (!inputs || !player) return;
       var d = inputs.d, dd = inputs.defDoc;
       var pos = (doc && doc.player.pos) || player.pos;
-      var vw = { pos: {}, att: att, tgt: tgt, hide: hide };
+      var vw = { pos: {}, att: att, tgt: tgt, patt: patt, pcmp: pcmp, hide: hide };
       vw.pos[pos] = true;
       var table = dd && dd.rows ? DefenseTable.render(dd, vw) : '';
       defp.innerHTML = (table || '<p class="sched-empty">' + esc(d) + ' has no completed games this season.</p>') +
@@ -845,7 +872,7 @@
     }
 
     function syncMore() {
-      moreBtn.classList.toggle('is-set', !!player && (att || tgt || hideList(hide) !== hideList(posDefaults(player.pos))));
+      moreBtn.classList.toggle('is-set', !!player && (att || tgt || patt || pcmp || hideList(hide) !== hideList(posDefaults(player.pos))));
     }
 
     function redrawTables() {
@@ -884,14 +911,20 @@
     }
     var attSync = menu('att', ATT_STEPS, function (v) { att = v; });
     var tgtSync = menu('tgt', TGT_STEPS, function (v) { tgt = v; });
+    var pattSync = menu('patt', PATT_STEPS, function (v) { patt = v; });
+    var pcmpSync = menu('pcmp', PCMP_STEPS, function (v) { pcmp = v; });
 
     // Each minimum only for a position it can cut.
     function syncFilters() {
       var pos = player ? player.pos : '';
       document.getElementById('w-att').hidden = !hasAtt(pos);
       document.getElementById('w-tgt').hidden = !hasTgt(pos);
+      document.getElementById('w-patt').hidden = !hasPass(pos);
+      document.getElementById('w-pcmp').hidden = !hasPass(pos);
       attSync(att);
       tgtSync(tgt);
+      pattSync(patt);
+      pcmpSync(pcmp);
     }
 
     moreBtn.addEventListener('click', function () {
@@ -969,7 +1002,7 @@
     // The defense button shows the team in play, scheduled or picked; the
     // grid's "any" button goes back to the schedule's.
     function syncDef() {
-      syncTeamPicker(teamBtn, teamGrid, defense(), teams, { emptyLabel: 'Opp.', nicknameOnly: true });
+      syncTeamPicker(teamBtn, teamGrid, defense(), teams, { emptyLabel: 'Opp.', nicknameOnly: true, logoOnly: true });
     }
 
     var teamDd = registerDropdown(document.getElementById('dd-team'));
@@ -996,6 +1029,8 @@
       hide = posDefaults(p.pos);
       att = 0;
       tgt = 0;
+      patt = 0;
+      pcmp = 0;
       logsOpen = {};
       syncToggles();
       // Leave this entry as it landed, then open a new one for him.

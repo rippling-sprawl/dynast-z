@@ -6,3 +6,8 @@ data/imports/
 # Dev reference artifacts, not data the site serves.
 data/fd_layout.png
 data/prompts/
+
+# Dev tooling: the npm script that builds the Contributors' Guide, and its
+# output. Nothing here is served, and the guide documents admin endpoints.
+package.json
+tools/

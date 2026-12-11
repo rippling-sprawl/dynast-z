@@ -124,6 +124,18 @@
   // as the volume shrinks. A 20-carry starter's carries move about 20%
   // game to game; a 5-carry backup's about 35%.
   var VOL_PHI = 1.3;
+  // A longest rush or catch is the most of his N carries or catches, each
+  // worth s + an exponential tail of scale c x (his yards per play - s):
+  //   P(longest <= x) = sum over n of P(N = n) F(x)^(n^g)
+  // with N his carries or catches, spread as the counts are. Fit on 2026's
+  // box scores through week 14 (3,605 player-games, each scored from his
+  // earlier weeks only). His own past longs added nothing once his yards
+  // per play were in: a long play is volume, efficiency and luck. g < 1
+  // for carries: a back's 25th carry is not a fresh roll like his 5th.
+  var LNG = {
+    rush_lng: { QB: { s: -2, c: 1.05, g: 0.8 }, RB: { s: -3, c: 0.9, g: 0.9 } },
+    rec_lng: { RB: { s: -5, c: 0.85, g: 1 }, WR: { s: -2, c: 0.9, g: 1 }, TE: { s: -1, c: 0.9, g: 1 } }
+  };
   var ROLE_BASE = { pass_att: 0.12, rush_att: 0.20, targets: 0.20 };
   var ROLE_THIN = 0.25;  // added at zero volume, fading by ...
   var ROLE_FADE = 8;     // ... this many touches a game
@@ -202,8 +214,10 @@
     catch: ['rec', 'targets'], ypt: ['rec_yds', 'targets'], ctd: ['rec_td', 'targets']
   };
 
-  // kind: yds (gamma), count (Poisson), td (Poisson, drawn as bars).
-  // parts: [volume field, rate], summed -- only touchdowns have two.
+  // kind: yds (gamma), count (Poisson), td (Poisson, drawn as bars), lng
+  // (the most of N plays, LNG). parts: [volume field, rate], summed -- only
+  // touchdowns have two. per: a longest's yards per play, the rate its
+  // tail scales with.
   var STATS = {
     pass_yds: { label: 'Pass Yds', short: 'Pass', unit: 'yds', kind: 'yds', family: 'normal', parts: [['pass_att', 'ypa']], market: 'passing_yards' },
     pass_cmp: { label: 'Completions', short: 'Cmp', unit: 'cmp', kind: 'count', parts: [['pass_att', 'cmp']], market: 'passing_completions' },
@@ -212,14 +226,16 @@
     rush_att: { label: 'Carries', short: 'Car', unit: 'car', kind: 'count', parts: [['rush_att', null]], market: 'rushing_attempts' },
     rec: { label: 'Receptions', short: 'Rec', unit: 'rec', kind: 'count', parts: [['targets', 'catch']], market: 'receptions' },
     rec_yds: { label: 'Rec Yds', short: 'Rec Yd', unit: 'yds', kind: 'yds', parts: [['targets', 'ypt']], market: 'receiving_yards' },
+    rush_lng: { label: 'Longest Rush', short: 'Lng Ru', unit: 'yds', kind: 'lng', parts: [['rush_att', null]], per: 'ypc', market: 'longest_rush' },
+    rec_lng: { label: 'Longest Rec', short: 'Lng Rec', unit: 'yds', kind: 'lng', parts: [['targets', 'catch']], per: 'ypt', market: 'longest_reception' },
     tot_td: { label: 'Anytime TD', short: 'TD', unit: 'TD', kind: 'td', parts: [['rush_att', 'rtd'], ['targets', 'ctd']], anytime: true }
   };
 
   var BY_POS = {
-    QB: ['pass_yds', 'pass_cmp', 'pass_td', 'rush_yds'],
-    RB: ['rush_yds', 'rush_att', 'rec', 'rec_yds', 'tot_td'],
-    WR: ['rec_yds', 'rec', 'tot_td'],
-    TE: ['rec_yds', 'rec', 'tot_td']
+    QB: ['pass_yds', 'pass_cmp', 'pass_td', 'rush_yds', 'rush_lng'],
+    RB: ['rush_yds', 'rush_att', 'rec', 'rec_yds', 'rush_lng', 'rec_lng', 'tot_td'],
+    WR: ['rec_yds', 'rec', 'rec_lng', 'tot_td'],
+    TE: ['rec_yds', 'rec', 'rec_lng', 'tot_td']
   };
 
   // The volume each stat's game log prints under its bar.
@@ -326,6 +342,38 @@
       discrete: true, mean: mean, cdf: cdfD, pmf: pmf,
       q: function (p) { var s = 0; for (var k = 0; k < 400; k++) { s += pmf(k); if (s >= p) return k; } return 400; }
     };
+  }
+
+  // A longest play (LNG): n, his expected carries or catches, spread by
+  // `over` as distribution's counts are; per, his yards per play; P, the
+  // position's LNG fit. No play at all is a longest of 0. A box score's long
+  // is whole yards, so the cdf at 18.5 is the chance of 18 or fewer.
+  // -> { cdf(x), mean, scaled(mean) }, the last the same shape stretched to
+  // that mean, as the defense and the book's pull move it.
+  function longest(n, over, per, P) {
+    n = Math.max(n, 0.01);
+    var th = Math.max(P.c * (per - P.s), 1), r = over > 1e-4 ? 1 / over : 0;
+    var top = Math.ceil(n * 4 + 20), pn = [], pw = [];
+    for (var k = 0; k <= top; k++) { pn.push(r ? negBinPmf(k, n, r) : poissonPmf(k, n)); pw.push(Math.pow(k, P.g)); }
+    var cdf = function (x) {
+      var F = x <= P.s ? 0 : 1 - Math.exp(-(x - P.s) / th), t = x >= 0 ? pn[0] : 0;
+      for (var k = 1; k <= top && F > 0; k++) t += pn[k] * Math.pow(F, pw[k]);
+      return Math.min(t, 1);
+    };
+    var hi = P.s + th * (Math.log(top) + 14), mean = 0;
+    for (var x = P.s; x < hi; x += 0.5) mean += 0.5 * (x < 0 ? -cdf(x + 0.25) : 1 - cdf(x + 0.25));
+    var at = function (k) {
+      var c = function (x) { return cdf(x / k); };
+      return {
+        discrete: false, mean: mean * k, cdf: c,
+        q: function (p) {
+          var lo = P.s * k, up = hi * k;
+          for (var i = 0; i < 50; i++) { var m = (lo + up) / 2; if (c(m) < p) lo = m; else up = m; }
+          return (lo + up) / 2;
+        }
+      };
+    };
+    return { mean: mean, scaled: function (m) { return at(mean > 0 ? m / mean : 1); } };
   }
 
   /* ---------- the model ---------- */
@@ -985,7 +1033,20 @@
       spec.parts.forEach(function (p) {
         volumes.push({ field: p[0], volume: volumeOf(full, prev, p[0]), rate: rateOf(recent, p[1], pos), rateKey: p[1] });
       });
+      var v0 = volumes[0], lngP = spec.kind === 'lng' ? LNG[key][pos] : null;
+      // A longest's plays and yards per play under the factors (none when
+      // bare): carries, or targets x the catch rate, and that rate's yards
+      // per carry or per catch.
+      var perRate = lngP ? rateOf(recent, spec.per, pos) : null;
+      var lngAt = function (skip, bare) {
+        var m = function (kind, name) { return bare ? 1 : multOf(kind, name, skip); };
+        var cr = v0.rateKey ? v0.rate.value * m('eff', v0.rateKey) : 1;
+        var vol = v0.volume.value * m('vol', v0.field), n = vol * cr;
+        var over = (v0.rateKey ? 0 : (VOL_PHI - 1) / Math.max(n, 0.5)) + Math.pow(roleSpread(v0.field, vol), 2);
+        return longest(n, over, perRate.value * m('eff', spec.per) / cr, lngP);
+      };
       var baseWith = function (skip) {
+        if (lngP) return lngAt(skip).mean;
         return sum(volumes, function (v) {
           return v.volume.value * multOf('vol', v.field, skip) * v.rate.value * (v.rateKey ? multOf('eff', v.rateKey, skip) : 1);
         });
@@ -997,7 +1058,7 @@
       var effects = factors.map(function (f) {
         return { key: f.key, delta: f.off ? null : (base - baseWith(f.key)) * defense.factor * history.mult };
       });
-      var v0 = volumes[0], vm = multOf('vol', v0.field, null), vol = v0.volume.value * vm;
+      var vm = multOf('vol', v0.field, null), vol = v0.volume.value * vm;
       // A role the context has moved is a role less certain than his log.
       var role = roleSpread(v0.field, vol) + (Math.abs(vm - 1) > CTX.BUMP_AT ? CTX.BUMP : 0);
       var cv = null, over = 0;
@@ -1016,11 +1077,13 @@
       } else if (opts.props && opts.props.props) {
         quote = opts.props.props[spec.market] || null;
       }
-      var dist = distribution(spec.kind, mean, cv, spec.family, over);
+      var lng = lngP ? lngAt(null) : null;
+      var distOf = function () { return lng ? lng.scaled(mean) : distribution(spec.kind, mean, cv, spec.family, over); };
+      var dist = distOf();
       // The pull toward the book's line (MARKET_W): the whole distribution
       // scaled so its middle lands that share of the way from the line back
-      // to the model's. Yards by the median, the line being the book's
-      // median; counts by the mean, whose medians move in whole steps.
+      // to the model's. Yards (and longs) by the median, the line being the
+      // book's median; counts by the mean, whose medians move in whole steps.
       var model = { mean: mean, median: dist.q(0.5) };
       var mw = opts.marketW != null ? opts.marketW : MARKET_W, blended = false;
       var shade = opts.marketShade != null ? opts.marketShade : MARKET_SHADE[key] || 0;
@@ -1035,14 +1098,14 @@
             blended = true;
           }
         } else {
-          var mid = spec.kind === 'yds' ? model.median : mean;
+          var mid = spec.kind === 'yds' || lng ? model.median : mean;
           if (mid > 0.5) {
             var anchor = quote.line * (quote.line >= (SHADE_FROM[key] || Infinity) ? 1 - shade : 1);
             mean *= (anchor + mw * (mid - anchor)) / mid;
             blended = true;
           }
         }
-        if (blended) dist = distribution(spec.kind, mean, cv, spec.family, over);
+        if (blended) dist = distOf();
       }
       var median = dist.q(0.5);
       return {
@@ -1050,11 +1113,12 @@
         playerId: c ? c.player_id : null, playerName: opts.name || '',
         // base0: his own log alone, before any team context.
         cur: cur, prev: prev, base: base,
-        base0: sum(volumes, function (v) { return v.volume.value * v.rate.value; }),
+        base0: lngP ? lngAt(null, true).mean : sum(volumes, function (v) { return v.volume.value * v.rate.value; }),
         volumes: volumes, context: context, effects: effects, model: model,
         marketW: blended ? mw : 1,
         defense: defense, history: history, mean: mean, median: median, cv: cv,
         dist: dist, lo: dist.q(0.1), hi: dist.q(0.9), quote: quote,
+        ladder: ((opts.props && opts.props.ladders) || {})[spec.market] || null,
         defaultLine: quote ? quote.line : Math.max(0.5, Math.floor(median) + 0.5)
       };
     });
@@ -1363,7 +1427,10 @@
    *    tinted toward blue (gave up more than those players usually get)
    *    or orange (less), its percentage printed in it. */
   function defensePanel(model, def) {
-    var stats = model.stats.filter(function (m) { return m.spec.kind !== 'td' || m.key === 'tot_td'; });
+    // A longest only once the defense build carries its `exp`.
+    var stats = model.stats.filter(function (m) {
+      return m.spec.kind === 'lng' ? m.defense.n > 0 : m.spec.kind !== 'td' || m.key === 'tot_td';
+    });
     var first = model.stats[0].defense;
     if (first.pending) {
       return '<p class="pp-def-note">The ' + esc(def) + ' allowed-vs-expected numbers arrive with the next weekly defense build, so the defense counts as neutral for now.</p>';
@@ -1446,10 +1513,18 @@
   // tens (passing in 25s), everything else in ones -- each rung an "N+"
   // (N − 0.5). The book's own line is a rung too, and a rung within half a
   // step of it is skipped as the same bet: from 71.5 the ladder runs 59.5,
-  // 71.5, 79.5, 89.5.
-  var LADDER = { pass_yds: 25, rush_yds: 10, rec_yds: 10 };
+  // 71.5, 79.5, 89.5. A longest play steps through the book's own rungs
+  // (m.ladder: 20, 25, 30 from an 18.5 is 18.5, 19.5, 24.5, 29.5), then on
+  // in fives past either end.
+  var LADDER = { pass_yds: 25, rush_yds: 10, rec_yds: 10, rush_lng: 5, rec_lng: 5 };
   function stepLine(m, cur, dir) {
     var step = LADDER[m.key] || 1, book = m.quote && !m.spec.anytime ? m.quote.line : m.defaultLine;
+    if (m.ladder && m.ladder.length) {
+      var rungs = m.ladder.map(function (n) { return n - 0.5; }).concat(book).filter(function (x) {
+        return dir > 0 ? x > cur : x < cur && x >= 0.5;
+      });
+      if (rungs.length) return dir > 0 ? Math.min.apply(null, rungs) : Math.max.apply(null, rungs);
+    }
     var next = function (x) {
       var k = dir > 0 ? Math.floor((x + 0.5) / step) + 1 : Math.ceil((x + 0.5) / step) - 1;
       return k * step - 0.5;
@@ -1635,8 +1710,12 @@
       p('Projections & Priors', 'All on one scale, with the line through every row. ' +
         '<i>Projection</i> is ' + (width < 520 || m.spec.kind === 'td' ? 20 : 50) + ' equally likely games the model expects, one circle each, ' +
         'stacked by result: blue clears the line, orange falls short, and the share that are blue is the chance of the over. ' +
-        'The diamond under them is the median and its bar spans 8 in 10 games. The fewer ' + esc(unit) + ' he gets, the wider the ' +
-        'spread: one long play decides more of a game, and a smaller role swings more with game script and who else is healthy. ' +
+        'The diamond under them is the median and its bar spans 8 in 10 games. ' +
+        (m.spec.kind === 'lng'
+          ? 'A longest is the best of his ' + (m.key === 'rec_lng' ? 'catches' : 'carries') + ', so the more he gets the further out it sits: ' +
+            'each is another try at a long one, and his yards per ' + (m.key === 'rec_lng' ? 'catch' : 'carry') + ' set how long the long ones run. '
+          : 'The fewer ' + esc(unit) + ' he gets, the wider the ' +
+            'spread: one long play decides more of a game, and a smaller role swings more with game script and who else is healthy. ') +
         (m.marketW < 1 ? 'With a book line up, the projection keeps ' + Math.round(m.marketW * 100) + '% of the model\'s gap from it: in 2025 the model\'s own ' +
           'chances were overconfident, but the direction of its biggest disagreements held up. <i>Model alone</i> in the bar above is its own number. ' : '') +
         'The rows below are what built it, each ▲ or ▼ a real game over or under the line. <i>This season</i> is the baseline: recent games count most, ' +

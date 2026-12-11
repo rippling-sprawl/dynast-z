@@ -1,0 +1,8 @@
+{
+  "name": "dynast-z",
+  "private": true,
+  "description": "Dev tooling only; the site has no npm runtime dependencies.",
+  "scripts": {
+    "guide": "node tools/guide/build-guide.mjs"
+  }
+}

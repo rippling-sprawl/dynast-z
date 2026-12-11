@@ -64,6 +64,8 @@
             <div class="tp" id="team-grid"></div>
           </div>
         </div>
+        <!-- Flips to this week's opponent's defense. -->
+        <button type="button" class="dd-swap" id="f-swap" hidden></button>
       </div>
       <div class="dvp-filter">
         <span class="dvp-flabel" id="l-pos">Pos.</span>
@@ -176,6 +178,7 @@
     var note = document.getElementById('note');
     var teamBtn = document.getElementById('f-team');
     var teamGrid = document.getElementById('team-grid');
+    var swapBtn = document.getElementById('f-swap');
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -661,7 +664,9 @@
 
     function load() {
       writeParams();
-      syncTeamPicker(teamBtn, teamGrid, team, teams, { emptyLabel: 'Pick a team', nicknameOnly: true });
+      syncTeamPicker(teamBtn, teamGrid, team, teams, { emptyLabel: 'Pick a team', nicknameOnly: true, logoOnly: true });
+      var opp = team && sched ? thisWeekOpp(team) : null;
+      syncTeamSwap(swapBtn, opp && opp.off, teams);
       note.textContent = '';
       doc = null;
       loadMatchup();
@@ -829,6 +834,14 @@
       team = btn.getAttribute('data-team');
       view.oppOff = {}; // another defense, another opponent
       closeDropdown(teamDd, true);
+      load();
+    });
+
+    swapBtn.addEventListener('click', function () {
+      var opp = swapBtn.getAttribute('data-team');
+      if (!opp) return;
+      team = opp;
+      view.oppOff = {}; // another defense, another opponent
       load();
     });
 

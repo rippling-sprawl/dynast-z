@@ -64,6 +64,8 @@
           <div class="tp" id="team-grid"></div>
         </div>
       </div>
+      <!-- Flips the team filter to the other side of the matchup. -->
+      <button type="button" class="dd-swap" id="f-swap" hidden></button>
 
       <!-- Last, not first: the season is the control that moves least, and week
            and team are where a reader who has been here before expects them. -->
@@ -91,11 +93,10 @@
      * being looked at, what the three controls do, and how that survives a
      * reload in the URL. */
 
+    /* The committed fixture list is the whole page: kickoffs, and the final
+     * score of every game the file has captured. No odds and no live scores —
+     * those are the game page's — so nothing here waits on /api/game-odds. */
     var doc = null;
-    /* Scores, spreads and totals for the view on screen, keyed by game id —
-     * /api/game-odds, scoped to that week or team (see scope()). Empty if it
-     * never lands, which is the page as it was before it carried a line. */
-    var live = {};
     // The week the clock is in, for the season in view — and null for a season
     // that has already finished, which has no current week to be in. It decides
     // which week the page opens on and when Reset has anything to do; it is not
@@ -103,12 +104,16 @@
     // already showing.
     var nowWeek = null;
     var state = { season: SCHED_CURRENT_SEASON, week: 1, team: '' };
+    // The game an opponent swap on all weeks flipped across, so flipping back
+    // lands on the same one. Any other change of team or week lets go of it.
+    var swapWeek = null;
 
     var listEl = document.getElementById('list');
     var weekBtn = document.getElementById('f-week');
     var weekMenu = document.getElementById('week-menu');
     var teamBtn = document.getElementById('f-team');
     var teamPicker = document.getElementById('team-grid');
+    var swapBtn = document.getElementById('f-swap');
     var seasonBtn = document.getElementById('f-season');
     var seasonMenu = document.getElementById('season-menu');
     var resetBtn = document.getElementById('f-reset');
@@ -199,7 +204,11 @@
       // them; a team filter is a search, and what it says when nothing is
       // picked is what it is for rather than a state it is in.
       syncTeamPicker(teamBtn, teamPicker, state.team, doc.teams,
-                     { emptyLabel: 'Teams' });
+                     { emptyLabel: 'Teams', logoOnly: true });
+      // The week in view decides the game; on all weeks it is the next one.
+      var m = schedOpponent(doc, state.team, state.week === 'all' ? swapWeek : state.week);
+      swapBtn.setAttribute('data-week', m ? m.week : '');
+      syncTeamSwap(swapBtn, m && m.opp, doc.teams);
       syncOptionMenu(seasonBtn, seasonMenu, state.season, String(state.season), 'season');
     }
 
@@ -238,8 +247,20 @@
         if (!btn || !teamPicker.contains(btn)) return;
         var abbr = btn.getAttribute('data-team');
         state.team = state.team === abbr ? '' : abbr;
+        swapWeek = null;
         if (state.team) state.week = 'all';
         closeDropdown(teamDd, true);
+        show();
+      });
+
+      // The other side of the same game: the week stays, so the row the
+      // reader was looking at is still the one on screen.
+      swapBtn.addEventListener('click', function () {
+        var opp = swapBtn.getAttribute('data-team');
+        if (!opp) return;
+        state.team = opp;
+        if (state.week === 'all') swapWeek = Number(swapBtn.getAttribute('data-week'));
+        closeAllDropdowns();
         show();
       });
 
@@ -267,56 +288,23 @@
       });
     }
 
-    /* The lines a view needs, and no more: a week is one week's games, a team
-     * is that team's season, and only the all-weeks board asks for the whole
-     * season. A week with a team picked is still one week — the team's game is
-     * in it. */
-    function scope() {
-      if (state.week !== 'all') return { week: state.week };
-      return state.team ? { team: state.team } : {};
-    }
-
-    // Bumped by every show() and load(), so whichever answer lands last is
-    // never let overwrite the screen with a question the reader no longer has
-    // open — a week picked while the previous week's lines are in the air.
+    // Bumped by every load(), so a season picked while the previous one's file
+    // is still in the air never lands on top of it.
     var loadToken = 0;
 
     /* The one way anything reaches the list — the first load, every pick, a
-     * tab coming back into view, a restored page. All of them draw exactly
-     * once, after the view's lines are in hand, so the first paint is the
-     * same filtered, reordered, odds-applied board a pick would give and never
-     * a fixtures-only pass that reshuffles when the scores arrive.
-     *
-     * The controls and the URL follow the pick at once; the board follows its
-     * data. Until that lands the board being replaced stays up, dimmed — or,
-     * on the first load, the loading line the markup ships with. A view whose
-     * lines are already held (a week visited before, or any settled one)
-     * draws in the same tick. */
+     * restored page. Everything it needs is in the file already in hand, so
+     * the controls, the URL and the board all follow the pick in the same
+     * tick. */
     function show() {
-      var token = ++loadToken;
+      if (state.week !== 'all') swapWeek = null;
       syncFilters();
       resetBtn.hidden = state.season === SCHED_CURRENT_SEASON &&
         state.week === nowWeek && !state.team;
       writeParams();
-      // A finished week — or a finished team season — is in the committed file
-      // with its scores, and drawn from that alone: no request, same tick.
-      if (schedScopeFinal(doc, scope())) {
-        live = {};
-        render();
-        return;
-      }
-      listEl.classList.add('is-loading');
-      schedLoadLines(state.season, scope()).then(function (byId) {
-        if (token !== loadToken) return;
-        live = byId;
-        render();
-      });
-    }
-
-    function render() {
       var html = state.week === 'all'
-        ? schedRenderAll(doc, { team: state.team, lines: live })
-        : schedRenderWeek(doc, state.week, { team: state.team, lines: live });
+        ? schedRenderAll(doc, { team: state.team })
+        : schedRenderWeek(doc, state.week, { team: state.team });
       // Below the schedule, not above it: the games are what was asked for and
       // the links are where to go next.
       listEl.innerHTML = html + (state.team ? schedTeamLinks(doc, state.team) : '');
@@ -336,12 +324,7 @@
     /* `fromParams` is the first load only: an explicit ?week=/?team= is the
      * reader arriving with a question already asked, and it outranks the
      * defaults. A season picked from the menu is a question asked here, and
-     * carrying the old URL's week into it would be answering the wrong one.
-     *
-     * Only the fixture list is loaded here — it is what decides which week is
-     * "now" and which weeks and teams the controls offer. The lines are the
-     * view's, and show() fetches them the same way for this first draw as for
-     * every pick after it. */
+     * carrying the old URL's week into it would be answering the wrong one. */
     function load(season, fromParams) {
       var token = ++loadToken;
       if (!doc) listEl.innerHTML = '<p class="sched-empty">Loading schedule…</p>';
@@ -391,30 +374,6 @@
 
     window.addEventListener('pageshow', function (e) {
       if (e.persisted) restore();
-    });
-
-    /* Coming back to a tab that was already open.
-     *
-     * The week's order is an answer about right now — what is on, what is next,
-     * what just finished — and a page rendered at 12:55 is still claiming a
-     * one o'clock kickoff is "scheduled" at half past three. So the lines are
-     * re-read when the tab is looked at again, which is the only moment the
-     * answer is being read. Not the fixture list: it is a committed file and
-     * the copy in hand is correct.
-     *
-     * Rate-limited because this fires on every app switch and the schedule is
-     * a page people leave open. A minute is shorter than the two-minute sweep
-     * that refreshes a live game upstream, so nothing is ever waiting on this
-     * that the data itself could have answered sooner. */
-    var REFRESH_FLOOR_MS = 60000;
-    var refreshedAt = Date.now();
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden || !doc) return;
-      if (Date.now() - refreshedAt < REFRESH_FLOOR_MS) return;
-      refreshedAt = Date.now();
-      schedInvalidateLines();
-      show();
     });
 
     state.season = readSeasonParam();
