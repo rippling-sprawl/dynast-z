@@ -287,8 +287,8 @@
       // add card is only for an account with none saved at all.
       function paint(leagues) {
         grid.insertAdjacentHTML('beforeend', leagues.length ? leagues.filter((l) => !l.hidden).map((l) => {
-          const avatar = l.my_avatar
-            ? `<img class="home-league-avatar" src="${esc(l.my_avatar)}" alt="" referrerpolicy="no-referrer" data-league="${esc(l.league_id)}">`
+          const avatar = l.my_team_avatar
+            ? `<img class="home-league-avatar" src="${esc(l.my_team_avatar)}" alt="" referrerpolicy="no-referrer" data-league="${esc(l.league_id)}">`
             : `<span class="home-league-avatar" data-league="${esc(l.league_id)}"></span>`;
           const name = l.my_team_name ? `${l.name}: ${l.my_team_name}` : l.name;
           return `<a class="hub-card is-title-only home-league" href="/football/bakers-oven/${esc(l.league_id)}">`
@@ -297,11 +297,11 @@
         backfillAvatars(leagues);
       }
 
-      // Leagues saved before my_avatar was recorded don't have it until their
+      // Leagues saved before my_team_avatar was recorded don't have it until their
       // league page next refreshes the snapshot. Look those up once from
       // Sleeper, swap the image in, and save it so later visits skip this.
       function backfillAvatars(leagues) {
-        const missing = leagues.filter((l) => !l.hidden && l.my_owner_id && !('my_avatar' in l));
+        const missing = leagues.filter((l) => !l.hidden && l.my_owner_id && !('my_team_avatar' in l));
         if (!missing.length) return;
         Promise.all(missing.map((l) =>
           fetch(`https://api.sleeper.app/v1/league/${encodeURIComponent(l.league_id)}/users`)
@@ -309,7 +309,8 @@
             .then((users) => {
               if (!users) return null;
               const u = users.find((x) => x.user_id === l.my_owner_id);
-              return { id: l.league_id, url: u && u.avatar ? 'https://sleepercdn.com/avatars/thumbs/' + u.avatar : null };
+              const m = u && u.metadata && u.metadata.avatar;
+              return { id: l.league_id, url: m || (u && u.avatar ? 'https://sleepercdn.com/avatars/thumbs/' + u.avatar : null) };
             })
             .catch(() => null)
         )).then((found) => {
@@ -319,7 +320,7 @@
             if (!slot || !url) return;
             slot.outerHTML = `<img class="home-league-avatar" src="${esc(url)}" alt="" referrerpolicy="no-referrer" data-league="${esc(id)}">`;
           });
-          if (found.length) OvenLeagues.setMyAvatars(found).catch(() => {});
+          if (found.length) OvenLeagues.setMyTeamAvatars(found).catch(() => {});
         });
       }
 

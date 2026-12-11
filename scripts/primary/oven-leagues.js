@@ -146,7 +146,7 @@
       my_owner_id: team ? team.owner_id : null,
       my_username: team ? team.username : null,
       my_team_name: team ? team.teamName : null,
-      my_avatar: team ? team.avatar : null,
+      my_team_avatar: team ? team.avatar : null,
       added_at: now,
       refreshed_at: now,
     };
@@ -185,19 +185,19 @@
     rec.my_owner_id = team.owner_id;
     rec.my_username = team.username;
     rec.my_team_name = team.teamName;
-    rec.my_avatar = team.avatar;
+    rec.my_team_avatar = team.avatar;
     persist();
     return rec;
   }
 
-  // Fill in my_avatar on records saved before it was recorded — the home page
+  // Fill in my_team_avatar on records saved before it was recorded — the home page
   // looks these up from Sleeper once. Loads first when nothing has (the home
   // page paints from peek()), and writes all of them in one persist.
-  function setMyAvatars(updates) {
+  function setMyTeamAvatars(updates) {
     return (cache ? Promise.resolve(cache) : load()).then(function () {
       updates.forEach(function (u) {
         var rec = get(u.id);
-        if (rec) rec.my_avatar = u.url;
+        if (rec) rec.my_team_avatar = u.url;
       });
       persist();
     });
@@ -230,7 +230,7 @@
       next.my_owner_id = mine.owner_id;
       next.my_username = mine.username;
       next.my_team_name = mine.teamName;
-      next.my_avatar = mine.avatar;
+      next.my_team_avatar = mine.avatar;
     }
 
     var changed = Object.keys(next).some(function (k) { return rec[k] !== next[k]; });
@@ -266,7 +266,7 @@
     remove: remove,
     setHidden: setHidden,
     setMyTeam: setMyTeam,
-    setMyAvatars: setMyAvatars,
+    setMyTeamAvatars: setMyTeamAvatars,
     refreshFromCtx: refreshFromCtx,
     lastLeagueId: lastLeagueId,
     setLastLeagueId: setLastLeagueId,

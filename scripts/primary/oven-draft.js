@@ -135,6 +135,13 @@
    *
    * Shared with OvenLeagues.fetchMeta so the "which team is yours?" picker on
    * the leagues page and the team grid on the league page cannot drift. */
+  // The team's own image when the owner set one for this league (Sleeper
+  // keeps it as a full URL in metadata.avatar), else the owner's avatar.
+  function teamAvatar(u) {
+    if (u.metadata && u.metadata.avatar) return u.metadata.avatar;
+    return u.avatar ? 'https://sleepercdn.com/avatars/thumbs/' + u.avatar : null;
+  }
+
   function shapeTeams(rosters, users) {
     var userById = {};
     (users || []).forEach(function (u) { userById[u.user_id] = u; });
@@ -146,7 +153,7 @@
         owner_id: r.owner_id,
         username: u.display_name || ('Roster ' + r.roster_id),
         teamName: (u.metadata && u.metadata.team_name) || u.display_name || ('Roster ' + r.roster_id),
-        avatar: u.avatar ? 'https://sleepercdn.com/avatars/thumbs/' + u.avatar : null,
+        avatar: teamAvatar(u),
         keepers: r.keepers || [],
       };
     }).sort(function (a, b) { return a.roster_id - b.roster_id; });
