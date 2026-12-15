@@ -164,6 +164,14 @@
       }, []);
     }
 
+    // A team's season on /football/schedule: every week, the season this page
+    // is showing.
+    function scheduleHref(abbr) {
+      var q = new URLSearchParams({ week: 'all', team: abbr });
+      if (state.season !== SCHED_CURRENT_SEASON) q.set('season', String(state.season));
+      return '/football/schedule?' + esc(q.toString());
+    }
+
     function tableHtml(g) {
       var rows = g.teams.map(function (abbr) { return table.rec[abbr]; });
       return '<div class="st-block"><table class="st-table">' +
@@ -175,10 +183,10 @@
         COLS.map(function (c) { return '<th scope="col">' + c[1] + '</th>'; }).join('') +
         '</tr></thead><tbody>' +
         rows.map(function (r, i) {
-          return '<tr' + (g.cut === i + 1 ? ' class="st-cut"' : '') + '><td class="st-team"><span class="st-name">' +
+          return '<tr' + (g.cut === i + 1 ? ' class="st-cut"' : '') + '><td class="st-team"><a class="st-name" href="' + scheduleHref(r.abbr) + '">' +
             '<span class="st-rank">' + (i + 1) + '</span>' +
             '<img src="/assets/icons/nfl/' + esc(r.abbr) + '.svg" alt="" loading="lazy">' +
-            '<span class="st-nick">' + esc(r.name) + '</span></span></td>' +
+            '<span class="st-nick">' + esc(r.name) + '</span></a></td>' +
             COLS.map(function (c) {
               var v = c[0] === 'diff' ? r.pf - r.pa : r[c[0]];
               var cls = (c[0] === 'w' ? 'st-w' : '') + (v === 0 && c[0] === 't' ? ' is-zero' : '');

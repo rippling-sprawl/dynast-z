@@ -83,7 +83,9 @@
 /* Rank, logo and nickname. The rank is what the NFL view needs most: a
  * 32-row list with no numbers down the side is hard to place a team in. */
 .st-table td.st-team { text-align: left; overflow: hidden; }
-.st-name { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-hi); font-weight: 600; }
+.st-name { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-hi); font-weight: 600; text-decoration: none; }
+/* Each team opens its season on /football/schedule. */
+.st-name:hover .st-nick, .st-name:focus-visible .st-nick { color: var(--accent); }
 .st-name img { width: 22px; height: 22px; display: block; flex: none; }
 .st-nick { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 420px) {
