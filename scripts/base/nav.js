@@ -248,8 +248,9 @@ function buildNavDrawerHTML() {
 const NAV_ICONS = {
   // A house: the site root, which is where the hub grid lives.
   home: '<path d="M3.5 10.7 12 4l8.5 6.7"/><path d="M5.8 9.2v9.9a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9V9.2"/><path d="M9.9 21v-5.3a1.3 1.3 0 0 1 1.3-1.3h1.6a1.3 1.3 0 0 1 1.3 1.3V21"/>',
-  // A calendar: the slate is a week of dates before it is anything else.
-  odds: '<path d="M4 6.5a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 2.5v4M16 2.5v4M4 10h16"/>',
+  // A podium, 2-1-3: the numerals drawn at a lighter stroke so they fit
+  // inside the blocks at tab size.
+  standings: '<path d="M2 21v-10h6.5V3.5h7v10H22V21z"/><path stroke-width="1.5" d="M10.8 7.6l1.4-1.1v6"/><path stroke-width="1.5" d="M4.1 15a1.2 1.2 0 0 1 2.4 0c0 .6-.35 1-.9 1.6L4.1 18.2h2.5"/><path stroke-width="1.5" d="M17.6 15.6h2.4l-1.2 1.3a1.05 1.05 0 1 1-1.2 1.6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   // A magnifying glass: the player search.
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
@@ -265,10 +266,10 @@ function navIconHTML(name) {
 // leads, because the bar has no title on it to be the way back to "/".
 const NAV_TABS = [
   { label: 'Home', href: '/', icon: 'home' },
-  { label: 'Schedule', href: '/football/schedule', icon: 'odds' },
+  { label: 'Standings', href: '/football/standings', icon: 'standings' },
 ];
 
-// The page a tab points at, or a page under it (a game page under /schedule),
+// The page a tab points at, or a page under it (a season under /standings),
 // marks that tab. Exact match on the site root only, so "/" is not a prefix of
 // everything.
 function navTabIsCurrent(href) {

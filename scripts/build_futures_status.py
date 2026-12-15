@@ -90,7 +90,12 @@ SHOWN_BOOKS = ("DK", "FD")
 # Markets whose feed prices have stopped moving, matched against the pick type.
 # Make the playoffs froze around -800 on the 11-2 Bears while DraftKings had
 # -12500 and FanDuel -50000; a frozen price reads as a live one, so none is shown.
-STALE_MARKETS = ("to_make_the_playoffs",)
+# Offensive Rookie of the Year went stale the same way. The NFC divisions fail
+# against the standings: 3-10 Atlanta at +600 for the South with four to play,
+# 5-8 Dallas at +245 for the East, 11-2 Chicago behind 10-3 Minnesota in a North
+# the conference market has the other way round.
+STALE_MARKETS = ("to_make_the_playoffs", "offensive_rookie_of_the_year",
+                 "nfc_south_to_win", "nfc_east_to_win", "nfc_north_to_win")
 USER_AGENT = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
               "AppleWebKit/537.36 (KHTML, like Gecko) "
               "Chrome/147.0.0.0 Safari/537.36")
