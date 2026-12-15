@@ -71,7 +71,7 @@
      * nobody until it is final. */
 
     var VIEWS = ['division', 'conference', 'nfl'];
-    var COLS = [['w', 'W'], ['l', 'L'], ['t', 'T'], ['pf', 'PF'], ['pa', 'PA']];
+    var COLS = [['w', 'W'], ['l', 'L'], ['t', 'T'], ['pf', 'PF'], ['pa', 'PA'], ['diff', 'Diff']];
 
     var state = { view: 'division', season: SCHED_CURRENT_SEASON };
     var doc = null;
@@ -169,7 +169,7 @@
       return '<div class="st-block"><table class="st-table">' +
         '<caption>' + esc(g.title) + '</caption>' +
         '<colgroup><col>' + COLS.map(function (c) {
-          return '<col class="' + (c[0] === 'pf' || c[0] === 'pa' ? 'st-c-pts' : 'st-c') + '">';
+          return '<col class="' + (c[0] === 'pf' || c[0] === 'pa' || c[0] === 'diff' ? 'st-c-pts' : 'st-c') + '">';
         }).join('') + '</colgroup>' +
         '<thead><tr><th class="st-team" scope="col">Team</th>' +
         COLS.map(function (c) { return '<th scope="col">' + c[1] + '</th>'; }).join('') +
@@ -178,10 +178,14 @@
           return '<tr' + (g.cut === i + 1 ? ' class="st-cut"' : '') + '><td class="st-team"><span class="st-name">' +
             '<span class="st-rank">' + (i + 1) + '</span>' +
             '<img src="/assets/icons/nfl/' + esc(r.abbr) + '.svg" alt="" loading="lazy">' +
-            esc(r.name) + '</span></td>' +
+            '<span class="st-nick">' + esc(r.name) + '</span></span></td>' +
             COLS.map(function (c) {
-              var v = r[c[0]];
+              var v = c[0] === 'diff' ? r.pf - r.pa : r[c[0]];
               var cls = (c[0] === 'w' ? 'st-w' : '') + (v === 0 && c[0] === 't' ? ' is-zero' : '');
+              if (c[0] === 'diff') {
+                cls = v > 0 ? 'is-pos' : v < 0 ? 'is-neg' : '';
+                v = v > 0 ? '+' + v : v < 0 ? '\u2212' + -v : '0';
+              }
               return '<td' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + '>' + v + '</td>';
             }).join('') + '</tr>';
         }).join('') +

@@ -87,6 +87,10 @@ AN_LEAGUE = {"nfl": 1, "ncaaf": 2, "nba": 4, "ncaab": 6}
 # Consensus first: it is the reference chance. The rest are listed by name.
 AN_BOOKS = {15: "Cons", 68: "DK", 69: "FD", 75: "MGM", 123: "CZR"}
 SHOWN_BOOKS = ("DK", "FD")
+# Markets whose feed prices have stopped moving, matched against the pick type.
+# Make the playoffs froze around -800 on the 11-2 Bears while DraftKings had
+# -12500 and FanDuel -50000; a frozen price reads as a live one, so none is shown.
+STALE_MARKETS = ("to_make_the_playoffs",)
 USER_AGENT = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
               "AppleWebKit/537.36 (KHTML, like Gecko) "
               "Chrome/147.0.0.0 Safari/537.36")
@@ -308,12 +312,18 @@ def market_price(market, player_id=None, team_id=None, no=False):
     """{book: money} for one side of a team or award market."""
     names = {k: (o.get("option_type") or "").lower()
              for k, o in (market.get("rules") or {}).get("options", {}).items()}
+    # Yes/No markets (to make the playoffs) also carry untagged rows, and those
+    # are dead outcomes the feed never retired: DraftKings' Bears row sat at
+    # -650 while the book had -12500. Where any row is tagged, skip the rest.
+    tagged = any(o.get("option_type_id") for b in market["books"] for o in b["odds"])
     prices = {}
     for b in market["books"]:
         book = AN_BOOKS.get(b["book_id"])
         if not book:
             continue
         for o in b["odds"]:
+            if tagged and not o.get("option_type_id"):
+                continue
             if player_id is not None and o.get("player_id") != player_id:
                 continue
             if player_id is None and o.get("team_id") != team_id:
@@ -486,19 +496,21 @@ def status_of(p, st, markets):
         fn = CUSTOM.get(desc)
         return fn(st, markets) if fn else {"t": "No tracker -- add it to CUSTOM in build_futures_status.py"}
 
-    market = markets.get(p["pick_type"])
-    if not market:
-        return {"t": "No live market"}
     player = raw.get("player_id")
-    prices = market_price(market, player_id=player, team_id=None if player else raw.get("side_id"),
-                          no=desc.endswith(" No"))
-    out = priced(prices) if prices else {"c": 0, "via": "off the board"}
     text = ""
     if nfl and not player:
         team = re.sub(r" (Yes|No)$", "", desc)
         abbr = st.by_name.get(team)
         if abbr:
             text = f"{abbr} {st.teams[abbr]['overall_record']}"
+    if any(k in p["pick_type"] for k in STALE_MARKETS):
+        return {"t": f"{text} · no live market" if text else "No live market"}
+    market = markets.get(p["pick_type"])
+    if not market:
+        return {"t": "No live market"}
+    prices = market_price(market, player_id=player, team_id=None if player else raw.get("side_id"),
+                          no=desc.endswith(" No"))
+    out = priced(prices) if prices else {"c": 0, "via": "off the board"}
     return {"t": text or ("Off the board" if not prices else ""), **out}
 
 

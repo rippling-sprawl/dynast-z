@@ -34,15 +34,15 @@
 .st-grid.is-loading { opacity: 0.5; }
 
 .st-block {
-  overflow-x: auto;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
-  -webkit-overflow-scrolling: touch;
 }
 
 .st-table { table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; line-height: 1.35; }
-.st-table th, .st-table td { padding: 5px 10px; white-space: nowrap; }
+.st-table th, .st-table td { padding: 5px 6px; white-space: nowrap; }
+.st-table th.st-team, .st-table td.st-team { padding-left: 10px; }
 .st-table caption {
   padding: 7px 10px;
   text-align: left;
@@ -75,18 +75,26 @@
 .st-table tr.st-cut td { border-bottom: 2px solid var(--accent); }
 /* Fixed widths on the number columns (the <colgroup>), so the W column lines
  * up across the stacked division tables whether a team in one of them has 9
- * wins or 11. The team column takes what is left. */
-.st-table col.st-c { width: 38px; }
-.st-table col.st-c-pts { width: 48px; }
+ * wins or 11. The team column takes what is left, and its nickname gives way
+ * (ellipsis) before the table would scroll — 210px of numbers fits a phone. */
+.st-table col.st-c { width: 28px; }
+.st-table col.st-c-pts { width: 42px; }
 
 /* Rank, logo and nickname. The rank is what the NFL view needs most: a
  * 32-row list with no numbers down the side is hard to place a team in. */
-.st-table td.st-team { text-align: left; overflow: hidden; text-overflow: ellipsis; }
-.st-name { display: inline-flex; align-items: center; gap: 8px; color: var(--text-hi); font-weight: 600; }
-.st-name img { width: 22px; height: 22px; display: block; }
-.st-rank { min-width: 2ch; text-align: right; color: var(--text-4); font-weight: 500; font-variant-numeric: tabular-nums; }
+.st-table td.st-team { text-align: left; overflow: hidden; }
+.st-name { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-hi); font-weight: 600; }
+.st-name img { width: 22px; height: 22px; display: block; flex: none; }
+.st-nick { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 420px) {
+  .st-name { gap: 6px; }
+  .st-name img { width: 18px; height: 18px; }
+}
+.st-rank { flex: none; min-width: 2ch; text-align: right; color: var(--text-4); font-weight: 500; font-variant-numeric: tabular-nums; }
 .st-table td.st-w { color: var(--text-hi); font-weight: 650; }
 .st-table td.is-zero { color: var(--text-5); }
+.st-table td.is-pos { color: var(--good); }
+.st-table td.is-neg { color: var(--bad); }
 
 .st-note { margin: 10px 0 0; font-size: 12.5px; color: var(--text-3); }
 .st-empty { font-size: 13px; color: var(--text-3); padding: 16px 8px; }
