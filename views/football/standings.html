@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/app-touch-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dynast-Z">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Standings | Dynast-Z</title>
+  <!-- Theme first: theme.js sets <html data-theme> before the first paint,
+       theme.css holds every colour token the sheets below spend. -->
+  <script src="/scripts/base/theme.js"></script>
+  <link rel="stylesheet" href="/styles/base/theme.css">
+  <link rel="stylesheet" href="/styles/base/styles.css">
+  <link rel="stylesheet" href="/styles/base/hub.css">
+  <!-- The schedule's chrome: the season menu below is that page's. -->
+  <link rel="stylesheet" href="/styles/components/nfl-pickers.css">
+  <link rel="stylesheet" href="/styles/primary/nfl-schedule.css">
+  <link rel="stylesheet" href="/styles/primary/standings.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="masters-body">
+  <div id="header-mount"></div>
+  <div id="nav-drawer-mount"></div>
+  <script src="/scripts/base/auth.js"></script>
+  <script src="/scripts/base/standalone.js"></script>
+  <script src="/scripts/base/nav.js"></script>
+  <!-- The divisions are the team picker's NFL_CONFERENCES; the results are
+       the schedule file's final scores. -->
+  <script src="/scripts/components/nfl-pickers.js"></script>
+  <script src="/scripts/components/nfl-schedule.js"></script>
+  <script src="/scripts/primary/standings.js"></script>
+  <script>initPage();</script>
+
+  <div class="masters-content">
+    <h2>Standings</h2>
+
+    <div class="dd-row st-controls">
+      <div class="st-seg" role="group" aria-label="View by">
+        <button type="button" data-view="division" aria-pressed="true">Division</button>
+        <button type="button" data-view="conference" aria-pressed="false">Conference</button>
+        <button type="button" data-view="nfl" aria-pressed="false">NFL</button>
+      </div>
+
+      <div class="dd" id="dd-season">
+        <button type="button" class="dd-btn" id="f-season" aria-haspopup="true" aria-expanded="false">
+          <span class="dd-value">2026</span>
+        </button>
+        <div class="dd-pop dd-menu" id="season-menu" role="menu" aria-label="Season" hidden></div>
+      </div>
+    </div>
+
+    <div id="board"><p class="st-empty">Loading standings…</p></div>
+    <p class="st-note" id="note"></p>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* Nothing new is fetched for this page. The committed schedule file is the
+     * season's fixtures and the final score of every game it has captured; a
+     * game that has finished since the file was last fetched is filled in from
+     * /api/game-odds, one week at a time, the same listing /football/schedule
+     * reads its live scores from. A game still being played counts for
+     * nobody until it is final. */
+
+    var VIEWS = ['division', 'conference', 'nfl'];
+    var COLS = [['w', 'W'], ['l', 'L'], ['t', 'T'], ['pf', 'PF'], ['pa', 'PA']];
+
+    var state = { view: 'division', season: SCHED_CURRENT_SEASON };
+    var doc = null;
+    var table = null;
+
+    var board = document.getElementById('board');
+    var note = document.getElementById('note');
+    var seg = document.querySelector('.st-seg');
+    var seasonBtn = document.getElementById('f-season');
+    var seasonMenu = document.getElementById('season-menu');
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    /* ---------- the numbers ---------- */
+
+    // Weeks with a game that has kicked off but has no score in the file —
+    // the ones worth asking the API about. Every other week is either settled
+    // in the file or has not started.
+    function staleWeeks(d) {
+      var now = Date.now();
+      return d.weeks.filter(function (wk) {
+        return wk.games.some(function (g) {
+          return !g.score && Date.parse(g.kickoff) < now;
+        });
+      }).map(function (wk) { return wk.week; });
+    }
+
+    // -> { id: [away, home] } for every final game the file lacks a score for.
+    function loadMissing(d, season) {
+      var weeks = staleWeeks(d);
+      return Promise.all(weeks.map(function (w) {
+        return schedLoadLines(season, { week: w });
+      })).then(function (maps) {
+        var out = {};
+        maps.forEach(function (byId) {
+          Object.keys(byId).forEach(function (id) {
+            var g = byId[id];
+            if (g.phase === 'final' && g.score) out[id] = g.score;
+          });
+        });
+        return out;
+      });
+    }
+
+    // The final games, in the [away, home] score order the file carries, with
+    // whatever the API filled in.
+    function finals(d, extra) {
+      var out = [];
+      d.weeks.forEach(function (wk) {
+        wk.games.forEach(function (g) {
+          var score = g.score || extra[g.id];
+          if (score) out.push({ away: g.away, home: g.home, score: score });
+        });
+      });
+      return out;
+    }
+
+    function tally(d, extra) {
+      var games = finals(d, extra);
+      var s = nflStandings(d.teams, games, NFL_CONFERENCES);
+      s.played = games.length;
+      return s;
+    }
+
+    /* ---------- the tables ---------- */
+
+    // Every list comes out of nflStandings() already ordered by the league's
+    // tiebreakers; this only says which lists a view shows.
+    function groups() {
+      var confs = NFL_CONFERENCES.slice().reverse(); // AFC first, as the league prints them
+      if (state.view === 'nfl') return [{ title: 'NFL', teams: table.nfl }];
+      // By seed: the four division winners, then the wild-card race, with a
+      // line under the seventh.
+      if (state.view === 'conference') {
+        return confs.map(function (c) {
+          return { title: c.name, teams: table.conference[c.name], cut: 7 };
+        });
+      }
+      // AFC's four, then NFC's: one column on a phone reads a conference at a
+      // time, and the wide grid flows them down two columns (.is-division).
+      return confs.reduce(function (out, c) {
+        return out.concat(c.divisions.map(function (d) {
+          var name = c.name + ' ' + d.name;
+          return { title: name, teams: table.division[name] };
+        }));
+      }, []);
+    }
+
+    function tableHtml(g) {
+      var rows = g.teams.map(function (abbr) { return table.rec[abbr]; });
+      return '<div class="st-block"><table class="st-table">' +
+        '<caption>' + esc(g.title) + '</caption>' +
+        '<colgroup><col>' + COLS.map(function (c) {
+          return '<col class="' + (c[0] === 'pf' || c[0] === 'pa' ? 'st-c-pts' : 'st-c') + '">';
+        }).join('') + '</colgroup>' +
+        '<thead><tr><th class="st-team" scope="col">Team</th>' +
+        COLS.map(function (c) { return '<th scope="col">' + c[1] + '</th>'; }).join('') +
+        '</tr></thead><tbody>' +
+        rows.map(function (r, i) {
+          return '<tr' + (g.cut === i + 1 ? ' class="st-cut"' : '') + '><td class="st-team"><span class="st-name">' +
+            '<span class="st-rank">' + (i + 1) + '</span>' +
+            '<img src="/assets/icons/nfl/' + esc(r.abbr) + '.svg" alt="" loading="lazy">' +
+            esc(r.name) + '</span></td>' +
+            COLS.map(function (c) {
+              var v = r[c[0]];
+              var cls = (c[0] === 'w' ? 'st-w' : '') + (v === 0 && c[0] === 't' ? ' is-zero' : '');
+              return '<td' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + '>' + v + '</td>';
+            }).join('') + '</tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    }
+
+    function render() {
+      Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === state.view));
+      });
+      syncOptionMenu(seasonBtn, seasonMenu, state.season, String(state.season), 'season');
+      writeParams();
+      if (!table) return;
+      board.innerHTML = '<div class="st-grid is-' + state.view + '">' + groups().map(tableHtml).join('') + '</div>';
+      note.textContent = table.played
+        ? table.played + ' of ' + countGames(doc) + ' games final. Ties broken by the NFL\'s tiebreaking procedures.'
+        : 'No games played yet this season.';
+    }
+
+    function countGames(d) {
+      return d.weeks.reduce(function (n, wk) { return n + wk.games.length; }, 0);
+    }
+
+    /* ---------- params ---------- */
+
+    function readParams() {
+      var q = new URLSearchParams(location.search);
+      var v = q.get('view');
+      if (VIEWS.indexOf(v) >= 0) state.view = v;
+      var s = Number(q.get('season'));
+      if (SCHED_SEASONS.indexOf(s) >= 0) state.season = s;
+    }
+
+    // Defaults stay out of the URL, so the page's plain address is its usual one.
+    function writeParams() {
+      var q = new URLSearchParams();
+      if (state.view !== 'division') q.set('view', state.view);
+      if (state.season !== SCHED_CURRENT_SEASON) q.set('season', String(state.season));
+      var qs = q.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    }
+
+    /* ---------- loading ---------- */
+
+    // Bumped by every load(), so a season picked while the previous one's
+    // scores are still in the air never lands on top of it.
+    var loadToken = 0;
+
+    function load(season) {
+      var token = ++loadToken;
+      syncOptionMenu(seasonBtn, seasonMenu, season, String(season), 'season');
+      var grid = board.querySelector('.st-grid');
+      if (grid) grid.classList.add('is-loading');
+      schedLoad(season).then(function (d) {
+        return loadMissing(d, season).then(function (extra) {
+          if (token !== loadToken) return;
+          doc = d;
+          state.season = season;
+          table = tally(d, extra);
+          render();
+        });
+      }).catch(function (e) {
+        if (token !== loadToken) return;
+        board.innerHTML = '<p class="st-empty">Error: ' + esc(e.message) + '</p>';
+      });
+    }
+
+    function wire() {
+      seg.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button[data-view]') : null;
+        if (!b) return;
+        state.view = b.getAttribute('data-view');
+        render();
+      });
+
+      buildOptionMenu(seasonMenu, SCHED_SEASONS.map(function (s) {
+        return { value: s, label: String(s), note: s === SCHED_CURRENT_SEASON ? 'current' : '' };
+      }), 'season');
+      var seasonDd = registerDropdown(document.getElementById('dd-season'));
+      seasonMenu.addEventListener('click', function (e) {
+        var opt = e.target.closest ? e.target.closest('.dd-opt') : null;
+        if (!opt || !seasonMenu.contains(opt)) return;
+        var season = Number(opt.getAttribute('data-season'));
+        closeDropdown(seasonDd, true);
+        if (season !== state.season) load(season);
+      });
+    }
+
+    // A tab restored from the back/forward cache was drawn from whatever the
+    // scores were then; ask again.
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      schedInvalidate();
+      schedInvalidateLines();
+      load(state.season);
+    });
+
+    readParams();
+    wire();
+    render();
+    load(state.season);
+  })();
+  </script>
+</body>
+</html>

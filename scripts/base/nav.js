@@ -57,6 +57,9 @@ const NAV_SECTIONS = [
       // /football/schedule: the week's slate, read for its lines rather than
       // its kickoff times.
       { label: 'Schedule', href: '/football/schedule', emoji: '📅' },
+      // W-L-T and points for/against off the schedule's final scores, by
+      // division, conference or the whole league.
+      { label: 'Standings', href: '/football/standings', emoji: '🥇' },
       { label: 'Yards vs Points', href: '/football/team-stats/yards-vs-points', emoji: '📐' },
       // Every QB/RB/WR/TE's NFL contract: when he is a free agent, when he is
       // cuttable. The league-free cut of the Contracts tab under /league/{id}.

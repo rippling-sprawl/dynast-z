@@ -1,0 +1,92 @@
+/* Standings — /football/standings
+ *
+ * One table per group: a division, a conference, or the league. Borrows the
+ * Quarter Splits chrome — the segmented control and the bordered, scrolling
+ * table — so the two NFL tables read as one family. */
+
+.st-controls { flex-wrap: wrap; gap: 12px; align-items: center; }
+.st-controls .dd-btn { font-size: 11.5px; padding: 3px 8px; gap: 6px; }
+
+/* Division / Conference / NFL: one segmented control, the pressed one lit. */
+.st-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.st-seg button {
+  background: var(--surface);
+  border: 0;
+  border-left: 1px solid var(--border);
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.st-seg button:first-child { border-left: 0; }
+.st-seg button:hover { color: var(--text-hi); }
+.st-seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
+
+/* Two columns on a wide screen (AFC left, NFC right is how the league prints
+ * them), one on a phone. The divisions come AFC's four then NFC's, so the wide
+ * grid flows them down columns rather than across rows. */
+.st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+@media (min-width: 700px) {
+  .st-grid.is-division { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; }
+}
+.st-grid.is-loading { opacity: 0.5; }
+
+.st-block {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.st-table { table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; line-height: 1.35; }
+.st-table th, .st-table td { padding: 5px 10px; white-space: nowrap; }
+.st-table caption {
+  padding: 7px 10px;
+  text-align: left;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-hi);
+}
+.st-table thead th {
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-4);
+  text-align: right;
+}
+.st-table thead th.st-team { text-align: left; }
+.st-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border-soft);
+}
+.st-table tbody tr:last-child td { border-bottom: 0; }
+/* The playoff line, under the seventh seed in the conference view. */
+.st-table tr.st-cut td { border-bottom: 2px solid var(--accent); }
+/* Fixed widths on the number columns (the <colgroup>), so the W column lines
+ * up across the stacked division tables whether a team in one of them has 9
+ * wins or 11. The team column takes what is left. */
+.st-table col.st-c { width: 38px; }
+.st-table col.st-c-pts { width: 48px; }
+
+/* Rank, logo and nickname. The rank is what the NFL view needs most: a
+ * 32-row list with no numbers down the side is hard to place a team in. */
+.st-table td.st-team { text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.st-name { display: inline-flex; align-items: center; gap: 8px; color: var(--text-hi); font-weight: 600; }
+.st-name img { width: 22px; height: 22px; display: block; }
+.st-rank { min-width: 2ch; text-align: right; color: var(--text-4); font-weight: 500; font-variant-numeric: tabular-nums; }
+.st-table td.st-w { color: var(--text-hi); font-weight: 650; }
+.st-table td.is-zero { color: var(--text-5); }
+
+.st-note { margin: 10px 0 0; font-size: 12.5px; color: var(--text-3); }
+.st-empty { font-size: 13px; color: var(--text-3); padding: 16px 8px; }

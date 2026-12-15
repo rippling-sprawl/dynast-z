@@ -2051,6 +2051,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif self.path.split("?")[0] == "/football/team-stats/yards-vs-points":
             self.path = "/views/football/team-stats-yards-vs-points.html"
             super().do_GET()
+        # Query string tolerated: the page keeps its view and season in ?view=&season=.
+        elif self.path.split("?")[0] == "/football/standings":
+            self.path = "/views/football/standings.html"
+            super().do_GET()
         # Query string tolerated: the page keeps its team and view in ?team=&view=.
         elif self.path.split("?")[0] == "/football/team-stats/quarter-splits":
             self.path = "/views/football/team-stats-quarter-splits.html"

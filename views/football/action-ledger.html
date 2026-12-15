@@ -45,7 +45,7 @@
          defined by a date window of their own. -->
     <div class="al-tabs" role="tablist" aria-label="Ledger view">
       <button type="button" class="al-tab" role="tab" data-view="all" aria-selected="true">All Bets</button>
-      <button type="button" class="al-tab" role="tab" data-view="pending" aria-selected="false">Pending <span class="al-tab-hint">next 2 wks</span></button>
+      <button type="button" class="al-tab" role="tab" data-view="pending" aria-selected="false">Pending</button>
       <button type="button" class="al-tab" role="tab" data-view="futures" aria-selected="false">Futures <span class="al-tab-hint">NFL, 2027+</span></button>
     </div>
 
@@ -114,6 +114,21 @@
     </div>
     <!-- Bet type = Future only: open futures bucketed by their Chances. -->
     <div class="al-buckets" id="al-buckets" hidden></div>
+
+    <!-- Over the table: when the Now chances were last modelled (Futures), and
+         on a phone, the sort -- the column heads are too narrow to carry it. -->
+    <div class="al-table-bar">
+      <span class="al-asof" id="al-asof" hidden></span>
+      <div class="dd-row al-sortbar">
+        <div class="dd" id="dd-sort">
+          <button type="button" class="dd-btn" id="f-sort" aria-haspopup="true" aria-expanded="false" aria-label="Sort by">
+            <span class="dd-value">Date</span>
+          </button>
+          <div class="dd-pop dd-menu" id="sort-menu" role="menu" aria-label="Sort by" hidden></div>
+        </div>
+        <button type="button" class="al-dir" id="f-dir" aria-label="Sort direction">▼</button>
+      </div>
+    </div>
 
     <div class="al-table-wrap">
       <table class="al-table" id="al-table">

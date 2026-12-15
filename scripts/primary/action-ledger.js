@@ -19,8 +19,8 @@
  * which POSTs to /api/action-ledger, is kept server-side, and from then on is
  * the ticket's chance -- there is no going back to the odds') and an outlook
  * table that buckets the open tickets by that chance. With it come a Chances
- * filter (drop the 0% and/or 100% tickets), an Updated column (when the
- * chance was last typed), and Type and Net drop out to make room.
+ * filter (drop the 0% and/or 100% tickets), and Type and Net drop out to
+ * make room.
  *
  * Beside it, a Now column says where each open future stands today -- a
  * reference chance from a live market price or a pace model, and under it the
@@ -62,7 +62,8 @@
   const $ = id => document.getElementById(id);
   const els = {
     sub: $('al-sub'), stats: $('al-stats'), graph: $('al-graph'), units: $('al-units'), odds: $('al-odds'), buckets: $('al-buckets'),
-    head: $('al-head'), body: $('al-body'), more: $('al-more'),
+    head: $('al-head'), body: $('al-body'), more: $('al-more'), asof: $('al-asof'),
+    sortBtn: $('f-sort'), sortMenu: $('sort-menu'), dir: $('f-dir'),
     from: $('f-from'), to: $('f-to'), q: $('f-q'),
     reset: $('f-reset'), tabs: document.querySelectorAll('.al-tab'),
   };
@@ -71,7 +72,6 @@
   let META = {};
   let CHANCES = {};
   let STATUS = {};
-  let CHANCE_AT = {};
   let shown = PAGE;
   let lastChart = null;
   const expanded = new Set();
@@ -102,14 +102,14 @@
   const fmtStamp = t => isNaN(t) ? '—' : new Date(t).toLocaleString('en-US',
     { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const fmtOdds = o => o == null ? '—' : (o > 0 ? '+' + o : String(o));
-  // Whole dollars stay whole; anything with cents shows both digits ($87.50).
-  const money = v => {
+  // Whole dollars everywhere on the page -- no cents, ever. The sign is taken
+  // after rounding, so −$0.40 reads $0, not −$0.
+  const money = v => v == null ? '—' : '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+  const signed = v => {
     if (v == null) return '—';
-    const cents = Math.round(Math.abs(v) * 100) % 100 !== 0;
-    return '$' + Math.abs(v).toLocaleString('en-US',
-      { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 });
+    const n = Math.round(v);
+    return (n > 0 ? '+' : n < 0 ? '−' : '') + money(n);
   };
-  const signed = v => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + money(v);
   const league = lg => lg ? lg.toUpperCase().replace(/_/g, ' ') : '—';
   // American odds -> implied win chance, in percent (vig left in).
   const implied = o => o == null || o === 0 ? null : o > 0 ? 10000 / (o + 100) : -o * 100 / (-o + 100);
@@ -550,19 +550,15 @@
     // the float dust so it reads $0, not +$0 or −$0.01.
     open.length && [total, unrated, ...Object.values(by)].forEach(a => { a.ev = Math.round(a.ev) || 0; });
     const tone = v => v > 0 ? 'al-pos' : v < 0 ? 'al-neg' : '';
-    const range = (b, i) => {
-      const hi = i === 0 ? b.min : OUTLOOK[i - 1].min - 1;
-      return hi === b.min ? `${b.min}%` : `${b.min}–${hi}%`;
-    };
-    const row = (label, hint, a, cls) => `<tr class="${cls || ''}"><th scope="row">${label}` +
+    const row =(label, hint, a, cls) => `<tr class="${cls || ''}"><th scope="row">${label}` +
       (hint ? ` <span class="al-meta al-inline">${hint}</span>` : '') + '</th>' +
       `<td class="al-r al-num">${a.n.toLocaleString()}</td><td class="al-r al-num">${money(a.s)}</td>` +
       `<td class="al-r al-num">${money(a.w)}</td><td class="al-r al-num ${a.n ? tone(a.ev) : ''}">${a.n ? signed(a.ev) : '—'}</td></tr>`;
     els.buckets.innerHTML =
       '<table class="al-table al-outlook"><caption class="al-outlook-cap">Open futures by Chances</caption>' +
-      '<thead><tr><th scope="col">Outlook</th><th scope="col" class="al-r">Tickets</th><th scope="col" class="al-r">At risk</th>' +
+      '<thead><tr><th scope="col">Outlook</th><th scope="col" class="al-r">#</th><th scope="col" class="al-r">Risk</th>' +
       '<th scope="col" class="al-r">To win</th><th scope="col" class="al-r">Expected</th></tr></thead><tbody>' +
-      OUTLOOK.map((b, i) => row(`<span class="al-dot-k al-ok-${b.key}"></span>${b.label}`, range(b, i), by[b.key])).join('') +
+      OUTLOOK.map(b => row(`<span class="al-dot-k al-ok-${b.key}"></span>${b.label}`, '', by[b.key])).join('') +
       (unrated.n ? row('No chance', 'no odds', unrated) : '') +
       row('Total', '', total, 'al-outlook-total') + '</tbody></table>';
   }
@@ -599,7 +595,7 @@
     const tone = v => v > 0 ? 'al-pos' : v < 0 ? 'al-neg' : '';
     const row = (label, a, cls) => `<tr class="${cls || ''}"><th scope="row">${label}</th>` +
       `<td class="al-r al-num">${a.w.toLocaleString()}</td><td class="al-r al-num">${a.l.toLocaleString()}</td>` +
-      `<td class="al-r al-num ${tone(a.net)}">${signed(Math.round(a.net * 100) / 100)}</td></tr>`;
+      `<td class="al-r al-num ${tone(Math.round(a.net))}">${signed(a.net)}</td></tr>`;
     return `<table class="al-table al-outlook"><caption class="al-outlook-cap">${caption}</caption>` +
       `<thead><tr><th scope="col">${colLabel}</th><th scope="col" class="al-r">Win</th><th scope="col" class="al-r">Loss</th>` +
       '<th scope="col" class="al-r">Net ($)</th></tr></thead><tbody>' +
@@ -622,32 +618,34 @@
   // settled one's Net does.
   const COLUMNS = {
     all: ['bet', 'net', 'stake', 'odds', 'type', 'league'],
-    pending: ['bet', 'towin', 'stake', 'odds', 'type', 'league'],
-    futures: ['bet', 'net', 'towin', 'stake', 'odds', 'type'],
+    pending: ['bet', 'stake', 'towin', 'odds', 'type', 'league'],
+    futures: ['bet', 'net', 'stake', 'towin', 'odds', 'type'],
   };
   const DATE_KEY = { all: 'date', pending: 'ends', futures: 'ends' };
+  // `desk` columns are desktop only: on a phone Odds, Type and League fold
+  // into the bet's meta line, and Now into a row under the bet,
+  // so the table fits the width with no sideways scroll. `name` is what the
+  // sort menu calls a column whose head is cut short.
   const COL = {
     date: { label: 'Date', get: r => eventTime(r), num: true, dir: 'desc' },
     ends: { label: 'Ends', get: r => ts(r.en), num: true, dir: 'asc' },
     bet: { label: 'Bet', get: r => r.d.toLowerCase() },
-    type: { label: 'Type', get: r => r.t },
-    league: { label: 'League', get: r => r.lg || null },
-    odds: { label: 'Odds', get: r => r.o, num: true, dir: 'desc', right: true },
-    chance: { label: 'Chances', get: chanceOf, num: true, dir: 'desc', right: true },
-    updated: { label: 'Updated', get: r => CHANCE_AT[r.id] ? ts(CHANCE_AT[r.id]) : null, num: true, dir: 'desc' },
-    now: { label: 'Now', get: nowOf, num: true, dir: 'desc' },
+    type: { label: 'Type', get: r => r.t, desk: true },
+    league: { label: 'League', get: r => r.lg || null, desk: true },
+    odds: { label: 'Odds', get: r => r.o, num: true, dir: 'desc', right: true, desk: true },
+    chance: { label: '%', name: 'Chance', get: chanceOf, num: true, dir: 'desc', right: true },
+    now: { label: 'Now', get: nowOf, num: true, dir: 'desc', desk: true },
     stake: { label: 'Stake', get: r => r.s, num: true, dir: 'desc', right: true },
     towin: { label: 'To win', get: r => r.w, num: true, dir: 'desc', right: true },
     net: { label: 'Net', get: r => r.n, num: true, dir: 'desc', right: true },
   };
 
-  // The Chances, Updated and Now columns ride in after Odds, and only for
-  // futures -- in place of Type (it is Future by then) and Net (open bets have
-  // none).
+  // The Chances and Now columns ride in after Odds, and only for futures -- in
+  // place of Type (it is Future by then) and Net (open bets have none).
   function columns() {
     const cols = COLUMNS[state.view].slice();
     if (!showChances()) return cols;
-    cols.splice(cols.indexOf('odds') + 1, 0, 'chance', 'updated', 'now');
+    cols.splice(cols.indexOf('odds') + 1, 0, 'chance', 'now');
     return cols.filter(k => k !== 'type' && k !== 'net');
   }
 
@@ -661,25 +659,66 @@
     els.head.innerHTML = '<tr>' + columns().map(k => {
       const c = COL[k];
       const active = s.key === k;
-      return `<th class="${c.right ? 'al-r' : ''}" aria-sort="${active ? (s.dir === 'asc' ? 'ascending' : 'descending') : 'none'}">` +
+      return `<th class="${[c.right && 'al-r', c.desk && 'al-desk'].filter(Boolean).join(' ')}" aria-sort="${active ? (s.dir === 'asc' ? 'ascending' : 'descending') : 'none'}">` +
         `<button type="button" class="al-sort" data-sort="${k}">${c.label}${active ? Sort.arrow(s.dir) : ''}</button></th>`;
     }).join('') + '</tr>';
+    renderSortBar();
   }
 
-  function cell(k, r) {
+  // The phone's sort: a dropdown of every column the view sorts by -- the
+  // desktop-only ones and the day included -- and a button that flips the
+  // direction. Picking a column starts it in its own first direction.
+  function renderSortBar() {
+    const s = sorts[state.view];
+    const keys = [DATE_KEY[state.view]].concat(columns());
+    buildOptionMenu(els.sortMenu, keys.map(k => ({ value: k, label: COL[k].name || COL[k].label })), 'sort');
+    syncOptionMenu(els.sortBtn, els.sortMenu, s.key, COL[s.key].name || COL[s.key].label, 'sort');
+    els.dir.textContent = s.dir === 'asc' ? '▲' : '▼';
+    els.dir.setAttribute('aria-label', s.dir === 'asc' ? 'Ascending, tap for descending' : 'Descending, tap for ascending');
+  }
+
+  // When the Now chances were last modelled, over the Futures table.
+  function renderAsOf() {
+    const asOf = META.status && META.status.as_of;
+    els.asof.hidden = state.view !== 'futures' || !asOf;
+    if (!els.asof.hidden) els.asof.textContent = `Now updated ${fmtStamp(ts(asOf))}`;
+  }
+
+  // Where an open future stands today: the reference chance and its source on
+  // one line, the standing behind it underneath. Either can be missing: a stat
+  // race has a standing but no chance. Null when there is no standing at all.
+  function nowHtml(r) {
+    const s = statusOf(r);
+    if (!s) return null;
+    const mine = chanceOf(r);
+    const gap = s.c != null && mine != null && Math.abs(mine - s.c) >= NOW_GAP;
+    const head = s.c == null ? '' : `<span class="al-now-head">` +
+      `<span class="al-now-pct${gap ? ' al-now-gap' : ''}">${s.c}%</span>` +
+      (s.via ? `<span class="al-now-via">${esc(s.via)}</span>` : '') + '</span>';
+    return head + (s.t ? `<span class="al-status">${esc(s.t)}</span>` : '');
+  }
+
+  function cell(k, r, cols) {
     switch (k) {
       case 'bet': {
         const legs = r.legs && r.legs.length;
         const sub = [r.sub, r.m].filter(Boolean).map(esc).join(' · ');
+        // On a phone, the desktop-only League, Type and Odds ride under the bet.
+        const folded = [
+          cols.includes('league') && r.lg && esc(league(r.lg)),
+          cols.includes('type') && typesOf(r).map(esc).join(' / '),
+          cols.includes('odds') && r.o != null && fmtOdds(r.o),
+        ].filter(Boolean).join(' · ');
         return `<td class="al-bet">` +
           (legs ? `<button type="button" class="al-legs-btn" data-id="${r.id}" aria-expanded="${expanded.has(r.id)}">${expanded.has(r.id) ? '▾' : '▸'}</button>` : '') +
           `<span class="al-desc">${esc(r.d)}</span>` +
           (r.x ? `<span class="al-detail">${esc(r.x)}</span>` : '') +
-          (sub ? `<span class="al-meta">${sub}</span>` : '') + '</td>';
+          (sub ? `<span class="al-meta">${sub}</span>` : '') +
+          (folded ? `<span class="al-meta al-mob">${folded}</span>` : '') + '</td>';
       }
-      case 'type': return `<td>${typesOf(r).map(t => `<span class="al-chip">${esc(t)}</span>`).join(' ')}</td>`;
-      case 'league': return `<td>${esc(league(r.lg))}</td>`;
-      case 'odds': return `<td class="al-r al-num">${fmtOdds(r.o)}</td>`;
+      case 'type': return `<td class="al-desk">${typesOf(r).map(t => `<span class="al-chip">${esc(t)}</span>`).join(' ')}</td>`;
+      case 'league': return `<td class="al-desk">${esc(league(r.lg))}</td>`;
+      case 'odds': return `<td class="al-r al-num al-desk">${fmtOdds(r.o)}</td>`;
       case 'chance': {
         const v = chanceOf(r);
         // Only an open ticket's chance is worth setting; a graded one shows
@@ -690,27 +729,13 @@
           `<input class="al-chance" type="number" inputmode="numeric" min="0" max="100" step="1" data-id="${r.id}" ` +
           `value="${v == null ? '' : v}" aria-label="Win chance for ${esc(r.d)}"><span class="al-pct">%</span></td>`;
       }
-      case 'updated': return `<td class="al-updated" data-id="${r.id}">${fmtStamp(ts(CHANCE_AT[r.id]))}</td>`;
-      case 'now': {
-        // The reference chance and its source on one line, the standing
-        // behind it underneath. Either can be missing: a stat race has a
-        // standing but no chance.
-        const s = statusOf(r);
-        if (!s) return '<td class="al-now">—</td>';
-        const mine = chanceOf(r);
-        const gap = s.c != null && mine != null && Math.abs(mine - s.c) >= NOW_GAP;
-        const head = s.c == null ? '' : `<span class="al-now-head">` +
-          `<span class="al-now-pct${gap ? ' al-now-gap' : ''}">${s.c}%</span>` +
-          (s.via ? `<span class="al-now-via">${esc(s.via)}</span>` : '') + '</span>';
-        return `<td class="al-now">${head}` +
-          (s.t ? `<span class="al-status">${esc(s.t)}</span>` : '') + '</td>';
-      }
+      case 'now': return `<td class="al-now al-desk">${nowHtml(r) || '—'}</td>`;
       case 'stake': return `<td class="al-r al-num">${money(r.s)}</td>`;
       case 'towin': return `<td class="al-r al-num">${money(r.w)}</td>`;
       // Net carries the result's badge, so a graded ticket reads won/lost
       // at a glance without a column of its own. Whole dollars only.
       case 'net': return `<td class="al-r al-num">${r.r === 'pending' ? '—' :
-        `<span class="al-res al-res-${esc(r.r)}" title="${RESULT_LABEL[r.r] || esc(r.r)}">${signed(Math.round(r.n))}</span>`}</td>`;
+        `<span class="al-res al-res-${esc(r.r)}" title="${RESULT_LABEL[r.r] || esc(r.r)}">${signed(r.n)}</span>`}</td>`;
     }
     return '<td></td>';
   }
@@ -727,14 +752,24 @@
     }
     // A day row heads each run of one day's tickets. In date order that is
     // one per day; sorted by anything else, the rows of a day scatter and so
-    // do their headings.
+    // do their headings. Futures has none: its end dates are months out and
+    // the tab is worked by chance, not by day.
+    const days = state.view !== 'futures';
+    // On a phone, Now leaves its column for a row under the bet -- only for a
+    // bet that has a standing to show.
+    const under = cols.includes('now');
     let lastDay = null;
     els.body.innerHTML = sorted.slice(0, shown).map(r => {
-      const day = dayOf(r);
+      const day = days ? dayOf(r) : null;
       let html = day === lastDay ? '' :
         `<tr class="al-day-row"><th scope="rowgroup" colspan="${cols.length}"><span class="al-day">${day}</span></th></tr>`;
       lastDay = day;
-      html += `<tr class="al-row al-row-${esc(r.r)}">` + cols.map(k => cell(k, r)).join('') + '</tr>';
+      const now = under ? nowHtml(r) : null;
+      html += `<tr class="al-row al-row-${esc(r.r)}${now ? ' al-has-under' : ''}">` + cols.map(k => cell(k, r, cols)).join('') + '</tr>';
+      if (now) {
+        html += `<tr class="al-under"><td colspan="${cols.length}">` +
+          `<div class="al-now"><span class="al-under-k">Now</span> ${now}</div></td></tr>`;
+      }
       if (r.legs && expanded.has(r.id)) {
         html += `<tr class="al-legs-row"><td colspan="${cols.length}"><ul class="al-legs">` +
           r.legs.map(l => `<li><span class="al-res al-res-${esc(l.r)}">${RESULT_LABEL[l.r] || esc(l.r)}</span>` +
@@ -760,6 +795,7 @@
     renderChart(lastRows);
     renderUnits(lastRows);
     renderBuckets(lastRows);
+    renderAsOf();
     renderHead();
     renderBody(lastRows);
     pinHead();
@@ -823,9 +859,26 @@
     // A third click on a column hands the order back to the date.
     const cur = sorts[state.view], first = COL[k].dir || 'asc';
     sorts[state.view] = cur.key === k && cur.dir !== first ? dateSort() : Sort.toggle(cur, k, first);
+    resort();
+  });
+  function resort() {
     renderHead();
     renderBody(lastRows);
     pinHead();
+  }
+  const sortDd = registerDropdown($('dd-sort'));
+  els.sortMenu.addEventListener('click', e => {
+    const opt = e.target.closest('.dd-opt');
+    if (!opt || !els.sortMenu.contains(opt)) return;
+    closeDropdown(sortDd, true);
+    const k = opt.getAttribute('data-sort');
+    if (k !== sorts[state.view].key) sorts[state.view] = { key: k, dir: COL[k].dir || 'asc' };
+    resort();
+  });
+  els.dir.addEventListener('click', () => {
+    const s = sorts[state.view];
+    sorts[state.view] = { key: s.key, dir: s.dir === 'asc' ? 'desc' : 'asc' };
+    resort();
   });
   els.body.addEventListener('click', e => {
     const b = e.target.closest('.al-legs-btn');
@@ -859,11 +912,6 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      if (data.updated) {
-        CHANCE_AT[key] = data.updated;
-        const cell = els.body.querySelector(`.al-updated[data-id="${id}"]`);
-        if (cell) cell.textContent = fmtStamp(ts(data.updated));
-      }
     } catch (err) {
       if (before == null) delete CHANCES[key]; else CHANCES[key] = before;
       paint();
@@ -911,7 +959,6 @@
       ROWS = data.rows || [];
       CHANCES = data.chances || {};
       STATUS = (data.status && data.status.bets) || {};
-      CHANCE_AT = data.chance_updated || {};
       META = data;
     } catch (err) {
       els.sub.textContent = `Couldn't load the ledger: ${err.message}`;

@@ -1,0 +1,61 @@
+# Keep the Action Ledger's Now column current without anyone typing a command.
+#
+# Once a day this re-exports the open Action Network tickets and rebuilds where
+# each open future stands (scripts/build_futures_status.py), then writes the
+# result straight to Supabase `action_pages` (slug ledger-status). The ledger
+# reads it on the next request; its "Now updated" stamp is this run's as_of.
+#
+# NOTHING IS COMMITTED. cache/ is gitignored, so the runner starts with no
+# export, which is also why the fetch is a short --since crawl and not
+# --incremental (that needs an export to merge onto). The short window costs
+# nothing here: the futures sweep runs in full on every crawl, and open futures
+# are all build_futures_status.py reads.
+#
+# ALSO WORTH KNOWING
+#
+# - Scheduled workflows are disabled automatically after 60 days with no commits
+#   to the repo.
+# - Secrets needed (Settings > Secrets and variables > Actions):
+#     ACTION_NETWORK_TOKEN  BALLDONTLIE_API_KEY  SUPABASE_URL  SUPABASE_KEY
+#   ACTION_NETWORK_TOKEN is the AN_SESSION_TOKEN_V1 cookie (see
+#   scripts/fetch_action_network.py, SETUP). It lasts about a year; when it
+#   expires the fetch step fails and the Now stamp stops moving.
+
+name: Refresh futures status
+
+on:
+  schedule:
+    # 12:00 UTC: early morning US, after every night's games are final.
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: futures-status
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Stdlib-only scripts that shell out to curl; no install step.
+      - name: Export open tickets from Action Network
+        env:
+          ACTION_NETWORK_TOKEN: ${{ secrets.ACTION_NETWORK_TOKEN }}
+        run: python3 scripts/fetch_action_network.py --since "$(date -u -d '30 days ago' +%F)"
+
+      - name: Build and store futures status
+        env:
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python3 scripts/build_futures_status.py --seed

@@ -7,7 +7,7 @@
 
 The ledger's Chances column is a number an admin types. This script supplies
 what to type it against: for every pending future, one line of where the bet
-stands ("144 rush yds through 5 GP; needs <455.5 more") and, where there is
+stands ("144 rush yds (SEA), 28.8/g · pace 432") and, where there is
 one, a reference chance -- a live market price or a pace model. It never
 writes a chance; ledger-chances is a separate slug and stays the admin's.
 
@@ -23,8 +23,8 @@ WHERE THE REFERENCE CHANCE COMES FROM
   preseason number (Kenneth Walker o950.5 at -115 with 872 yards banked), so a
   price there would be worse than none. The model assumes the player keeps his
   per-game rate and misses MISSED_GAMES of his team's remaining games, the
-  ordinary wear of a season -- "played 5 of 11" in the line is the cue that it
-  is still too generous for someone hurt now. Yards are normal
+  ordinary wear of a season, so it is still too generous for someone hurt
+  now. Yards are normal
   around the pace, TDs Poisson, win totals binomial on a win rate shrunk toward
   .500.
 
@@ -190,21 +190,15 @@ def stat_total(st, name, field, side, line):
     if field.endswith("touchdowns"):
         need = math.floor(line) + 1 - cur
         p_over = poisson_at_least(rate * left, need)
-        need_txt = f"needs {need} more" if need > 0 else "cleared"
     else:
         need = line - cur
         sd = max(SPREAD[field] * rate, 15) * math.sqrt(left) if left else 1e-9
         p_over = 1 - ncdf((need - rate * left) / sd) if left else float(cur > line)
-        need_txt = f"needs {need:,.1f} more ({need / left:.1f}/g over {left:g})" if need > 0 and left else "cleared"
     if cur > line:
         p_over = 1.0
-    played = f" of {tg}" if gp < tg - 1 else ""
-    text = (f"{cur:,g} {UNIT[field]} through {gp}{played} GP ({r['_team']}), {rate:.1f}/g · "
-            f"pace {cur + rate * left:,.0f} · ")
-    if side == "o":
-        text += "WON — over cleared" if cur > line else need_txt
-    else:
-        text += "LOST — over cleared" if cur > line else f"can add {line - cur:,.1f} at most"
+    text = f"{cur:,g} {UNIT[field]} ({r['_team']}), {rate:.1f}/g · pace {cur + rate * left:,.0f}"
+    if cur > line:
+        text += " · WON — over cleared" if side == "o" else " · LOST — over cleared"
     via = "settled" if cur > line else "pace model"
     return {"t": text, "c": round(100 * (p_over if side == "o" else 1 - p_over)), "via": via}
 
@@ -222,11 +216,9 @@ def win_total(st, team, side, line):
     p_over = sum(math.comb(left, k) * rate ** k * (1 - rate) ** (left - k)
                  for k in range(max(need, 0), left + 1))
     if side == "o":
-        text = f"{t['overall_record']}, {left} left · " + (
-            "WON" if need <= 0 else f"needs {need} more wins")
+        text = f"{t['overall_record']}, {left} left" + (" · WON" if need <= 0 else "")
     else:
-        text = f"{t['overall_record']}, {left} left · " + (
-            "LOST" if need <= 0 else f"can win {need - 1} more at most")
+        text = f"{t['overall_record']}, {left} left" + (" · LOST" if need <= 0 else "")
     via = "settled" if need <= 0 else "win-rate model"
     return {"t": text, "c": round(100 * (p_over if side == "o" else 1 - p_over)), "via": via}
 
