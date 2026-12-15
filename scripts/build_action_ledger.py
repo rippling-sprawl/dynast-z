@@ -44,9 +44,12 @@ USAGE
     python3 scripts/build_action_ledger.py --out F    dump the payload to F
     python3 scripts/build_action_ledger.py --push     PUT to /api/action-ledger
     python3 scripts/build_action_ledger.py --seed     write straight to Supabase
+    python3 scripts/build_action_ledger.py --seed --merge
+                                                      keep stored rows the export lacks
 
---push needs ADMIN_USER_ID; --seed needs SUPABASE_URL and SUPABASE_KEY. Both
-read .env, as build_action.py does. Run fetch_action_network.py first.
+--push needs ADMIN_USER_ID; --seed and --merge need SUPABASE_URL and
+SUPABASE_KEY. All read .env, as build_action.py does. Run
+fetch_action_network.py first.
 """
 
 import argparse
@@ -237,6 +240,31 @@ def push(body, user_id):
         return json.loads(resp.read() or b"{}")
 
 
+def row_key(r):
+    # A parlay's group id and a straight pick's id are separate sequences.
+    return (r["k"] in ("parlay", "teaser"), r["id"])
+
+
+def stored_rows(url, key):
+    req = urllib.request.Request(f"{url}/rest/v1/action_pages?slug=eq.{SLUG}&select=data")
+    req.add_header("apikey", key)
+    req.add_header("Authorization", f"Bearer {key}")
+    with urllib.request.urlopen(req) as resp:
+        rows = json.loads(resp.read() or b"[]")
+    return ((rows[0]["data"] if rows else None) or {}).get("rows", [])
+
+
+def merge(rows, stored):
+    """The fresh rows laid over the stored set by ticket: a fresh row replaces
+    its stored one, and a stored row the export did not reach is kept. This is
+    what lets a short --since crawl (the scheduled refresh, which has no cache
+    to merge onto) update the ledger without dropping years of history."""
+    fresh = {row_key(r) for r in rows}
+    out = rows + [r for r in stored if row_key(r) not in fresh]
+    out.sort(key=lambda r: r.get("st") or r.get("pl") or "", reverse=True)
+    return out
+
+
 def seed(body, url, key):
     row = {"slug": SLUG, "data": body["data"], "etag": body["etag"], "updated_at": "now()"}
     req = urllib.request.Request(f"{url}/rest/v1/action_pages?on_conflict=slug",
@@ -255,6 +283,8 @@ def main():
     parser.add_argument("--out", metavar="FILE", help="write the payload to FILE")
     parser.add_argument("--push", action="store_true", help="PUT to /api/action-ledger")
     parser.add_argument("--seed", action="store_true", help="write straight to Supabase")
+    parser.add_argument("--merge", action="store_true",
+                        help="lay the rows over the stored ledger instead of replacing it")
     args = parser.parse_args()
     load_env()
 
@@ -267,6 +297,15 @@ def main():
     fetched_at = json.load(open(meta_path)).get("fetched_at") if os.path.exists(meta_path) else None
 
     rows = build(data)
+    if args.merge:
+        url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_KEY")
+        if not url or not key:
+            print("--merge needs SUPABASE_URL and SUPABASE_KEY", file=sys.stderr)
+            return 1
+        stored = stored_rows(url, key)
+        fresh = len(rows)
+        rows = merge(rows, stored)
+        print(f"Merged {fresh} fresh rows onto {len(stored)} stored")
     payload = {"rows": rows, "fetched_at": fetched_at,
                "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     body = {"data": payload, "etag": etag_of(rows)}

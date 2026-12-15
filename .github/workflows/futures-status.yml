@@ -1,15 +1,21 @@
-# Keep the Action Ledger's Now column current without anyone typing a command.
+# Keep the Action Ledger current without anyone typing a command.
 #
-# Once a day this re-exports the open Action Network tickets and rebuilds where
-# each open future stands (scripts/build_futures_status.py), then writes the
-# result straight to Supabase `action_pages` (slug ledger-status). The ledger
-# reads it on the next request; its "Now updated" stamp is this run's as_of.
+# Once a day -- and whenever an admin presses Refresh on /football/action-ledger,
+# which dispatches this workflow through api/action-ledger.py -- this
+# re-exports the Action Network tickets, lays them over the stored ledger
+# (scripts/build_action_ledger.py --merge, slug ledger), then rebuilds where
+# each open future stands (scripts/build_futures_status.py, slug ledger-status).
+# Both go straight to Supabase `action_pages`; the page reads them on the next
+# request, and its "Now updated" stamp is this run's as_of. Ledger first: the
+# status step keeps only the bets the ledger has as open.
 #
 # NOTHING IS COMMITTED. cache/ is gitignored, so the runner starts with no
 # export, which is also why the fetch is a short --since crawl and not
-# --incremental (that needs an export to merge onto). The short window costs
-# nothing here: the futures sweep runs in full on every crawl, and open futures
-# are all build_futures_status.py reads.
+# --incremental (that needs an export to merge onto). The short window is
+# enough: --merge keeps every stored ticket the crawl did not reach, and the
+# futures sweep runs in full on every crawl.
+#
+# The file name is what api/action-ledger.py dispatches; rename both together.
 #
 # ALSO WORTH KNOWING
 #
@@ -21,7 +27,7 @@
 #   scripts/fetch_action_network.py, SETUP). It lasts about a year; when it
 #   expires the fetch step fails and the Now stamp stops moving.
 
-name: Refresh futures status
+name: Refresh Action Ledger
 
 on:
   schedule:
@@ -52,6 +58,12 @@ jobs:
         env:
           ACTION_NETWORK_TOKEN: ${{ secrets.ACTION_NETWORK_TOKEN }}
         run: python3 scripts/fetch_action_network.py --since "$(date -u -d '30 days ago' +%F)"
+
+      - name: Merge into the ledger
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python3 scripts/build_action_ledger.py --merge --seed
 
       - name: Build and store futures status
         env:

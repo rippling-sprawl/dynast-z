@@ -64,6 +64,7 @@
     sub: $('al-sub'), stats: $('al-stats'), graph: $('al-graph'), units: $('al-units'), odds: $('al-odds'), buckets: $('al-buckets'),
     head: $('al-head'), body: $('al-body'), more: $('al-more'), asof: $('al-asof'),
     sortBtn: $('f-sort'), sortMenu: $('sort-menu'), dir: $('f-dir'),
+    refresh: $('al-refresh'), refreshNote: $('al-refresh-note'),
     from: $('f-from'), to: $('f-to'), q: $('f-q'),
     reset: $('f-reset'), tabs: document.querySelectorAll('.al-tab'),
   };
@@ -949,6 +950,97 @@
     rTimer = setTimeout(() => { if (lastChart) drawChart(lastChart); }, 120);
   });
 
+  // ---- refresh ------------------------------------------------------------
+  // Refresh dispatches the GitHub workflow that re-exports Action Network,
+  // merges the ledger and rebuilds the Now standings (via /api/action-ledger,
+  // which holds the GitHub token). A run takes minutes, so the page polls the
+  // workflow's latest run until the one it is waiting on completes, then
+  // reloads the data. A run already going -- from another tab, or the daily
+  // schedule -- is followed rather than doubled.
+  const REFRESH_POLL = 15000;
+  const REFRESH_GIVE_UP = 40 * 60000;
+  let refreshTimer = 0;
+
+  async function refreshCall(action) {
+    const res = await fetch('/api/action-ledger', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-User-Id': getUser().user_id },
+      body: JSON.stringify({ refresh: action }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  function refreshNote(text, url) {
+    els.refreshNote.innerHTML = esc(text) +
+      (url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">details</a>` : '');
+  }
+
+  // Follows the run `isOurs` picks out until it completes. Until the
+  // dispatched run is registered, the latest run is still the one before it.
+  function followRun(isOurs, since) {
+    clearTimeout(refreshTimer);
+    els.refresh.disabled = true;
+    const tick = async () => {
+      let run;
+      try {
+        run = (await refreshCall('status')).run;
+      } catch (err) {
+        refreshNote(`Couldn't check the refresh: ${err.message}`);
+        els.refresh.disabled = false;
+        return;
+      }
+      const mine = run && isOurs(run);
+      if (mine && run.status === 'completed') {
+        els.refresh.disabled = false;
+        if (run.conclusion === 'success') {
+          refreshNote('Refreshed');
+          load();
+        } else {
+          refreshNote(`Refresh ${run.conclusion || 'failed'}`, run.url);
+        }
+        return;
+      }
+      if (Date.now() - since > REFRESH_GIVE_UP) {
+        els.refresh.disabled = false;
+        refreshNote('Refresh is taking too long', mine ? run.url : null);
+        return;
+      }
+      const mins = Math.floor((Date.now() - since) / 60000);
+      refreshNote(`Refreshing…${mins ? ` ${mins} min` : ''}`, mine ? run.url : null);
+      refreshTimer = setTimeout(tick, REFRESH_POLL);
+    };
+    tick();
+  }
+
+  els.refresh.addEventListener('click', async () => {
+    els.refresh.disabled = true;
+    refreshNote('Starting…');
+    try {
+      const { started, run } = await refreshCall('start');
+      if (started) {
+        const before = run ? run.created_at : '';
+        followRun(r => r.created_at > before, Date.now());
+      } else {
+        followRun(r => r.created_at === run.created_at, Date.parse(run.created_at));
+      }
+    } catch (err) {
+      els.refresh.disabled = false;
+      refreshNote(`Couldn't refresh: ${err.message}`);
+    }
+  });
+
+  // A run already going when the page opens is shown and followed.
+  async function checkRefresh() {
+    try {
+      const { run } = await refreshCall('status');
+      if (run && run.status !== 'completed') {
+        followRun(r => r.created_at === run.created_at, Date.parse(run.created_at));
+      }
+    } catch (err) { /* not set up, or GitHub unreachable: the button still says why on click */ }
+  }
+
   // ---- load ---------------------------------------------------------------
   async function load() {
     const user = getUser();
@@ -964,7 +1056,7 @@
       els.sub.textContent = `Couldn't load the ledger: ${err.message}`;
       return;
     }
-    const fetched = META.fetched_at ? fmtDate(ts(META.fetched_at)) : 'unknown';
+    const fetched = META.fetched_at ? fmtStamp(ts(META.fetched_at)) : 'unknown';
     const asOf = META.status && META.status.as_of;
     els.sub.textContent = `${ROWS.length.toLocaleString()} tickets from Action Network · exported ${fetched}` +
       (asOf ? ` · futures standing as of ${fmtDate(ts(asOf))}` : '');
@@ -974,4 +1066,5 @@
   }
 
   load();
+  checkRefresh();
 })();

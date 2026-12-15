@@ -2524,7 +2524,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except Exception as e:
                 self._json_response(500, {"error": str(e)})
             return
-        # Action Ledger: an admin's hand-set win chance for one ticket.
+        # Action Ledger: an admin's hand-set win chance for one ticket, or the
+        # Refresh button (api.post tells them apart).
         if self.path.split("?")[0] == "/api/action-ledger":
             api = action_ledger_api()
             try:
@@ -2534,7 +2535,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     return
                 length = int(self.headers.get("Content-Length", 0))
                 body = json.loads(self.rfile.read(length)) if length else {}
-                result, error = api.set_chance(body)
+                result, error = api.post(body)
             except json.JSONDecodeError:
                 self._json_response(400, {"error": "Body must be JSON"})
                 return

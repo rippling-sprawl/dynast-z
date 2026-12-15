@@ -38,7 +38,13 @@
 
   <main class="masters-content al-content">
     <h2>Action Ledger</h2>
-    <p class="al-sub" id="al-sub">Loading…</p>
+    <!-- Refresh runs the same workflow as the daily refresh: a fresh Action
+         Network export, merged into the ledger, and the Now standings rebuilt. -->
+    <div class="al-subrow">
+      <p class="al-sub" id="al-sub">Loading…</p>
+      <button type="button" class="sched-reset al-refresh" id="al-refresh">Refresh</button>
+      <span class="al-refresh-note" id="al-refresh-note" role="status"></span>
+    </div>
 
     <!-- Three views of the same rows. The filter row below narrows all three;
          the date range only applies to All Bets, since Pending and Futures are

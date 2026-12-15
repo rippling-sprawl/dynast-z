@@ -16,6 +16,12 @@ POST -> {"id": <ticket id>, "chance": 0-100}
         Sets an admin's win chance for one ticket. Same auth. Once set it is
         the ticket's chance; there is no clearing it back to the odds'. A
         ticket with no entry shows, on the page, the chance its odds imply.
+     or {"refresh": "start" | "status"}
+        Starts the refresh workflow (.github/workflows/futures-status.yml:
+        re-export from Action Network, merge the ledger, rebuild the Now
+        standings), or reports its latest run. Same auth. Needs
+        GITHUB_DISPATCH_TOKEN. -> {"started": bool, "run": {status,
+        conclusion, created_at, updated_at, url} | null}
 
 Unlike the Action book (api/action.py), which is unlisted-public, this one is
 gated: the book is a board of open futures, the ledger is the whole betting
@@ -49,6 +55,12 @@ SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 SLUG = "ledger"
 CHANCES_SLUG = "ledger-chances"
 STATUS_SLUG = "ledger-status"
+
+# The Refresh button dispatches .github/workflows/futures-status.yml. The token
+# is a fine-grained GitHub token on this repo with Actions: read and write.
+GITHUB_TOKEN = os.environ.get("GITHUB_DISPATCH_TOKEN", "")
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "rippling-sprawl/dynast-z")
+WORKFLOW = "futures-status.yml"
 
 
 def supabase_request(path, method="GET", body=None, headers=None):
@@ -175,6 +187,54 @@ def save(body):
     return {"written": len(data["rows"]), "etag": etag}, None
 
 
+def github_request(path, method="GET", body=None):
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{GITHUB_REPO}/actions/workflows/{WORKFLOW}{path}",
+        data=json.dumps(body).encode() if body is not None else None, method=method)
+    req.add_header("Authorization", f"Bearer {GITHUB_TOKEN}")
+    req.add_header("Accept", "application/vnd.github+json")
+    req.add_header("X-GitHub-Api-Version", "2022-11-28")
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        raw = resp.read()
+    return json.loads(raw) if raw else None
+
+
+def latest_run():
+    runs = (github_request("/runs?per_page=1") or {}).get("workflow_runs") or []
+    if not runs:
+        return None
+    r = runs[0]
+    return {"status": r["status"], "conclusion": r["conclusion"],
+            "created_at": r["created_at"], "updated_at": r["updated_at"],
+            "url": r["html_url"]}
+
+
+def refresh(body):
+    """(result, error). {"refresh": "start"} dispatches the refresh workflow,
+    unless a run is already going, in which case that run is the answer;
+    {"refresh": "status"} is the latest run either way."""
+    if not GITHUB_TOKEN:
+        return None, "Refresh is not set up: GITHUB_DISPATCH_TOKEN is missing"
+    action = body.get("refresh")
+    if action not in ("start", "status"):
+        return None, 'refresh must be "start" or "status"'
+    try:
+        run = latest_run()
+        if action == "start" and not (run and run["status"] != "completed"):
+            github_request("/dispatches", method="POST", body={"ref": "main"})
+            return {"started": True, "run": run}, None
+        return {"started": False, "run": run}, None
+    except urllib.error.HTTPError as e:
+        return None, f"GitHub said {e.code}: {e.read().decode(errors='replace')[:200]}"
+
+
+def post(body):
+    """POST is a chance edit, or a refresh when the body says so."""
+    if isinstance(body, dict) and "refresh" in body:
+        return refresh(body)
+    return set_chance(body)
+
+
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
@@ -192,7 +252,7 @@ class handler(BaseHTTPRequestHandler):
         self._json(200, data)
 
     def do_POST(self):
-        self._write(set_chance)
+        self._write(post)
 
     def do_PUT(self):
         self._write(save)
