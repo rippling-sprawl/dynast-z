@@ -293,13 +293,13 @@ async function renderBetsHistory(mount, bets) {
 
   // ---- table --------------------------------------------------------------
   // The date heads each day's run of bets as a full-width row, as on Action
-  // Ledger. Edit is last and never sorts. `desk` columns fold into the bet's
-  // meta line on a phone.
+  // Ledger. Edit sits right after the bet it edits, and never sorts. `desk`
+  // columns fold into the bet's meta line on a phone.
   const COLUMNS = {
-    all: ['bet', 'net', 'stake', 'odds', 'type', 'league', 'wager', 'edit'],
-    pending: ['bet', 'stake', 'towin', 'odds', 'type', 'league', 'wager', 'edit'],
-    unpaid: ['bet', 'net', 'stake', 'towin', 'odds', 'type', 'wager', 'edit'],
-    futures: ['bet', 'net', 'stake', 'towin', 'odds', 'league', 'wager', 'edit'],
+    all: ['bet', 'edit', 'net', 'stake', 'odds', 'type', 'league', 'wager'],
+    pending: ['bet', 'edit', 'stake', 'towin', 'odds', 'type', 'league', 'wager'],
+    unpaid: ['bet', 'edit', 'net', 'stake', 'towin', 'odds', 'type', 'wager'],
+    futures: ['bet', 'edit', 'net', 'stake', 'towin', 'odds', 'league', 'wager'],
   };
   const COL = {
     date: { label: 'Date', get: r => r.when, num: true, dir: 'desc' },
