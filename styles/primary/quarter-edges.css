@@ -1,9 +1,28 @@
 /* Quarter Edges — /football/quarter-edges
  *
- * One small table per period (1Q, 1H, 3Q, 2H): the week's three matchups
- * whose two sides sit furthest apart on Quarter Splits' Net. Borrows the
+ * One small table per period (1Q, 1H, 3Q, 2H) over the week's matchups: on
+ * Net, the three whose two sides sit furthest apart; on offense or defense,
+ * the three highest and three lowest combined medians. Borrows the
  * Standings block — bordered card, caption bar, fixed number columns — so the
  * NFL tables read as one family. */
+
+/* Net / Offensive / Defensive: one segmented control, the pressed one lit —
+ * Quarter Splits' toggle. */
+.qe-seg { display: inline-flex; margin: 0 0 12px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.qe-seg button {
+  background: var(--surface);
+  border: 0;
+  border-left: 1px solid var(--border);
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.qe-seg button:first-child { border-left: 0; }
+.qe-seg button:hover { color: var(--text-hi); }
+.qe-seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
 
 /* Two columns on a wide screen, one on a phone. */
 .qe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
@@ -73,6 +92,20 @@ a.qe-name:hover, a.qe-name:focus-visible { background: var(--surface-2); outline
 .qe-table td.is-neg { color: var(--bad); }
 .qe-table td.is-zero { color: var(--text-5); }
 .qe-table td.qe-edge { color: var(--accent); font-weight: 700; }
+/* High Scores / Low Scores: a quiet label heading each half of a block. */
+.qe-table tr.qe-group th {
+  padding: 4px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-hi);
+  background: var(--surface-2);
+}
+.qe-table tr + tr.qe-group th { border-top: 1px solid var(--border); }
+.qe-table tr.qe-group .qe-sub { margin-left: 6px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-4); }
 .qe-table td.qe-none { color: var(--text-4); text-align: center; padding: 14px 10px; }
 
 .qe-note { margin: 10px 0 0; font-size: 12.5px; color: var(--text-3); }

@@ -2027,11 +2027,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif self.path.split("?")[0] == "/football/long-reception":
             self.path = "/views/football/long-reception.html"
             super().do_GET()
-        # Every Action Network bet in one filterable list. Admin-only: the
-        # page gates itself and its data endpoint below checks X-User-Id.
-        elif self.path.split("?")[0] == "/football/action-ledger":
-            self.path = "/views/football/action-ledger.html"
+        # Every Action Network bet in one filterable list for an admin, the
+        # user's own manual bets for everyone else: the page branches on role,
+        # and its admin data endpoint below checks X-User-Id. It was
+        # /football/action-ledger, and /bets was its non-admin half; both land
+        # here in one hop, as in vercel.json.
+        elif self.path.split("?")[0] == "/action-ledger":
+            self.path = "/views/action-ledger.html"
             super().do_GET()
+        elif self.path.split("?")[0] in ("/football/action-ledger", "/bets"):
+            query = self.path.partition("?")[2]
+            self.send_response(301)
+            self.send_header("Location", "/action-ledger" + ("?" + query if query else ""))
+            self.end_headers()
         elif self.path.split("?")[0] == "/api/action-ledger":
             api = action_ledger_api()
             try:
@@ -2419,9 +2427,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
         elif self.path.split("?")[0] == "/bets/settle":
             self.path = "/views/bets/settle.html"
-            super().do_GET()
-        elif self.path.split("?")[0] == "/bets":
-            self.path = "/views/bets/index.html"
             super().do_GET()
         # Golf routes: /golf/:year/:tournament/:page
         elif re.match(r"/golf/\d{4}$", self.path) or re.match(r"/season/\d{4}$", self.path):

@@ -41,7 +41,7 @@
 
   <main class="masters-content">
     <div class="dupe-toast" id="dupe-toast" role="status">Dupe Created</div>
-    <div class="masters-breadcrumbs"><a href="/football">Football</a><span class="separator">/</span><a href="/bets">Bets</a><span class="separator">/</span><span id="crumb-leaf">Track a Bet</span></div>
+    <div class="masters-breadcrumbs"><a href="/action-ledger">Action Ledger</a><span class="separator">/</span><span id="crumb-leaf">Track a Bet</span></div>
 
     <h2 id="form-title">Track a Bet</h2>
     <p class="subtitle">Enter your pick. Only league, your side, and stake are required.</p>
@@ -112,7 +112,7 @@
 
       <div class="bet-form-actions">
         <button type="submit" class="bet-btn" id="save-btn">Save Bet</button>
-        <a class="bet-btn secondary" href="/bets" style="text-align:center;text-decoration:none;line-height:1.4">Cancel</a>
+        <a class="bet-btn secondary" href="/action-ledger" style="text-align:center;text-decoration:none;line-height:1.4">Cancel</a>
       </div>
       <div class="bet-form-actions" id="delete-row" style="display:none">
         <button type="button" class="bet-btn secondary" id="duplicate-btn" title="Duplicate" aria-label="Duplicate">
@@ -311,7 +311,7 @@
         localStorage.setItem(LEAGUE_KEY, fields.league.value);
 
         upsertBet(bet);
-        location.href = '/bets';
+        location.href = betsHome();
       });
 
       // Fixed "Dupe Created" toast at the top of the form. It stays until the
@@ -342,7 +342,7 @@
         if (!existing) return;
         if (confirm('Delete this bet? This cannot be undone.')) {
           deleteBet(existing.id);
-          location.href = '/bets';
+          location.href = betsHome();
         }
       });
 

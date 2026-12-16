@@ -33,7 +33,7 @@ const SPORT_BY_LEAGUE = { NFL: 'Football', NBA: 'Basketball', Other: '' };
 //   wager_status  — where the money stands (stored as bet.wager_status)
 const EVENT_STATUSES = ['pending', 'win', 'loss', 'push', 'void'];
 const WAGER_STATUSES = ['unpaid', 'paid', 'settled'];
-const BET_TYPES = ['Spread', 'ML', 'Prop'];
+const BET_TYPES = ['Spread', 'ML', 'Prop', 'Future'];
 
 // Bets with no wager_status are grouped under this label in the Settle Up view.
 const WAGER_STATUS_MISSING = 'Missing';
@@ -261,6 +261,13 @@ function fmtDateShort(s) {
   return `${mm}.${dd}.${yy}`;
 }
 
+// Where a finished bet form goes back to: the audit view while an admin is
+// managing someone, otherwise /action-ledger (which was /bets).
+function betsHome() {
+  const target = typeof getAuditTarget === 'function' ? getAuditTarget() : null;
+  return target && typeof isAdmin === 'function' && isAdmin() ? '/bets/audit' : '/action-ledger';
+}
+
 // ---- "Managing {username}" banner ------------------------------------------
 // Persistent callout shown across the bets section while an admin is managing
 // another user. Injects itself at the top of <main.masters-content>, so pages only
@@ -286,7 +293,7 @@ function mountAuditBanner() {
   exit.addEventListener('click', () => {
     localStorage.removeItem(betsKey());
     clearAuditTarget();
-    location.href = '/bets';
+    location.href = '/action-ledger';
   });
   bar.appendChild(label);
   bar.appendChild(exit);

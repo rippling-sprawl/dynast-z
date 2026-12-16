@@ -25,6 +25,11 @@
   <!-- The same VegasInsider skin the /football hub wears. -->
   <link rel="stylesheet" href="/styles/primary/hub.css">
   <link rel="stylesheet" href="/styles/base/lightbox.css">
+  <!-- The Action Ledger table: the schedule's dd-row pickers, their VegasInsider
+       repaint, and the ledger's own sheet. -->
+  <link rel="stylesheet" href="/styles/components/nfl-pickers.css">
+  <link rel="stylesheet" href="/styles/primary/nfl-schedule.css">
+  <link rel="stylesheet" href="/styles/primary/action-ledger.css">
   <!-- Vercel Web Analytics. The /_vercel/insights/* routes are injected by
        Vercel at deploy time, so this 404s harmlessly when serving locally. -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -37,10 +42,14 @@
   <script src="/scripts/base/standalone.js"></script>
   <script src="/scripts/base/nav.js"></script>
   <script src="/scripts/base/lightbox.js"></script>
+  <script src="/scripts/components/table-sort.js"></script>
+  <script src="/scripts/components/sticky-headers.js"></script>
+  <script src="/scripts/components/nfl-pickers.js"></script>
+  <script src="/scripts/components/ledger-kit.js"></script>
   <script>initPage();</script>
 
   <main class="masters-content">
-    <div class="masters-breadcrumbs"><a href="/football">Football</a><span class="separator">/</span><a href="/bets">Bets</a><span class="separator">/</span><span>Audit</span></div>
+    <div class="masters-breadcrumbs"><a href="/action-ledger">Action Ledger</a><span class="separator">/</span><span>Audit</span></div>
 
     <h2>🛡️ Audit</h2>
     <p class="subtitle">View and manage any user's bets. Pick a user to begin.</p>
@@ -54,25 +63,7 @@
     </div>
 
     <div id="audit-body" style="display:none">
-      <div class="hub-section">Recent Performance</div>
-      <div class="perf-grid" id="perf-grid"></div>
-
-      <div class="hub-section">All Time</div>
-      <p class="subtitle" id="history-sub">All saved picks, pending and resolved.</p>
-
-      <div class="bets-filters">
-        <div class="filter-row" id="league-chips"></div>
-        <div class="filter-row" id="range-chips"></div>
-        <div class="filter-row range-custom">
-          <input type="date" id="range-from" aria-label="From date">
-          <span class="range-to-sep">to</span>
-          <input type="date" id="range-to" aria-label="To date">
-        </div>
-      </div>
-
-      <div class="pl-graph" id="pl-graph"></div>
-
-      <div id="history-list" class="bet-list"></div>
+      <div id="bets-ledger"></div>
     </div>
   </main>
 
@@ -84,7 +75,7 @@
   <script>
     (async function () {
       // Admin-only.
-      if (!isLoggedIn() || !isAdmin()) { location.href = '/bets'; return; }
+      if (!isLoggedIn() || !isAdmin()) { location.href = '/action-ledger'; return; }
 
       mountAuditBanner();
       const sel = document.getElementById('user-select');
@@ -123,17 +114,7 @@
         body.style.display = '';
         await initBets();
         await loadTestBets();
-        const els = {
-          list: document.getElementById('history-list'),
-          sub: document.getElementById('history-sub'),
-          perf: document.getElementById('perf-grid'),
-          leagueChips: document.getElementById('league-chips'),
-          rangeChips: document.getElementById('range-chips'),
-          from: document.getElementById('range-from'),
-          to: document.getElementById('range-to'),
-          graph: document.getElementById('pl-graph'),
-        };
-        renderBetsHistory(els, allBetsWithSeedNewestFirst());
+        renderBetsHistory(document.getElementById('bets-ledger'), allBetsWithSeedNewestFirst());
       }
     })();
   </script>

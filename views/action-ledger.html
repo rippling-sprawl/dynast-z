@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/app-touch-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dynast-Z">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Action Ledger | Dynast-Z</title>
+  <!-- Theme first: theme.js sets <html data-theme> before the first paint,
+       theme.css holds every colour token the sheets below spend. -->
+  <script src="/scripts/base/theme.js"></script>
+  <link rel="stylesheet" href="/styles/base/theme.css">
+  <link rel="stylesheet" href="/styles/base/styles.css">
+  <!-- The /football look: the hub shell, the shared dd-row pickers, and
+       nfl-schedule.css for the VegasInsider skin and its repaint of them. -->
+  <link rel="stylesheet" href="/styles/base/hub.css">
+  <link rel="stylesheet" href="/styles/components/nfl-pickers.css">
+  <link rel="stylesheet" href="/styles/primary/nfl-schedule.css">
+  <!-- The VegasInsider skin for the hub tiles a non-admin sees. -->
+  <link rel="stylesheet" href="/styles/primary/hub.css">
+  <link rel="stylesheet" href="/styles/primary/action-ledger.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="masters-body">
+  <div id="header-mount"></div>
+  <div id="nav-drawer-mount"></div>
+  <script src="/scripts/base/auth.js"></script>
+  <script src="/scripts/base/standalone.js"></script>
+  <script src="/scripts/base/nav.js"></script>
+  <script src="/scripts/components/table-sort.js"></script>
+  <script src="/scripts/components/sticky-headers.js"></script>
+  <script src="/scripts/components/nfl-pickers.js"></script>
+  <script>initPage();</script>
+
+  <main class="masters-content al-content">
+    <!-- One page, two ledgers. An admin sees every Action Network bet below
+         (action-ledger.js, /api/action-ledger). Everyone else sees the bets
+         they entered by hand -- Supabase `bets`, via bets-history.js -- under
+         the tiles that were /bets. The two sources never mix. -->
+    <div id="al-user" hidden>
+      <h2>Action Ledger</h2>
+      <div class="hub-grid">
+        <a class="hub-card is-title-only" href="/bets/place"><h3>➕ Track</h3></a>
+        <a class="hub-card is-title-only" href="/bets/history"><h3>📜 History</h3></a>
+        <a class="hub-card is-title-only" href="/bets/settle"><h3>💰 Settle Up</h3></a>
+      </div>
+      <div id="bets-ledger"></div>
+    </div>
+
+    <div id="al-admin" hidden>
+      <!-- Refresh runs the same workflow as the daily refresh: a fresh Action
+           Network export, merged into the ledger, and the Now standings rebuilt.
+           It sits at the title's far right, its progress just before it. -->
+      <div class="al-titlerow">
+        <h2>Action Ledger</h2>
+        <span class="al-refresh-note" id="al-refresh-note" role="status"></span>
+        <button type="button" class="sched-reset al-refresh" id="al-refresh">Refresh</button>
+      </div>
+
+      <!-- Three views of the same rows. The filter row below narrows all three;
+           the date range only applies to All Bets, since Pending and Futures are
+           defined by a date window of their own. -->
+      <div class="al-tabs" role="tablist" aria-label="Ledger view">
+        <button type="button" class="al-tab" role="tab" data-view="all" aria-selected="true">All Bets</button>
+        <button type="button" class="al-tab" role="tab" data-view="pending" aria-selected="false">Pending</button>
+        <button type="button" class="al-tab" role="tab" data-view="futures" aria-selected="false">Futures <span class="al-tab-hint">NFL, 2027+</span></button>
+      </div>
+
+      <!-- The schedule's dropdowns (nfl-pickers.js), one per filter, each showing
+           its value under a small caption naming the filter, in the order they cut: when, what, where, who, how it
+           ended -- then the free-text search and Reset. -->
+      <div class="dd-row al-filters" id="al-filters">
+        <div class="dd al-date-only" id="dd-range">
+          <span class="al-label" aria-hidden="true">Dates</span>
+          <button type="button" class="dd-btn" id="f-range" aria-haspopup="true" aria-expanded="false" aria-label="Date range">
+            <span class="dd-value">Last 60 days</span>
+          </button>
+          <div class="dd-pop dd-menu" id="range-menu" role="menu" aria-label="Date range" hidden></div>
+        </div>
+        <div class="al-custom al-date-only" hidden>
+          <input class="al-input" type="date" id="f-from" aria-label="From">
+          <span class="al-to">to</span>
+          <input class="al-input" type="date" id="f-to" aria-label="To">
+        </div>
+        <div class="dd" id="dd-type">
+          <span class="al-label" aria-hidden="true">Type</span>
+          <button type="button" class="dd-btn" id="f-type" aria-haspopup="true" aria-expanded="false" aria-label="Bet type">
+            <span class="dd-value">All</span>
+          </button>
+          <div class="dd-pop dd-menu" id="type-menu" role="menu" aria-label="Bet type" hidden></div>
+        </div>
+        <div class="dd" id="dd-league">
+          <span class="al-label" aria-hidden="true">League</span>
+          <button type="button" class="dd-btn" id="f-league" aria-haspopup="true" aria-expanded="false" aria-label="League">
+            <span class="dd-value">All</span>
+          </button>
+          <div class="dd-pop dd-menu" id="league-menu" role="menu" aria-label="League" hidden></div>
+        </div>
+        <div class="dd" id="dd-team">
+          <span class="al-label" aria-hidden="true">Team</span>
+          <button type="button" class="dd-btn" id="f-team" aria-haspopup="true" aria-expanded="false" aria-label="Team">
+            <span class="dd-value">All</span>
+          </button>
+          <div class="dd-pop dd-menu" id="team-menu" role="menu" aria-label="Team" hidden></div>
+        </div>
+        <div class="dd" id="dd-result">
+          <span class="al-label" aria-hidden="true">Result</span>
+          <button type="button" class="dd-btn" id="f-result" aria-haspopup="true" aria-expanded="false" aria-label="Result">
+            <span class="dd-value">All</span>
+          </button>
+          <div class="dd-pop dd-menu" id="result-menu" role="menu" aria-label="Result" hidden></div>
+        </div>
+        <!-- Bet type = Future only, alongside the Chances column: drops the
+             decided ends of the scale so the live ones are left to work. -->
+        <div class="dd al-chance-only" id="dd-chance" hidden>
+          <span class="al-label" aria-hidden="true">Chances</span>
+          <button type="button" class="dd-btn" id="f-chance" aria-haspopup="true" aria-expanded="false" aria-label="Chances">
+            <span class="dd-value">All</span>
+          </button>
+          <div class="dd-pop dd-menu" id="chance-menu" role="menu" aria-label="Chances" hidden></div>
+        </div>
+        <div class="al-search">
+          <span class="al-label" aria-hidden="true">Search</span>
+          <div class="al-search-box">
+          <label class="al-glass" for="f-q" title="Search bets">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><line x1="10.6" y1="10.6" x2="14" y2="14"/></svg>
+          </label>
+          <input class="al-input" type="search" id="f-q" placeholder="Search bets…" aria-label="Search bets" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <button type="button" class="sched-reset" id="f-reset">Reset</button>
+      </div>
+
+      <div class="al-stats" id="al-stats"></div>
+      <div class="al-graph" id="al-graph"></div>
+      <!-- Settled tickets by stake, in units, and by odds, side by side. -->
+      <div class="al-bands">
+        <div class="al-buckets" id="al-units" hidden></div>
+        <div class="al-buckets" id="al-odds" hidden></div>
+      </div>
+      <!-- Bet type = Future only: open futures bucketed by their Chances. -->
+      <div class="al-buckets" id="al-buckets" hidden></div>
+
+      <!-- Over the table: when the Now chances were last modelled (Futures), and
+           on a phone, the sort -- the column heads are too narrow to carry it. -->
+      <div class="al-table-bar">
+        <span class="al-asof" id="al-asof" hidden></span>
+        <div class="dd-row al-sortbar">
+          <div class="dd" id="dd-sort">
+            <button type="button" class="dd-btn" id="f-sort" aria-haspopup="true" aria-expanded="false" aria-label="Sort by">
+              <span class="dd-value">Date</span>
+            </button>
+            <div class="dd-pop dd-menu" id="sort-menu" role="menu" aria-label="Sort by" hidden></div>
+          </div>
+          <button type="button" class="al-dir" id="f-dir" aria-label="Sort direction">▼</button>
+        </div>
+      </div>
+
+      <div class="al-table-wrap">
+        <table class="al-table" id="al-table">
+          <thead id="al-head"></thead>
+          <tbody id="al-body"></tbody>
+        </table>
+      </div>
+      <div class="al-more" id="al-more"></div>
+    </div>
+  </main>
+
+  <script src="/scripts/components/ledger-kit.js"></script>
+  <script src="/scripts/primary/bets-api.js"></script>
+  <script src="/scripts/primary/bets.js"></script>
+  <script src="/scripts/primary/bet-tile.js"></script>
+  <script src="/scripts/primary/bet-edit-modal.js"></script>
+  <script src="/scripts/primary/bets-history.js"></script>
+  <script>
+    (async function () {
+      if (!isLoggedIn()) { location.href = '/account'; return; }
+      mountAuditBanner();
+      if (isAdmin()) { document.getElementById('al-admin').hidden = false; return; }
+      document.getElementById('al-user').hidden = false;
+      await initBets();
+      await loadTestBets();
+      renderBetsHistory(document.getElementById('bets-ledger'), allBetsWithSeedNewestFirst());
+    })();
+  </script>
+  <script src="/scripts/primary/action-ledger.js"></script>
+</body>
+</html>

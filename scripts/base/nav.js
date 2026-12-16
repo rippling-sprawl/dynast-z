@@ -31,11 +31,10 @@ const NAV_SECTIONS = [
     label: 'Gambling',
     items: [
       { label: "Baker's Action", href: '/football/action', emoji: '🏈', admin: true, hidden: true },
-      { label: 'Bet Tracker', href: '/bets', emoji: '🎯' },
-      // Every Action Network bet, filterable, with a P/L chart over the
-      // filtered set. Admin-only, and enforced: /api/action-ledger checks
-      // X-User-Id, so the gate is more than this flag.
-      { label: 'Action Ledger', href: '/football/action-ledger', emoji: '📒', admin: true },
+      // One page, split by role: an admin's every Action Network bet, or a
+      // user's own hand-entered bets under the Track / History / Settle Up
+      // tiles. The admin's Audit and Settle Up are drawer rows instead.
+      { label: 'Action Ledger', href: '/action-ledger', emoji: '📒' },
     ],
   },
   {
@@ -217,7 +216,19 @@ function navSetLeagueCount(count) {
   if (link) link.textContent = navLeaguesLabel(count);
 }
 
-// Account and theme, then the leagues row, and the Sandbox and Appendix
+// An admin's manual-bet tools. Their own bets are tracked by Action Network,
+// so /action-ledger gives them no tiles: auditing another user's bets and
+// settling up live here.
+function buildNavBetsAdminHTML() {
+  const admin = typeof isLoggedIn === 'function' && isLoggedIn()
+    && typeof isAdmin === 'function' && isAdmin();
+  if (!admin) return '';
+  return [['Audit', '/bets/audit'], ['Settle Up', '/bets/settle']]
+    .map(([label, href]) => `<li class="nav-standalone"><a href="${href}">${label}${NAV_ADMIN_HTML}</a></li>`)
+    .join('');
+}
+
+// Account and theme, then the leagues row, the admin's bet rows, and the Sandbox and Appendix
 // sections as one row each, linking their landing pages.
 // Every other destination is on a hub grid or the bar, so the drawer does not
 // list them again.
@@ -236,6 +247,7 @@ function buildNavDrawerHTML() {
       <ul>
         ${buildNavAccountHTML()}
         ${buildNavLeaguesHTML()}
+        ${buildNavBetsAdminHTML()}
         ${sectionRow('Sandbox')}
         ${sectionRow('Appendix')}
         ${typeof Standalone !== 'undefined' ? Standalone.rowHTML() : ''}

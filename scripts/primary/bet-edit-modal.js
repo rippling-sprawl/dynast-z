@@ -6,8 +6,10 @@
 //     behavior as /place), and a dismiss "x"
 //
 // Self-initializing: injects its DOM once and delegates clicks off document, so
-// it works for tiles rendered asynchronously on /bets, /bets/history and the
-// admin audit view. Depends on globals from bets.js (getBet, upsertBet,
+// it works for tiles rendered asynchronously on /bets and for the table rows of
+// /bets/history and the admin audit view (any [data-bet-id] holding a
+// [data-bet-edit]). A tile is repainted in place; anyone else listens for the
+// bet:changed / bet:deleted events on document (detail: { id }). Depends on globals from bets.js (getBet, upsertBet,
 // deleteBet, EVENT_STATUSES, fmtDateShort) and bet-tile.js (renderBetTile).
 
 (function () {
@@ -117,6 +119,11 @@
     renderChips(status);
     const tile = tileFor(currentId);
     if (tile) tile.outerHTML = renderBetTile(getBet(currentId));
+    announce('bet:changed', currentId);
+  }
+
+  function announce(type, id) {
+    document.dispatchEvent(new CustomEvent(type, { detail: { id } }));
   }
 
   function doAction(action) {
@@ -127,10 +134,12 @@
       location.href = '/bets/place?id=' + encodeURIComponent(currentId) + '&duplicate=1';
     } else if (action === 'delete') {
       if (!confirm('Delete this bet? This cannot be undone.')) return;
-      const tile = tileFor(currentId);
-      deleteBet(currentId);
+      const id = currentId;
+      const tile = tileFor(id);
+      deleteBet(id);
       if (tile) tile.remove();
       close();
+      announce('bet:deleted', id);
     }
   }
 
@@ -140,8 +149,8 @@
     document.addEventListener('click', (e) => {
       const link = e.target.closest('[data-bet-edit]');
       if (!link) return;
-      const tile = link.closest('.bet-tile');
-      const id = tile && tile.dataset.betId;
+      const holder = link.closest('[data-bet-id]');
+      const id = holder && holder.dataset.betId;
       if (!id) return; // no id -> let the href navigate as a fallback
       e.preventDefault();
       open(id);

@@ -38,6 +38,12 @@
   <div class="masters-content">
     <h2>Quarter Edges</h2>
 
+    <div class="qe-seg" role="group" aria-label="Edges">
+      <button type="button" data-view="net" aria-pressed="true">Net Edges</button>
+      <button type="button" data-view="off" aria-pressed="false">Offensive Edges</button>
+      <button type="button" data-view="def" aria-pressed="false">Defensive Edges</button>
+    </div>
+
     <div id="board"><p class="qe-empty">Loading edges…</p></div>
     <p class="qe-note" id="note"></p>
   </div>
@@ -46,13 +52,21 @@
   (function () {
     'use strict';
 
-    /* Quarter Splits' Net — points scored minus points allowed in a period,
-     * the median over a team's completed games — set side against side for
-     * every matchup of the week. For each of 1Q, 1H, 3Q and 2H, the three
-     * matchups whose two Nets sit furthest apart, the higher Net first. A
-     * matchup can lead more than one period, but only once in each.
+    /* Quarter Splits' medians — over a team's completed games, per period —
+     * set side against side for every matchup of the week, three ways:
      *
-     * The week is the current one (schedCurrentWeek), or ?week=N. */
+     *   Net Edges        the three matchups whose two Nets sit furthest
+     *                    apart, the higher Net first.
+     *   Offensive Edges  High Scores: the three biggest combined points-scored
+     *                    medians; Low Scores: the three smallest.
+     *   Defensive Edges  the same over points allowed: High Scores are the
+     *                    weakest defenses meeting, Low Scores the toughest.
+     *
+     * For each of 1Q, 1H, 3Q and 2H. A matchup can lead more than one period,
+     * but only once in each list.
+     *
+     * The URL is the state: ?week=N (the current week when left out) and
+     * ?view=off|def (net, the default, is left out). */
 
     var season = SCHED_CURRENT_SEASON;
     var TOP = 3;
@@ -65,8 +79,20 @@
       { key: '2h', label: '2H', sub: '2nd half, no OT', idx: [2, 3] }
     ];
 
+    // field: the median each view reads. splits: the Quarter Splits view a
+    // team link opens on. high/low: what each section of the view picks out.
+    var VIEWS = {
+      net: { field: 'net', col: 'Net', value: 'Edge', splits: 'diff' },
+      off: { field: 'pf', col: 'PF', value: 'Total', splits: 'for', high: 'hot offenses', low: 'cold offenses' },
+      def: { field: 'pa', col: 'PA', value: 'Total', splits: 'against', high: 'weak defenses', low: 'tough defenses' }
+    };
+
     var board = document.getElementById('board');
     var note = document.getElementById('note');
+    var segBtns = [].slice.call(document.querySelectorAll('.qe-seg button'));
+
+    var view = 'net';
+    var state = null;   // { week, games, names, byTeam } once loaded
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -97,95 +123,172 @@
       return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
     }
 
-    // -> { n, '1q': median, '1h': median, ... } over a team's games, to one
-    // decimal as Quarter Splits' Median row shows it, or null with no
-    // completed game. Each period's median is its own: 1H's is the median
-    // halftime differential, not 1Q's plus 2Q's.
-    function nets(games) {
+    // -> { n, pf: { '1q': median, ... }, pa: {...}, net: {...} } over a team's
+    // games, to one decimal as Quarter Splits' Median row shows it, or null
+    // with no completed game. Each median is its own: 1H's is the median
+    // halftime figure, not 1Q's plus 2Q's, and Net's is not PF's minus PA's.
+    function medians(games) {
       if (!games || !games.length) return null;
-      var out = { n: games.length };
+      var out = { n: games.length, pf: {}, pa: {}, net: {} };
       PERIODS.forEach(function (p) {
-        out[p.key] = round1(median(games.map(function (g) {
-          return p.idx.reduce(function (sum, i) { return sum + g.pf[i] - g.pa[i]; }, 0);
-        })));
+        function med(f) {
+          return round1(median(games.map(function (g) {
+            return p.idx.reduce(function (sum, i) { return sum + f(g, i); }, 0);
+          })));
+        }
+        out.pf[p.key] = med(function (g, i) { return g.pf[i]; });
+        out.pa[p.key] = med(function (g, i) { return g.pa[i]; });
+        out.net[p.key] = med(function (g, i) { return g.pf[i] - g.pa[i]; });
       });
       return out;
     }
 
-    // -> [{ hi, lo, hiNet, loNet, edge, hiHome, neutral }], widest first,
-    // the top three for period `p`. The edge is the two medians averaged from
-    // the leading team's side: its own Net and its opponent's turned round,
-    // (hiNet - loNet) / 2 — the leading team's expected margin in the period,
-    // in points. Off the rounded Nets shown beside it; ranked on the exact
-    // value, shown to one decimal.
-    function edges(p, games, byTeam) {
+    // -> [{ a, b, aVal, bVal, value, aHome, neutral }], one per matchup with
+    // completed games on both sides, `first(h, v)` saying whether the home
+    // side, at h against the visitor's v, leads the row.
+    function pairs(p, games, byTeam, field, first) {
       var rows = [];
       games.forEach(function (g) {
-        var a = byTeam[g.home], b = byTeam[g.away];
-        if (!a || !b) return;
-        var homeHi = a[p.key] >= b[p.key];
-        var hi = homeHi ? g.home : g.away, lo = homeHi ? g.away : g.home;
-        var hiNet = byTeam[hi][p.key], loNet = byTeam[lo][p.key];
+        var h = byTeam[g.home], v = byTeam[g.away];
+        if (!h || !v) return;
+        var homeFirst = first(h[field][p.key], v[field][p.key]);
+        var a = homeFirst ? g.home : g.away, b = homeFirst ? g.away : g.home;
         rows.push({
-          hi: hi, lo: lo, hiNet: hiNet, loNet: loNet,
-          edge: (hiNet - loNet) / 2, hiHome: homeHi, neutral: !!g.neutral
+          a: a, b: b, aVal: byTeam[a][field][p.key], bVal: byTeam[b][field][p.key],
+          aHome: homeFirst, neutral: !!g.neutral
         });
       });
-      rows.sort(function (x, y) { return y.edge - x.edge || y.hiNet - x.hiNet; });
+      return rows;
+    }
+
+    // Net: the higher Net first, home on ties. The edge is the two medians
+    // averaged from the leading team's side: its own Net and its opponent's
+    // turned round, (aVal - bVal) / 2 — the leading team's expected margin in
+    // the period, in points. Off the rounded Nets shown beside it; ranked on
+    // the exact value, shown to one decimal.
+    function netEdges(p, games, byTeam) {
+      var rows = pairs(p, games, byTeam, 'net', function (h, v) { return h >= v; });
+      rows.forEach(function (r) { r.value = (r.aVal - r.bVal) / 2; });
+      rows.sort(function (x, y) { return y.value - x.value || y.aVal - x.aVal; });
+      return rows.slice(0, TOP);
+    }
+
+    // PF or PA: the two medians added, the points the period should hold from
+    // that side of the ball. High Scores lead with the bigger side and rank
+    // the biggest totals; Low Scores lead with the smaller and rank the
+    // smallest. Ties go to the more extreme leading side.
+    function totals(p, games, byTeam, field, high) {
+      var rows = pairs(p, games, byTeam, field, high
+        ? function (h, v) { return h >= v; }
+        : function (h, v) { return h <= v; });
+      rows.forEach(function (r) { r.value = round1(r.aVal + r.bVal); });
+      rows.sort(high
+        ? function (x, y) { return y.value - x.value || y.aVal - x.aVal; }
+        : function (x, y) { return x.value - y.value || x.aVal - y.aVal; });
       return rows.slice(0, TOP);
     }
 
     /* ---------- the tables ---------- */
 
-    function splitsHref(abbr, week) {
-      // view=diff opens Quarter Splits on Net; week pins this matchup, so the
-      // opponent stacked above the team is the one set against it here.
+    function splitsHref(abbr, week, v) {
+      // view opens Quarter Splits on the side this list reads; week pins this
+      // matchup, so the opponent stacked above the team is the one set
+      // against it here.
       return '/football/team-stats/quarter-splits?' +
-        new URLSearchParams({ team: abbr, week: String(week), view: 'diff' }).toString();
+        new URLSearchParams({ team: abbr, week: String(week), view: VIEWS[v].splits }).toString();
     }
 
-    function block(p, rows, week, names) {
-      var body = rows.length ? rows.map(function (r, i) {
+    function rowsHtml(rows, v, week, names) {
+      if (!rows.length) {
+        return '<tr><td class="qe-none" colspan="5">No matchups with completed games on both sides.</td></tr>';
+      }
+      var signed = v === 'net';
+      return rows.map(function (r, i) {
         // vs/@ from the leading team's side.
-        var at = r.neutral || r.hiHome ? 'vs' : '@';
+        var at = r.neutral || r.aHome ? 'vs' : '@';
         return '<tr>' +
-          '<td class="qe-team"><a class="qe-name" href="' + esc(splitsHref(r.hi, week)) + '">' +
-            '<span class="qe-rank">' + (i + 1) + '</span>' + logo(r.hi, names[r.hi] || r.hi) + '</a></td>' +
-          '<td class="' + tone(r.hiNet) + '">' + fmt(r.hiNet) + '</td>' +
-          '<td class="qe-team"><span class="qe-name is-opp"><span class="qe-at">' + at + '</span>' + logo(r.lo, names[r.lo] || r.lo) + '</span></td>' +
-          '<td class="' + tone(r.loNet) + '">' + fmt(r.loNet) + '</td>' +
-          '<td class="qe-edge">' + r.edge.toFixed(1) + '</td>' +
+          '<td class="qe-team"><a class="qe-name" href="' + esc(splitsHref(r.a, week, v)) + '">' +
+            '<span class="qe-rank">' + (i + 1) + '</span>' + logo(r.a, names[r.a] || r.a) + '</a></td>' +
+          '<td class="' + (signed ? tone(r.aVal) : '') + '">' + (signed ? fmt(r.aVal) : r.aVal.toFixed(1)) + '</td>' +
+          '<td class="qe-team"><span class="qe-name is-opp"><span class="qe-at">' + at + '</span>' + logo(r.b, names[r.b] || r.b) + '</span></td>' +
+          '<td class="' + (signed ? tone(r.bVal) : '') + '">' + (signed ? fmt(r.bVal) : r.bVal.toFixed(1)) + '</td>' +
+          '<td class="qe-edge">' + r.value.toFixed(1) + '</td>' +
           '</tr>';
-      }).join('') : '<tr><td class="qe-none" colspan="5">No matchups with completed games on both sides.</td></tr>';
+      }).join('');
+    }
+
+    function groupRow(title, sub, cls) {
+      return '<tr class="qe-group ' + cls + '"><th colspan="5">' + esc(title) +
+        '<span class="qe-sub">' + esc(sub) + '</span></th></tr>';
+    }
+
+    function block(p, v, s) {
+      var cfg = VIEWS[v];
+      var body = v === 'net'
+        ? rowsHtml(netEdges(p, s.games, s.byTeam), v, s.week, s.names)
+        : groupRow('High Scores', cfg.high, 'is-high') +
+          rowsHtml(totals(p, s.games, s.byTeam, cfg.field, true), v, s.week, s.names) +
+          groupRow('Low Scores', cfg.low, 'is-low') +
+          rowsHtml(totals(p, s.games, s.byTeam, cfg.field, false), v, s.week, s.names);
       return '<div class="qe-block"><table class="qe-table">' +
         '<caption>' + esc(p.label) + '<span class="qe-sub">' + esc(p.sub) + '</span></caption>' +
         '<colgroup><col><col class="qe-c"><col><col class="qe-c"><col class="qe-c-edge"></colgroup>' +
-        '<thead><tr><th class="qe-team">Team</th><th>Net</th><th class="qe-team">Opponent</th><th>Net</th><th>Edge</th></tr></thead>' +
+        '<thead><tr><th class="qe-team">Team</th><th>' + cfg.col + '</th><th class="qe-team">Opponent</th>' +
+          '<th>' + cfg.col + '</th><th>' + cfg.value + '</th></tr></thead>' +
         '<tbody>' + body + '</tbody></table></div>';
     }
 
-    function render(sched, week, data) {
-      var wk = sched.weeks.filter(function (w) { return w.week === week; })[0];
-      var games = (wk && wk.games) || [];
-      var names = {};
-      (sched.teams || []).forEach(function (t) { names[t.abbr] = t.short || t.abbr; });
-      var byTeam = {};
-      Object.keys(data.teams || {}).forEach(function (abbr) {
-        var n = nets((data.teams[abbr] || {}).games);
-        if (n) byTeam[abbr] = n;
-      });
-      if (!games.length) {
-        board.innerHTML = '<p class="qe-empty">No games in week ' + esc(week) + '.</p>';
+    var NOTES = {
+      net: 'Net is points scored minus points allowed in that period · ' +
+        'Edge is the leading team\'s expected margin: its Net and its opponent\'s, turned round, averaged — (Net − opponent\'s Net) ÷ 2',
+      off: 'PF is points scored in that period · ' +
+        'Total is the two teams\' PF added: High Scores are the hottest offenses meeting, Low Scores the coldest',
+      def: 'PA is points allowed in that period · ' +
+        'Total is the two teams\' PA added: High Scores are the weakest defenses meeting, Low Scores the toughest'
+    };
+
+    function render() {
+      if (!state) return;
+      if (!state.games.length) {
+        board.innerHTML = '<p class="qe-empty">No games in week ' + esc(state.week) + '.</p>';
+        note.textContent = '';
         return;
       }
       board.innerHTML = '<div class="qe-grid">' + PERIODS.map(function (p) {
-        return block(p, edges(p, games, byTeam), week, names);
+        return block(p, view, state);
       }).join('') + '</div>';
-      note.textContent = 'Week ' + week + ' · ' + games.length + ' games · ' +
-        'Net is points scored minus points allowed in that period, the median over the team\'s completed games this season · ' +
-        'Edge is the leading team\'s expected margin: its Net and its opponent\'s, turned round, averaged — (Net − opponent\'s Net) ÷ 2 · ' +
+      note.textContent = 'Week ' + state.week + ' · ' + state.games.length + ' games · ' +
+        'Every figure is the median over the team\'s completed games this season · ' + NOTES[view] + ' · ' +
         'Pick a team to open its Quarter Splits on this matchup · rebuilt Tuesdays 5am ET';
     }
+
+    /* ---------- the view ---------- */
+
+    function syncSeg() {
+      segBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === view));
+      });
+    }
+
+    function writeParams() {
+      var q = new URLSearchParams(location.search);
+      if (view === 'net') q.delete('view'); else q.set('view', view);
+      var str = q.toString();
+      history.replaceState(null, '', location.pathname + (str ? '?' + str : ''));
+    }
+
+    var v0 = (new URLSearchParams(location.search).get('view') || '').toLowerCase();
+    if (VIEWS[v0]) view = v0;
+    syncSeg();
+
+    segBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        view = b.getAttribute('data-view');
+        syncSeg();
+        writeParams();
+        render();
+      });
+    });
 
     /* ---------- the data ---------- */
 
@@ -207,10 +310,19 @@
     }
 
     Promise.all([schedLoad(season), fetchAll()]).then(function (res) {
-      var sched = res[0];
+      var sched = res[0], data = res[1];
       var w = Number(new URLSearchParams(location.search).get('week'));
       var week = sched.weeks.some(function (x) { return x.week === w; }) ? w : schedCurrentWeek(sched);
-      render(sched, week, res[1]);
+      var wk = sched.weeks.filter(function (x) { return x.week === week; })[0];
+      var names = {};
+      (sched.teams || []).forEach(function (t) { names[t.abbr] = t.short || t.abbr; });
+      var byTeam = {};
+      Object.keys(data.teams || {}).forEach(function (abbr) {
+        var m = medians((data.teams[abbr] || {}).games);
+        if (m) byTeam[abbr] = m;
+      });
+      state = { week: week, games: (wk && wk.games) || [], names: names, byTeam: byTeam };
+      render();
     }).catch(function (e) {
       board.innerHTML = '<p class="qe-empty">Error: ' + esc(e.message) + '</p>';
     });

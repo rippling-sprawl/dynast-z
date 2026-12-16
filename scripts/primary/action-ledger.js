@@ -1,7 +1,9 @@
 /* Action Ledger — every Action Network bet, filtered, sorted and charted.
  *
- * Admin-only. The rows come from /api/action-ledger, which checks X-User-Id
- * against users.role, so requireAdmin() below is only the UI half of the gate.
+ * The admin half of /action-ledger (everyone else gets their own manual bets
+ * there, from bets-history.js). The rows come from /api/action-ledger, which
+ * checks X-User-Id against users.role, so the isAdmin() below is only the UI
+ * half of the gate.
  * Row shape (short keys) is documented in scripts/build_action_ledger.py.
  *
  * Three views over one filter state:
@@ -30,7 +32,7 @@
 (function () {
   'use strict';
 
-  if (!requireAdmin('/')) return;
+  if (!isLoggedIn() || !isAdmin()) return;
 
   const DAY = 86400000;
   const PAGE = 300;
@@ -61,7 +63,7 @@
 
   const $ = id => document.getElementById(id);
   const els = {
-    sub: $('al-sub'), stats: $('al-stats'), graph: $('al-graph'), units: $('al-units'), odds: $('al-odds'), buckets: $('al-buckets'),
+    stats: $('al-stats'), graph: $('al-graph'), units: $('al-units'), odds: $('al-odds'), buckets: $('al-buckets'),
     head: $('al-head'), body: $('al-body'), more: $('al-more'), asof: $('al-asof'),
     sortBtn: $('f-sort'), sortMenu: $('sort-menu'), dir: $('f-dir'),
     refresh: $('al-refresh'), refreshNote: $('al-refresh-note'),
@@ -92,25 +94,9 @@
   Object.keys(VIEW_SORT).forEach(resetSort);
 
   // ---- formatting ---------------------------------------------------------
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const ts = iso => (iso ? Date.parse(iso) : NaN);
+  // The page-independent formatting, chart and tables live in ledger-kit.js.
+  const { esc, ts, fmtDay, fmtStamp, fmtOdds, money, signed, isoDay } = LedgerKit;
   const eventTime = r => ts(r.st || r.pl);
-  const fmtDate = (t, tz) => isNaN(t) ? '—' : new Date(t).toLocaleDateString('en-US',
-    { month: 'short', day: 'numeric', year: 'numeric', timeZone: tz });
-  const fmtDay = (t, tz) => isNaN(t) ? 'No date' : new Date(t).toLocaleDateString('en-US',
-    { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: tz });
-  const fmtStamp = t => isNaN(t) ? '—' : new Date(t).toLocaleString('en-US',
-    { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  const fmtOdds = o => o == null ? '—' : (o > 0 ? '+' + o : String(o));
-  // Whole dollars everywhere on the page -- no cents, ever. The sign is taken
-  // after rounding, so −$0.40 reads $0, not −$0.
-  const money = v => v == null ? '—' : '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
-  const signed = v => {
-    if (v == null) return '—';
-    const n = Math.round(v);
-    return (n > 0 ? '+' : n < 0 ? '−' : '') + money(n);
-  };
   const league = lg => lg ? lg.toUpperCase().replace(/_/g, ' ') : '—';
   // American odds -> implied win chance, in percent (vig left in).
   const implied = o => o == null || o === 0 ? null : o > 0 ? 10000 / (o + 100) : -o * 100 / (-o + 100);
@@ -131,7 +117,6 @@
   // Now cell flags it as worth a second look.
   const NOW_GAP = 15;
   const showChances = () => state.type === 'Future';
-  const isoDay = t => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   // ---- query string -------------------------------------------------------
   function readUrl() {
@@ -149,22 +134,7 @@
   }
 
   // ---- filtering ----------------------------------------------------------
-  function dateBounds() {
-    const now = Date.now();
-    const r = state.range;
-    if (r === 'all') return [-Infinity, Infinity];
-    if (r === 'ytd') return [new Date(new Date().getFullYear(), 0, 1).getTime(), Infinity];
-    if (r === 'pro') return [new Date(PRO_START + 'T00:00').getTime(), Infinity];
-    if (r === 'custom') {
-      const lo = state.from ? new Date(state.from + 'T00:00').getTime() : -Infinity;
-      const hi = state.to ? new Date(state.to + 'T23:59:59.999').getTime() : Infinity;
-      return [lo, hi];
-    }
-    // "Last N days" runs to the present, not to the end of the slate: a
-    // ticket on tonight's game is in it, next week's is not.
-    const start = new Date(); start.setHours(0, 0, 0, 0);
-    return [start.getTime() - (Number(r) - 1) * DAY, now];
-  }
+  const dateBounds = () => LedgerKit.dateBounds(state, { pro: PRO_START });
 
   // A parlay with a futures leg is typed Future but is still a parlay, so it
   // carries both types: both chips, and either filter finds it.
@@ -181,7 +151,8 @@
       const [lg, team] = state.team.split('|');
       if (r.lg !== lg || !(r.tm || []).includes(team)) return false;
     }
-    if (state.result && r.r !== state.result) return false;
+    // Settled is every graded ticket: anything but pending.
+    if (state.result === 'settled' ? r.r === 'pending' : state.result && r.r !== state.result) return false;
     if (showChances() && state.chance) {
       const c = chanceOf(r);
       if (c === 0 && state.chance !== 'no100') return false;
@@ -220,10 +191,10 @@
     { value: '365', label: 'Last 365 days' }, { value: 'ytd', label: 'This year' },
     { value: 'pro', label: 'Since Pro' }, { value: 'all', label: 'All time' }, { value: 'custom', label: 'Custom…', groupStart: true },
   ];
-  const RESULT_OPTS = [{ value: '', label: 'Any result' }].concat(
+  const RESULT_OPTS = [{ value: '', label: 'All' }, { value: 'settled', label: 'Settled' }].concat(
     ['win', 'loss', 'push', 'pending'].map(v => ({ value: v, label: RESULT_LABEL[v] })));
   const CHANCE_OPTS = [
-    { value: '', label: 'Any chance' }, { value: 'live', label: 'Exclude 0% & 100%' },
+    { value: '', label: 'All' }, { value: 'live', label: 'Exclude 0% & 100%' },
     { value: 'no0', label: 'Exclude 0%' }, { value: 'no100', label: 'Exclude 100%' },
   ];
 
@@ -253,12 +224,12 @@
     setOptions('result', RESULT_OPTS);
     setOptions('chance', CHANCE_OPTS);
     const types = new Set(ROWS.flatMap(typesOf));
-    setOptions('type', [{ value: '', label: 'All types' }].concat(
+    setOptions('type', [{ value: '', label: 'All' }].concat(
       TYPE_ORDER.filter(t => types.has(t)).map(t => ({ value: t, label: t }))));
 
     const counts = {};
     ROWS.forEach(r => { if (r.lg) counts[r.lg] = (counts[r.lg] || 0) + 1; });
-    setOptions('league', [{ value: '', label: 'All leagues' }].concat(Object.keys(counts)
+    setOptions('league', [{ value: '', label: 'All' }].concat(Object.keys(counts)
       .sort((a, b) => counts[b] - counts[a])
       .map(lg => ({ value: lg, label: league(lg), note: counts[lg].toLocaleString() }))));
     fillTeams();
@@ -277,7 +248,7 @@
     // off from the last and its name noted on every team in it.
     const groups = state.league ? [state.league]
       : Object.keys(byLeague).sort((a, b) => byLeague[b].size - byLeague[a].size);
-    const opts = [{ value: '', label: 'All teams' }];
+    const opts = [{ value: '', label: 'All' }];
     groups.forEach(lg => [...(byLeague[lg] || [])].sort().forEach((t, i) => opts.push({
       value: lg + '|' + t, label: t, groupStart: i === 0,
       note: state.league ? '' : league(lg),
@@ -300,233 +271,22 @@
 
   // ---- stats --------------------------------------------------------------
   function renderStats(rows) {
-    const tile = (label, value, cls) =>
-      `<div class="al-stat"><div class="al-stat-label">${label}</div><div class="al-stat-value ${cls || ''}">${value}</div></div>`;
-    const open = rows.filter(r => r.r === 'pending');
-    const risk = open.reduce((a, r) => a + (r.s || 0), 0);
-    const toWin = open.reduce((a, r) => a + (r.w || 0), 0);
-    if (state.view !== 'all') {
-      els.stats.innerHTML = tile('Tickets', rows.length.toLocaleString()) +
-        tile('Open', open.length.toLocaleString()) +
-        tile('At risk', money(risk)) + tile('To win', money(toWin));
-      return;
-    }
-    const settled = rows.filter(r => r.n != null && r.r !== 'pending');
-    const w = settled.filter(r => r.r === 'win').length;
-    const l = settled.filter(r => r.r === 'loss').length;
-    const p = settled.length - w - l;
-    const staked = settled.reduce((a, r) => a + (r.s || 0), 0);
-    const net = settled.reduce((a, r) => a + r.n, 0);
-    const roi = staked ? net / staked * 100 : null;
-    const tone = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
-    els.stats.innerHTML =
-      tile('Record', `${w}-${l}${p ? '-' + p : ''}<span class="al-stat-sub">${rows.length.toLocaleString()} tickets</span>`) +
-      tile('Win %', w + l ? (w / (w + l) * 100).toFixed(1) + '%' : '—') +
-      tile('Staked', money(staked)) +
-      tile('Net', signed(net), tone(net)) +
-      tile('ROI', roi == null ? '—' : (roi > 0 ? '+' : '') + roi.toFixed(1) + '%', tone(roi)) +
-      tile('Open', `${open.length} · ${money(risk)}`);
+    els.stats.innerHTML = LedgerKit.statTiles(rows, state.view === 'all');
   }
 
   // ---- chart --------------------------------------------------------------
-  // Cumulative net over the filtered, settled tickets, one point per event
-  // day. One series, so no legend: the title names it. Green above zero, red
-  // below, split by clip at the zero line as on /bets/history. Colours come
-  // from CSS classes rather than attributes, so a theme switch repaints it.
-  const BREAK_DAYS = 30, BREAK_GAP = 14;
-
+  // Cumulative net over the filtered, settled tickets, All Bets only.
   function renderChart(rows) {
     if (state.view !== 'all') { els.graph.hidden = true; lastChart = null; return; }
     els.graph.hidden = false;
-    const byDay = new Map();
-    rows.forEach(r => {
-      if (r.n == null || r.r === 'pending') return;
-      const t = eventTime(r);
-      if (isNaN(t)) return;
-      const d = isoDay(t);
-      const e = byDay.get(d) || { net: 0, n: 0 };
-      e.net += r.n; e.n += 1;
-      byDay.set(d, e);
-    });
-    const days = [...byDay.keys()].sort();
-    if (days.length < 2) {
+    lastChart = LedgerKit.chartPoints(rows, eventTime);
+    if (!lastChart) {
       els.graph.innerHTML = '<div class="al-graph-empty">Not enough settled bets in this filter to chart.</div>';
-      lastChart = null;
       return;
     }
-    let run = 0;
-    const pts = days.map(d => {
-      const e = byDay.get(d);
-      run += e.net;
-      return { t: new Date(d + 'T12:00').getTime(), day: d, net: e.net, n: e.n, cum: run };
-    });
-    lastChart = pts;
-    drawChart(pts);
+    drawChart(lastChart);
   }
-
-  function niceTicks(min, max, count) {
-    const span = max - min || 1;
-    const raw = span / count;
-    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
-    const out = [];
-    for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) out.push(Math.round(v * 100) / 100);
-    return out;
-  }
-
-  // The vertical grid: calendar weeks for a window under 90 days, months for
-  // anything longer. A custom range goes by its own length; one left open at
-  // an end goes by the span of the bets it holds.
-  function gridUnit(pts) {
-    const r = state.range;
-    if (r === 'custom') {
-      const lo = state.from ? Date.parse(state.from + 'T00:00') : pts[0].t;
-      const hi = state.to ? Date.parse(state.to + 'T00:00') : pts[pts.length - 1].t;
-      return (hi - lo) / 864e5 < 90 ? 'week' : 'month';
-    }
-    return /^\d+$/.test(r) && Number(r) < 90 ? 'week' : 'month';
-  }
-
-  // Each week (from Monday) or month that starts inside (tLo, tHi], at local
-  // midnight, with its label: a week by the date it starts, a month by name,
-  // the year added on January.
-  function gridBreaks(unit, tLo, tHi) {
-    const d = new Date(tLo);
-    d.setHours(0, 0, 0, 0);
-    if (unit === 'week') d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
-    else d.setDate(1), d.setMonth(d.getMonth() + 1);
-    const out = [];
-    for (; d.getTime() <= tHi; unit === 'week' ? d.setDate(d.getDate() + 7) : d.setMonth(d.getMonth() + 1)) {
-      const t = d.getTime();
-      const label = unit === 'week'
-        ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-        : d.toLocaleDateString('en-US', d.getMonth() === 0 ? { month: 'short', year: 'numeric' } : { month: 'short' });
-      out.push({ t, label, month: d.getMonth() });
-    }
-    return out;
-  }
-
-  function drawChart(pts) {
-    const W = Math.max(300, Math.floor(els.graph.clientWidth - 24));
-    const H = 256;
-    const mL = 62, mR = 14, mT = 30, mB = 44;
-    const x0 = mL, x1 = W - mR, yTop = mT, yBot = H - mB;
-    let min = Math.min(0, ...pts.map(p => p.cum));
-    let max = Math.max(0, ...pts.map(p => p.cum));
-    if (min === max) { min -= 1; max += 1; }
-    const pad = (max - min) * 0.06;
-    min -= pad; max += pad;
-    const tLo = pts[0].t, tHi = pts[pts.length - 1].t;
-    // More than BREAK_DAYS between settled days is an offseason: the time
-    // axis skips it, leaving a BREAK_GAP-pixel slot where the line, area and
-    // grid stop and the x axis carries a break mark. Each run of play between
-    // breaks keeps one time scale; a run of a single day gets one day's width.
-    const segs = [];
-    pts.forEach((p, i) => {
-      const s = segs[segs.length - 1];
-      if (s && p.t - s.hi <= BREAK_DAYS * 864e5) { s.hi = p.t; s.i1 = i; } else segs.push({ lo: p.t, hi: p.t, i0: i, i1: i });
-    });
-    const k = (x1 - x0 - BREAK_GAP * (segs.length - 1)) / segs.reduce((a, s) => a + Math.max(s.hi - s.lo, 864e5), 0);
-    let sx = x0;
-    segs.forEach(s => { s.x = sx; s.w = Math.max(s.hi - s.lo, 864e5) * k; sx += s.w + BREAK_GAP; });
-    const segOf = t => segs.find(s => t <= s.hi) || segs[segs.length - 1];
-    const xAt = t => { const s = segOf(t); return s.x + (t - s.lo) * k; };
-    const yAt = v => yTop + (1 - (v - min) / (max - min)) * (yBot - yTop);
-    const zeroY = yAt(0).toFixed(1);
-
-    // Per run: the line, held to the run's right edge (only a one-day run has
-    // room past its last point), and the area under it.
-    const runLine = s => pts.slice(s.i0, s.i1 + 1)
-      .map((p, i) => (i ? 'L' : 'M') + xAt(p.t).toFixed(1) + ',' + yAt(p.cum).toFixed(1)).join('') +
-      `L${(s.x + s.w).toFixed(1)},${yAt(pts[s.i1].cum).toFixed(1)}`;
-    const line = segs.map(runLine).join('');
-    const area = segs.map(s => `M${s.x.toFixed(1)},${zeroY}` + runLine(s).replace(/^M/, 'L') +
-      `L${(s.x + s.w).toFixed(1)},${zeroY}Z`).join('');
-    // A horizontal rule, broken across every offseason.
-    const hRule = (cls, y) => segs.map(s =>
-      `<line class="${cls}" x1="${s.x.toFixed(1)}" x2="${(s.x + s.w).toFixed(1)}" y1="${y}" y2="${y}"/>`).join('');
-    const axisBreaks = segs.slice(1).map(s => {
-      const cx = s.x - BREAK_GAP / 2;
-      return '<g class="al-break">' +
-        [-3, 3].map(d => `<line x1="${(cx + d - 3).toFixed(1)}" x2="${(cx + d + 3).toFixed(1)}" y1="${yBot + 5}" y2="${yBot - 5}"/>`).join('') +
-        '</g>';
-    }).join('');
-    const ticks = niceTicks(min, max, 4);
-    const short = v => (v < 0 ? '−' : '') + '$' + (Math.abs(v) >= 1000
-      ? (Math.abs(v) / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1) + 'k' : Math.round(Math.abs(v)));
-    // A line at every break; a label on as many as fit, thinned so labels
-    // stay ~56px apart: every nth week, or months on a calendar step (every
-    // 2nd, quarter, half, year) so January, and its year, is always kept. None so
-    // near either end that it runs into the first or last day's date, which
-    // are always labelled, so even a window with no break in it is dated.
-    const unit = gridUnit(pts);
-    // Grid lines only inside a run, labels kept clear of the break marks too.
-    const breaks = gridBreaks(unit, tLo, tHi).filter(b => segs.some(s => b.t >= s.lo && b.t <= s.hi));
-    let every = Math.max(1, Math.ceil(56 / ((x1 - x0) / Math.max(1, breaks.length))));
-    if (unit === 'month') every = [1, 2, 3, 6, 12].find(n => n >= every) || 12;
-    const vGrid = breaks.map((b, i) => {
-      const x = xAt(b.t), s = segOf(b.t);
-      const label = (unit === 'month' ? b.month % every === 0 : i % every === 0) && x - x0 > 72 && x1 - x > 72 &&
-        (s === segs[0] || x - s.x > 24) && (s === segs[segs.length - 1] || s.x + s.w - x > 24)
-        ? `<text class="al-ax" x="${x.toFixed(1)}" y="${yBot + 18}" text-anchor="middle">${b.label}</text>` : '';
-      return `<line class="al-grid" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${yTop}" y2="${yBot}"/>` + label;
-    }).join('') + [[tLo, 'start'], [tHi, 'end']].map(([t, anchor]) =>
-      `<text class="al-ax" x="${xAt(t).toFixed(1)}" y="${yBot + 18}" text-anchor="${anchor}">${fmtDate(t)}</text>`).join('');
-    const total = pts[pts.length - 1].cum;
-
-    els.graph.innerHTML =
-      `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative net profit for the filtered bets, ${signed(total)} over ${pts.length} days">` +
-        '<defs>' +
-          `<clipPath id="al-up"><rect x="${x0}" y="0" width="${x1 - x0}" height="${zeroY}"/></clipPath>` +
-          `<clipPath id="al-down"><rect x="${x0}" y="${zeroY}" width="${x1 - x0}" height="${H}"/></clipPath>` +
-        '</defs>' +
-        `<text class="al-title" x="${x0}" y="16">Cumulative net · <tspan class="${total >= 0 ? 'al-pos' : 'al-neg'}">${signed(total)}</tspan></text>` +
-        ticks.map(v => hRule('al-grid', yAt(v).toFixed(1)) +
-          `<text class="al-ax" x="${x0 - 8}" y="${(yAt(v) + 3.5).toFixed(1)}" text-anchor="end">${short(v)}</text>`).join('') +
-        vGrid +
-        // The x title, under the dates, names what the vertical lines mark.
-        // The y axis has none: the chart's title already says what it counts.
-        `<text class="al-ax-title" x="${((x0 + x1) / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle">Date · by ${unit}</text>` +
-        hRule('al-zero', zeroY) + axisBreaks +
-        `<path class="al-area-up" d="${area}" clip-path="url(#al-up)"/>` +
-        `<path class="al-area-down" d="${area}" clip-path="url(#al-down)"/>` +
-        `<path class="al-line-up" d="${line}" clip-path="url(#al-up)"/>` +
-        `<path class="al-line-down" d="${line}" clip-path="url(#al-down)"/>` +
-        `<line class="al-cross" id="al-cross" x1="0" x2="0" y1="${yTop}" y2="${yBot}" visibility="hidden"/>` +
-        `<circle class="al-dot" id="al-dot" r="4.5" visibility="hidden"/>` +
-        `<rect class="al-hit" x="${x0}" y="${yTop}" width="${x1 - x0}" height="${yBot - yTop}"/>` +
-      '</svg><div class="al-tip" id="al-tip" hidden></div>';
-
-    const svg = els.graph.querySelector('svg');
-    const hit = svg.querySelector('.al-hit');
-    const cross = $('al-cross'), dot = $('al-dot'), tip = $('al-tip');
-    const hide = () => { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; };
-    const move = e => {
-      const box = svg.getBoundingClientRect();
-      // Nearest on screen, not in time: the axis skips the offseasons.
-      const x = (e.clientX - box.left) * (W / box.width);
-      let best = 0;
-      for (let i = 1; i < pts.length; i++) if (Math.abs(xAt(pts[i].t) - x) < Math.abs(xAt(pts[best].t) - x)) best = i;
-      const p = pts[best];
-      const px = xAt(p.t), py = yAt(p.cum);
-      cross.setAttribute('x1', px); cross.setAttribute('x2', px);
-      cross.setAttribute('visibility', 'visible');
-      dot.setAttribute('cx', px); dot.setAttribute('cy', py);
-      dot.setAttribute('class', 'al-dot ' + (p.cum >= 0 ? 'al-dot-up' : 'al-dot-down'));
-      dot.setAttribute('visibility', 'visible');
-      tip.innerHTML = `<div class="al-tip-date">${fmtDate(p.t)}</div>` +
-        `<div><span class="al-tip-k">Cumulative</span> <b class="${p.cum >= 0 ? 'al-pos' : 'al-neg'}">${signed(p.cum)}</b></div>` +
-        `<div><span class="al-tip-k">That day</span> ${signed(p.net)} · ${p.n} bet${p.n === 1 ? '' : 's'}</div>`;
-      tip.hidden = false;
-      const scale = box.width / W;
-      const left = px * scale + 12;
-      tip.style.left = Math.min(left, box.width - tip.offsetWidth - 4) + 'px';
-      tip.style.top = Math.max(4, py * scale - tip.offsetHeight - 10) + 'px';
-    };
-    hit.addEventListener('pointermove', move);
-    hit.addEventListener('pointerdown', move);
-    hit.addEventListener('pointerleave', hide);
-  }
+  const drawChart = pts => LedgerKit.drawChart(els.graph, pts, state);
 
   // ---- outlook ------------------------------------------------------------
   // The open futures in the filter, bucketed by win chance. Expected is the
@@ -565,51 +325,8 @@
   }
 
   // ---- by stake, by odds --------------------------------------------------
-  // The settled tickets in the filter, banded two ways: by stake in units of
-  // UNIT dollars, and by American odds. Each band takes values from its
-  // `min` up to the band above. American odds order straight from favorite
-  // to longshot (−200 < −110 < +100 < +1000), so they band on the raw number.
-  const UNIT = 100;
-  const STAKE_BANDS = [
-    { min: 2, label: '2u+' }, { min: 1, label: '1–2u' },
-    { min: 0.5, label: '0.5–1u' }, { min: -Infinity, label: '<0.5u' },
-  ];
-  const ODDS_BANDS = [
-    { min: 1000, label: '+1000 or longer' }, { min: 300, label: '+300 to +999' },
-    { min: 150, label: '+150 to +299' }, { min: 100, label: '+100 to +149' },
-    { min: -120, label: '−120 to −100' }, { min: -199, label: '−199 to −121' },
-    { min: -Infinity, label: '−200 or shorter' },
-  ];
-  function bandTable(rows, caption, colLabel, bands, valueOf) {
-    const agg = () => ({ w: 0, l: 0, net: 0, n: 0 });
-    const by = bands.map(agg), none = agg(), total = agg();
-    rows.forEach(r => {
-      if (r.n == null || r.r === 'pending') return;
-      const v = valueOf(r);
-      const a = v == null ? none : by[bands.findIndex(b => v >= b.min)];
-      for (const t of [a, total]) {
-        t.n += 1;
-        if (r.r === 'win') t.w += 1; else if (r.r === 'loss') t.l += 1;
-        t.net += r.n;
-      }
-    });
-    const tone = v => v > 0 ? 'al-pos' : v < 0 ? 'al-neg' : '';
-    const row = (label, a, cls) => `<tr class="${cls || ''}"><th scope="row">${label}</th>` +
-      `<td class="al-r al-num">${a.w.toLocaleString()}</td><td class="al-r al-num">${a.l.toLocaleString()}</td>` +
-      `<td class="al-r al-num ${tone(Math.round(a.net))}">${signed(a.net)}</td></tr>`;
-    return `<table class="al-table al-outlook"><caption class="al-outlook-cap">${caption}</caption>` +
-      `<thead><tr><th scope="col">${colLabel}</th><th scope="col" class="al-r">Win</th><th scope="col" class="al-r">Loss</th>` +
-      '<th scope="col" class="al-r">Net ($)</th></tr></thead><tbody>' +
-      bands.map((b, i) => row(b.label, by[i])).join('') +
-      (none.n ? row('No odds', none) : '') +
-      row('Total', total, 'al-outlook-total') + '</tbody></table>';
-  }
   function renderUnits(rows) {
-    const on = state.view === 'all';
-    els.units.hidden = els.odds.hidden = !on;
-    if (!on) return;
-    els.units.innerHTML = bandTable(rows, `By stake · 1u = ${money(UNIT)}`, 'Stake', STAKE_BANDS, r => (r.s || 0) / UNIT);
-    els.odds.innerHTML = bandTable(rows, 'By odds', 'Odds', ODDS_BANDS, r => r.o == null ? null : r.o);
+    LedgerKit.renderBands(els.units, els.odds, rows, state.view === 'all');
   }
 
   // ---- table --------------------------------------------------------------
@@ -745,7 +462,13 @@
     const cols = columns();
     const s = sorts[state.view];
     const c = COL[s.key];
-    const sorted = Sort.sortBy(rows, s.dir, { numeric: !!c.num, accessor: c.get });
+    let sorted = Sort.sortBy(rows, s.dir, { numeric: !!c.num, accessor: c.get });
+    // Newest first on All Bets, the open tickets lead in three runs: pending
+    // non-futures, then pending futures, then everything settled.
+    if (state.view === 'all' && s.key === 'date' && s.dir === 'desc') {
+      const run = r => r.r !== 'pending' ? 2 : typesOf(r).includes('Future') ? 1 : 0;
+      sorted = [0, 1, 2].flatMap(n => sorted.filter(r => run(r) === n));
+    }
     if (!sorted.length) {
       els.body.innerHTML = `<tr><td class="al-empty" colspan="${cols.length}">No bets match these filters.</td></tr>`;
       els.more.innerHTML = '';
@@ -802,19 +525,7 @@
     pinHead();
   }
 
-  // Holds the column head just under the site header once the table's top
-  // passes it, and lets it go with the table's last row. The wrap scrolls
-  // sideways, which rules out `top: sticky` against the page (see the CSS),
-  // so the head's cells are moved by transform: they still scroll sideways
-  // with their columns, and the first keeps its left pin.
-  function pinHead() {
-    const table = els.head.parentElement;
-    const top = window.Sticky ? Sticky.topOf([document.querySelector('header.site-header')]) : 0;
-    const box = table.getBoundingClientRect();
-    const dy = Math.max(0, Math.min(top - box.top, box.height - els.head.offsetHeight));
-    const t = dy ? `translateY(${dy}px)` : '';
-    els.head.querySelectorAll('th').forEach(th => { th.style.transform = t; });
-  }
+  const pinHead = () => LedgerKit.pinHead(els.head);
 
   function update(patch) {
     Object.assign(state, patch);
@@ -1053,13 +764,9 @@
       STATUS = (data.status && data.status.bets) || {};
       META = data;
     } catch (err) {
-      els.sub.textContent = `Couldn't load the ledger: ${err.message}`;
+      refreshNote(`Couldn't load the ledger: ${err.message}`);
       return;
     }
-    const fetched = META.fetched_at ? fmtStamp(ts(META.fetched_at)) : 'unknown';
-    const asOf = META.status && META.status.as_of;
-    els.sub.textContent = `${ROWS.length.toLocaleString()} tickets from Action Network · exported ${fetched}` +
-      (asOf ? ` · futures standing as of ${fmtDate(ts(asOf))}` : '');
     readUrl();
     fillOptions();
     render();

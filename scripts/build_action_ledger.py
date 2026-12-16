@@ -3,7 +3,7 @@
 
     cache/an_picks.json ─> build_action_ledger.py ─> PUT /api/action-ledger ─> Supabase
 
-/football/action-ledger is every tracked bet in one filterable list, admin-only.
+/action-ledger is, for an admin, every tracked bet in one filterable list.
 The export it reads is 28 MB and lives in cache/ because it is personal betting
 history (see fetch_action_network.py), so the page cannot fetch it as a static
 file -- this script trims it to one compact row per ticket and stores the set in

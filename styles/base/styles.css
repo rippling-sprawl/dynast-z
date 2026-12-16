@@ -945,34 +945,6 @@ html body .nav-overlay { background: var(--nav-scrim); }
 .combo-cap .combo-option { text-transform: capitalize; }
 .combo-empty { padding: 8px 10px; font-size: 12px; color: var(--text-4); }
 
-/* ---- History dashboard: perf cards, filters, P/L graph -------------------- */
-
-/* Recent-performance table (Today / Yesterday / Last 7 / Last 30) */
-.perf-grid {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 4px 6px;
-  margin-bottom: 24px;
-}
-.perf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.perf-table thead th {
-  text-align: right; font-size: 10px; font-weight: 600; letter-spacing: 0.5px;
-  text-transform: uppercase; color: var(--text-3); padding: 8px 10px 6px;
-  border-bottom: 1px solid var(--border);
-}
-.perf-table thead th:first-child { text-align: left; }
-.perf-table tbody th {
-  text-align: left; font-weight: 600; color: var(--text-hi); font-size: 13px; padding: 8px 10px;
-}
-.perf-table tbody td { text-align: right; padding: 8px 10px; color: var(--text-3); }
-.perf-table tbody tr:not(:last-child) th,
-.perf-table tbody tr:not(:last-child) td { border-bottom: 1px solid var(--surface-2); }
-.perf-table .perf-pl { font-weight: 700; color: var(--text-hi); }
-.perf-table .perf-rec { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.perf-table .perf-pl.pos, .perf-table .perf-roi.pos { color: var(--good-strong); }
-.perf-table .perf-pl.neg, .perf-table .perf-roi.neg { color: var(--bad); }
-
 /* Settle Up */
 .settle-card-grid {
   display: grid;
@@ -1078,55 +1050,8 @@ html body .nav-overlay { background: var(--nav-scrim); }
 .settle-table tfoot th { text-align: left; font-weight: 700; }
 .settle-table tfoot td { text-align: right; font-weight: 700; }
 
-/* Filter rows: league + date-range chips and custom range inputs */
-.bets-filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+/* Filter rows (the oven pages) */
 .filter-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-
-.filter-chip {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text-3);
-  font-size: 11px;
-  font-weight: 600;
-  font-family: inherit;
-  letter-spacing: 0.3px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.1s, color 0.1s, border-color 0.1s;
-}
-.filter-chip:hover { color: var(--text-hi); border-color: var(--accent); }
-.filter-chip.active {
-  background: var(--info-tint); color: var(--text-hi); border-color: var(--accent);
-}
-
-.range-custom { gap: 8px; }
-.range-custom input[type="date"] {
-  background: var(--bg-alt);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text);
-  font-size: 12px;
-  font-family: inherit;
-  padding: 6px 8px;
-  color-scheme: dark;
-}
-.range-custom input[type="date"]:focus { outline: none; border-color: var(--accent); }
-.range-to-sep { font-size: 12px; color: var(--text-3); }
-
-/* Cumulative P/L graph */
-.pl-graph {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 20px;
-}
-.pl-graph svg { display: block; width: 100%; height: auto; }
-.pl-graph-empty {
-  height: 160px; display: flex; align-items: center; justify-content: center;
-  color: var(--text-4); font-size: 13px; text-align: center;
-}
 
 /* Admin "Managing {username}" banner — persists across the bets section */
 .audit-banner {

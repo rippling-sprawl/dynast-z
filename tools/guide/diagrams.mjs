@@ -181,7 +181,7 @@ export const DIAGRAMS = [
       { id: 'bd',  at: [2, 0], kind: 'job',      label: 'build_action*.py',    sub: 'page models + artwork\n--push' },
       { id: 'in',  at: [2, 1], kind: 'vercel',   label: 'PUT /api/action-ingest', sub: '/api/action-ledger\n(admin only)' },
       { id: 'tb',  at: [1, 1], kind: 'store',    label: 'action_pages',        sub: 'slug → model + etag' },
-      { id: 'pg',  at: [0, 1], kind: 'client',   label: '/football/action/*',  sub: '+ /football/action-ledger' },
+      { id: 'pg',  at: [0, 1], kind: 'client',   label: '/football/action/*',  sub: '+ /action-ledger' },
     ],
     edges: [
       { from: 'an', to: 'ft', label: 'export' },

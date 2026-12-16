@@ -25,6 +25,11 @@
   <!-- The same VegasInsider skin the /football hub wears. -->
   <link rel="stylesheet" href="/styles/primary/hub.css">
   <link rel="stylesheet" href="/styles/base/lightbox.css">
+  <!-- The Action Ledger table: the schedule's dd-row pickers, their VegasInsider
+       repaint, and the ledger's own sheet. -->
+  <link rel="stylesheet" href="/styles/components/nfl-pickers.css">
+  <link rel="stylesheet" href="/styles/primary/nfl-schedule.css">
+  <link rel="stylesheet" href="/styles/primary/action-ledger.css">
   <!-- Vercel Web Analytics. The /_vercel/insights/* routes are injected by
        Vercel at deploy time, so this 404s harmlessly when serving locally. -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -37,35 +42,19 @@
   <script src="/scripts/base/standalone.js"></script>
   <script src="/scripts/base/nav.js"></script>
   <script src="/scripts/base/lightbox.js"></script>
+  <script src="/scripts/components/table-sort.js"></script>
+  <script src="/scripts/components/sticky-headers.js"></script>
+  <script src="/scripts/components/nfl-pickers.js"></script>
+  <script src="/scripts/components/ledger-kit.js"></script>
   <script>initPage();</script>
 
   <main class="masters-content">
-    <div class="masters-breadcrumbs"><a href="/football">Football</a><span class="separator">/</span><a href="/bets">Bets</a><span class="separator">/</span><span>My History</span></div>
+    <div class="masters-breadcrumbs"><a href="/action-ledger">Action Ledger</a><span class="separator">/</span><span>My History</span></div>
 
     <h2>📜 My History</h2>
     
-    <!-- Recent performance: fixed-window cards (Today / Yesterday / Last 7 / Last 30) -->
-    <div class="hub-section">Recent Performance</div>
-    <div class="perf-grid" id="perf-grid"></div>
-    
-    <div class="hub-section">All Time</div>
-    <p class="subtitle" id="history-sub">All your saved picks, pending and resolved.</p>
-
-    <!-- Filters: league toggle chips + date-range preset chips + custom range -->
-    <div class="bets-filters">
-      <div class="filter-row" id="league-chips"></div>
-      <div class="filter-row" id="range-chips"></div>
-      <div class="filter-row range-custom">
-        <input type="date" id="range-from" aria-label="From date">
-        <span class="range-to-sep">to</span>
-        <input type="date" id="range-to" aria-label="To date">
-      </div>
-    </div>
-
-    <!-- Cumulative P/L graph (SVG injected by JS) -->
-    <div class="pl-graph" id="pl-graph"></div>
-
-    <div id="history-list" class="bet-list"></div>
+    <!-- Tabs, filters, stats, chart and the bets table: bets-history.js. -->
+    <div id="bets-ledger"></div>
   </main>
 
   <script src="/scripts/primary/bets-api.js"></script>
@@ -79,17 +68,7 @@
       mountAuditBanner();
       await initBets();
       await loadTestBets();
-      const els = {
-        list: document.getElementById('history-list'),
-        sub: document.getElementById('history-sub'),
-        perf: document.getElementById('perf-grid'),
-        leagueChips: document.getElementById('league-chips'),
-        rangeChips: document.getElementById('range-chips'),
-        from: document.getElementById('range-from'),
-        to: document.getElementById('range-to'),
-        graph: document.getElementById('pl-graph'),
-      };
-      renderBetsHistory(els, allBetsWithSeedNewestFirst());
+      renderBetsHistory(document.getElementById('bets-ledger'), allBetsWithSeedNewestFirst());
     })();
   </script>
 </body>

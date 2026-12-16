@@ -1,6 +1,6 @@
 # Keep the Action Ledger current without anyone typing a command.
 #
-# Once a day -- and whenever an admin presses Refresh on /football/action-ledger,
+# Once a day -- and whenever an admin presses Refresh on /action-ledger,
 # which dispatches this workflow through api/action-ledger.py -- this
 # re-exports the Action Network tickets, lays them over the stored ledger
 # (scripts/build_action_ledger.py --merge, slug ledger), then rebuilds where

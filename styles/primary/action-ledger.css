@@ -1,4 +1,6 @@
-/* Action Ledger (/football/action-ledger).
+/* Action Ledger (/action-ledger): an admin's Action Network bets, and the
+ * same table over a user's own manual bets there, on /bets/history and on
+ * /bets/audit (bets-history.js).
  *
  * Dressed as a /football page: the masters shell from hub.css, the schedule's
  * dd-row pickers from nfl-pickers.css, and the VegasInsider skin with its
@@ -11,15 +13,14 @@
  * class here rather than by presentation attributes, so a theme switch
  * repaints it with no redraw. */
 
-.al-sub {
-  font-family: var(--vi-display);
-  font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase;
-  color: var(--text-4); margin: -4px 0 14px;
+/* The title shares its line with Refresh, pushed to the far right, and the
+ * refresh's progress just before it. The title's gold rule moves to the row,
+ * so it still runs the full width under both. */
+.al-titlerow {
+  display: flex; align-items: baseline; gap: 12px;
+  margin-bottom: 12px; padding-bottom: 8px; border-bottom: 3px solid var(--vi-gold);
 }
-
-/* The subtitle shares its line with Refresh and the refresh's progress. */
-.al-subrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: -4px 0 14px; }
-.al-subrow .al-sub { margin: 0; }
+.al-titlerow h2 { margin: 0 auto 0 0; padding: 0; border: 0; }
 .al-refresh { font-size: 11.5px; padding: 0 2px; }
 .al-refresh:disabled { opacity: 0.5; cursor: default; }
 .al-refresh-note { font-size: 12px; color: var(--text-4); }
@@ -45,7 +46,15 @@
 /* Every dropdown at the size of defense-vs-players' and player-projections'
  * (.dvp-controls .dd-btn), not the schedule's larger default; the inputs and
  * Reset are cut to the same height. */
-.al-filters { margin-bottom: 12px; gap: 8px; }
+.al-filters { margin-bottom: 12px; gap: 8px; align-items: flex-end; }
+/* Each filter captioned above its control; the custom dates and Reset carry
+ * none and sit on the controls' line. */
+.al-filters .dd { display: flex; flex-direction: column; align-items: flex-start; }
+.al-label {
+  display: block; margin-bottom: 3px;
+  font-family: var(--vi-display); font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-5);
+}
 .al-filters .dd-btn { font-size: 11.5px; padding: 3px 8px; gap: 6px; }
 .al-filters .dd-opt { font-size: 12px; }
 .al-filters .sched-reset { font-size: 11.5px; padding: 3px 2px; }
@@ -65,7 +74,8 @@
 .al-input::placeholder { color: var(--text-5); }
 /* A date field draws its own picker icon, two pixels taller than text. */
 .al-input[type="date"] { padding-top: 2px; padding-bottom: 2px; }
-.al-search { display: flex; align-items: center; gap: 6px; flex: 1 1 120px; min-width: 0; }
+.al-search { flex: 1 1 120px; min-width: 0; }
+.al-search-box { display: flex; align-items: center; gap: 6px; }
 .al-search .al-input { flex: 1 1 auto; width: 100%; }
 .al-glass { display: flex; align-items: center; color: var(--text-4); cursor: text; }
 
@@ -346,3 +356,26 @@ th[aria-sort="ascending"] .al-sort, th[aria-sort="descending"] .al-sort { font-w
 .al-ok-lean-win, .al-ok-lean-loss { background: transparent; }
 /* Win and Loss are decided, not likely: a square rather than a dot. */
 .al-ok-win, .al-ok-loss { border-radius: 1px; }
+
+/* ---- Manual bets (/action-ledger for a non-admin, /bets/history, /bets/audit) ---- */
+.al-sub {
+  font-family: var(--vi-display);
+  font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--text-4); margin: -4px 0 14px;
+}
+/* The Track / History / Settle Up tiles over the user's ledger. */
+#al-user .hub-grid { margin: 0 0 20px; }
+/* A head that labels without sorting: no hand cursor, no underline. */
+.al-sort-off { display: block; cursor: default; }
+.al-sort-off:hover { text-decoration: none; }
+.al-edit-col { width: 1%; text-align: center; }
+.al-edit {
+  font-family: var(--vi-display); font-size: 10.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.7px; color: var(--accent);
+  background: none; border: 1px solid var(--border); border-radius: 2px;
+  padding: 3px 8px; cursor: pointer; white-space: nowrap;
+}
+.al-edit:hover { border-color: var(--vi-gold); color: var(--text-hi); }
+/* Wager status: unpaid (or never set) is the one that wants attention. */
+.al-wager-paid, .al-wager-settled { color: var(--text-3); background: none; }
+.al-wager-unpaid, .al-wager-missing { color: var(--warn); border-color: var(--warn-line-2); background: var(--warn-tint); }

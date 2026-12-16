@@ -77,6 +77,16 @@
       "source": "/game-odds",
       "destination": "/football/schedule",
       "statusCode": 302
+    },
+    {
+      "source": "/bets",
+      "destination": "/action-ledger",
+      "statusCode": 301
+    },
+    {
+      "source": "/football/action-ledger",
+      "destination": "/action-ledger",
+      "statusCode": 301
     }
   ],
   "rewrites": [
@@ -87,6 +97,10 @@
     {
       "source": "/odds",
       "destination": "/views/odds/index.html"
+    },
+    {
+      "source": "/action-ledger",
+      "destination": "/views/action-ledger.html"
     },
     {
       "source": "/bets/audit",
@@ -103,10 +117,6 @@
     {
       "source": "/bets/settle",
       "destination": "/views/bets/settle.html"
-    },
-    {
-      "source": "/bets",
-      "destination": "/views/bets/index.html"
     },
     {
       "source": "/football/grading-system",
@@ -131,10 +141,6 @@
     {
       "source": "/football/long-reception",
       "destination": "/views/football/long-reception.html"
-    },
-    {
-      "source": "/football/action-ledger",
-      "destination": "/views/football/action-ledger.html"
     },
     {
       "source": "/football/team-stats/yards-vs-points",
