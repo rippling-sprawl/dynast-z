@@ -54,6 +54,9 @@ const NAV_SECTIONS = [
     items: [
       // Points by quarter, scored and allowed, one team's games stacked.
       { label: 'Quarter Splits', href: '/football/team-stats/quarter-splits', emoji: '⏱️' },
+      // The week's matchups set side against side on Quarter Splits' Net:
+      // the widest gaps in the 1Q, 1H, 3Q and 2H.
+      { label: 'Quarter Edges', href: '/football/quarter-edges', emoji: '🔪' },
       // /football/schedule: the week's slate, read for its lines rather than
       // its kickoff times.
       { label: 'Schedule', href: '/football/schedule', emoji: '📅' },

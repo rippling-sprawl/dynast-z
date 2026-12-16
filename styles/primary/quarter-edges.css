@@ -1,0 +1,79 @@
+/* Quarter Edges — /football/quarter-edges
+ *
+ * One small table per period (1Q, 1H, 3Q, 2H): the week's three matchups
+ * whose two sides sit furthest apart on Quarter Splits' Net. Borrows the
+ * Standings block — bordered card, caption bar, fixed number columns — so the
+ * NFL tables read as one family. */
+
+/* Two columns on a wide screen, one on a phone. */
+.qe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+@media (min-width: 700px) {
+  .qe-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.qe-block {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.qe-table { table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; line-height: 1.35; }
+.qe-table th, .qe-table td { padding: 6px 6px; white-space: nowrap; }
+.qe-table th.qe-team, .qe-table td.qe-team { padding-left: 10px; }
+.qe-table caption {
+  padding: 7px 10px;
+  text-align: left;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-hi);
+}
+.qe-table caption .qe-sub { margin-left: 6px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-4); }
+.qe-table thead th {
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-4);
+  text-align: right;
+}
+.qe-table thead th.qe-team { text-align: left; }
+.qe-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border-soft);
+}
+.qe-table tbody tr:last-child td { border-bottom: 0; }
+.qe-table col.qe-c { width: 44px; }
+.qe-table col.qe-c-edge { width: 52px; }
+
+/* Rank, logo and nickname. The side with the higher Net leads the row and
+ * opens its Quarter Splits on this matchup; the other side is plain text. */
+.qe-table td.qe-team { text-align: left; overflow: hidden; }
+.qe-name { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-hi); font-weight: 600; text-decoration: none; }
+a.qe-name:hover .qe-nick, a.qe-name:focus-visible .qe-nick { color: var(--accent); }
+.qe-name.is-opp { color: var(--text-3); font-weight: 500; }
+.qe-name img { width: 22px; height: 22px; display: block; flex: none; }
+.qe-nick { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.qe-at { flex: none; width: 14px; text-align: center; font-size: 11px; color: var(--text-4); }
+.qe-rank { flex: none; min-width: 1ch; text-align: right; color: var(--text-4); font-weight: 500; font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) {
+  .qe-name { gap: 5px; }
+  .qe-name img { width: 18px; height: 18px; }
+  .qe-table col.qe-c { width: 38px; }
+}
+
+.qe-table td.is-pos { color: var(--good); }
+.qe-table td.is-neg { color: var(--bad); }
+.qe-table td.is-zero { color: var(--text-5); }
+.qe-table td.qe-edge { color: var(--accent); font-weight: 700; }
+.qe-table td.qe-none { color: var(--text-4); text-align: center; padding: 14px 10px; }
+
+.qe-note { margin: 10px 0 0; font-size: 12.5px; color: var(--text-3); }
+.qe-empty { font-size: 13px; color: var(--text-3); padding: 16px 8px; }

@@ -2059,6 +2059,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif self.path.split("?")[0] == "/football/team-stats/quarter-splits":
             self.path = "/views/football/team-stats-quarter-splits.html"
             super().do_GET()
+        # Query string tolerated: the page keeps its week in ?week=.
+        elif self.path.split("?")[0] == "/football/quarter-edges":
+            self.path = "/views/football/quarter-edges.html"
+            super().do_GET()
         # Its data, through the deployed function's own loader and validation.
         elif self.path.split("?")[0] == "/api/quarter-splits":
             api = quarter_splits_api()
@@ -2067,12 +2071,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json_response(400, {"error": error})
                 return
             try:
-                payload = api.load_team(season, team)
+                payload = api.load_team(season, team) if team else api.load_season(season)
             except Exception as e:  # noqa: BLE001
                 self._json_response(500, {"error": str(e)})
                 return
             if payload is None:
-                self._json_response(404, {"error": f"no completed games stored for {team}"})
+                self._json_response(404, {"error": f"no completed games stored for {team or 'that season'}"})
             else:
                 self._json_response(200, payload)
         # Its data, through the deployed function's own loader and validation.
@@ -2133,12 +2137,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json_response(400, {"error": error})
                 return
             try:
-                payload = api.load_team(season, team)
+                payload = api.load_team(season, team) if team else api.load_season(season)
             except Exception as e:  # noqa: BLE001
                 self._json_response(500, {"error": str(e)})
                 return
             if payload is None:
-                self._json_response(404, {"error": f"no completed games stored for {team}"})
+                self._json_response(404, {"error": f"no completed games stored for {team or 'that season'}"})
             else:
                 self._json_response(200, payload)
         # The page used to be /football/player-vs-defense. Old links keep

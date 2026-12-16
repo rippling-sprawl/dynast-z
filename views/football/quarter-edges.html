@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/app-touch-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dynast-Z">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Quarter Edges | Dynast-Z</title>
+  <!-- Theme first: theme.js sets <html data-theme> before the first paint,
+       theme.css holds every colour token the sheets below spend. -->
+  <script src="/scripts/base/theme.js"></script>
+  <link rel="stylesheet" href="/styles/base/theme.css">
+  <link rel="stylesheet" href="/styles/base/styles.css">
+  <link rel="stylesheet" href="/styles/base/hub.css">
+  <link rel="stylesheet" href="/styles/components/nfl-pickers.css">
+  <link rel="stylesheet" href="/styles/primary/nfl-schedule.css">
+  <link rel="stylesheet" href="/styles/primary/quarter-edges.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="masters-body">
+  <div id="header-mount"></div>
+  <div id="nav-drawer-mount"></div>
+  <script src="/scripts/base/auth.js"></script>
+  <script src="/scripts/base/standalone.js"></script>
+  <script src="/scripts/base/nav.js"></script>
+  <!-- The week's matchups come from the schedule file /football/schedule
+       reads; the quarter lines from /api/quarter-splits. -->
+  <script src="/scripts/components/nfl-pickers.js"></script>
+  <script src="/scripts/components/nfl-schedule.js"></script>
+  <script>initPage();</script>
+
+  <div class="masters-content">
+    <h2>Quarter Edges</h2>
+
+    <div id="board"><p class="qe-empty">Loading edges…</p></div>
+    <p class="qe-note" id="note"></p>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* Quarter Splits' Net — points scored minus points allowed in a period,
+     * averaged over a team's completed games — set side against side for
+     * every matchup of the week. For each of 1Q, 1H, 3Q and 2H, the three
+     * matchups whose two Nets sit furthest apart, the higher Net first. A
+     * matchup can lead more than one period, but only once in each.
+     *
+     * The week is the current one (schedCurrentWeek), or ?week=N. */
+
+    var season = SCHED_CURRENT_SEASON;
+    var TOP = 3;
+
+    // Each period is a sum over the [q1, q2, q3, q4, ot] line. OT is in none.
+    var PERIODS = [
+      { key: '1q', label: '1Q', sub: '1st quarter', idx: [0] },
+      { key: '1h', label: '1H', sub: '1st half', idx: [0, 1] },
+      { key: '3q', label: '3Q', sub: '3rd quarter', idx: [2] },
+      { key: '2h', label: '2H', sub: '2nd half, no OT', idx: [2, 3] }
+    ];
+
+    var board = document.getElementById('board');
+    var note = document.getElementById('note');
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function logo(abbr) {
+      return '<img src="/assets/icons/nfl/' + esc(abbr) + '.svg" alt="">';
+    }
+
+    function round1(x) { return Math.round(x * 10) / 10; }
+
+    function fmt(x) {
+      var s = x.toFixed(1);
+      return x > 0 ? '+' + s : s;
+    }
+
+    function tone(x) {
+      return x > 0 ? 'is-pos' : x < 0 ? 'is-neg' : 'is-zero';
+    }
+
+    /* ---------- the numbers ---------- */
+
+    // -> { n, '1q': avg, '1h': avg, ... } over a team's games, to one decimal
+    // as Quarter Splits shows it, or null with no completed game.
+    function nets(games) {
+      if (!games || !games.length) return null;
+      var out = { n: games.length };
+      PERIODS.forEach(function (p) {
+        var sum = 0;
+        games.forEach(function (g) {
+          p.idx.forEach(function (i) { sum += g.pf[i] - g.pa[i]; });
+        });
+        out[p.key] = round1(sum / games.length);
+      });
+      return out;
+    }
+
+    // -> [{ hi, lo, hiNet, loNet, edge, hiHome, neutral }], widest first,
+    // the top three for period `p`. Read off the rounded Nets, so the edge is
+    // exactly the difference of the two figures shown beside it.
+    function edges(p, games, byTeam) {
+      var rows = [];
+      games.forEach(function (g) {
+        var a = byTeam[g.home], b = byTeam[g.away];
+        if (!a || !b) return;
+        var homeHi = a[p.key] >= b[p.key];
+        var hi = homeHi ? g.home : g.away, lo = homeHi ? g.away : g.home;
+        var hiNet = byTeam[hi][p.key], loNet = byTeam[lo][p.key];
+        rows.push({
+          hi: hi, lo: lo, hiNet: hiNet, loNet: loNet,
+          edge: round1(hiNet - loNet), hiHome: homeHi, neutral: !!g.neutral
+        });
+      });
+      rows.sort(function (x, y) { return y.edge - x.edge || y.hiNet - x.hiNet; });
+      return rows.slice(0, TOP);
+    }
+
+    /* ---------- the tables ---------- */
+
+    function splitsHref(abbr, week) {
+      // view=diff opens Quarter Splits on Net; week pins this matchup, so the
+      // opponent stacked above the team is the one set against it here.
+      return '/football/team-stats/quarter-splits?' +
+        new URLSearchParams({ team: abbr, week: String(week), view: 'diff' }).toString();
+    }
+
+    function block(p, rows, week, names) {
+      var body = rows.length ? rows.map(function (r, i) {
+        // vs/@ from the leading team's side.
+        var at = r.neutral || r.hiHome ? 'vs' : '@';
+        return '<tr>' +
+          '<td class="qe-team"><a class="qe-name" href="' + esc(splitsHref(r.hi, week)) + '">' +
+            '<span class="qe-rank">' + (i + 1) + '</span>' + logo(r.hi) +
+            '<span class="qe-nick">' + esc(names[r.hi] || r.hi) + '</span></a></td>' +
+          '<td class="' + tone(r.hiNet) + '">' + fmt(r.hiNet) + '</td>' +
+          '<td class="qe-team"><span class="qe-name is-opp"><span class="qe-at">' + at + '</span>' + logo(r.lo) +
+            '<span class="qe-nick">' + esc(names[r.lo] || r.lo) + '</span></span></td>' +
+          '<td class="' + tone(r.loNet) + '">' + fmt(r.loNet) + '</td>' +
+          '<td class="qe-edge">' + r.edge.toFixed(1) + '</td>' +
+          '</tr>';
+      }).join('') : '<tr><td class="qe-none" colspan="5">No matchups with completed games on both sides.</td></tr>';
+      return '<div class="qe-block"><table class="qe-table">' +
+        '<caption>' + esc(p.label) + '<span class="qe-sub">' + esc(p.sub) + '</span></caption>' +
+        '<colgroup><col><col class="qe-c"><col><col class="qe-c"><col class="qe-c-edge"></colgroup>' +
+        '<thead><tr><th class="qe-team">Team</th><th>Net</th><th class="qe-team">Opponent</th><th>Net</th><th>Edge</th></tr></thead>' +
+        '<tbody>' + body + '</tbody></table></div>';
+    }
+
+    function render(sched, week, data) {
+      var wk = sched.weeks.filter(function (w) { return w.week === week; })[0];
+      var games = (wk && wk.games) || [];
+      var names = {};
+      (sched.teams || []).forEach(function (t) { names[t.abbr] = t.short || t.abbr; });
+      var byTeam = {};
+      Object.keys(data.teams || {}).forEach(function (abbr) {
+        var n = nets((data.teams[abbr] || {}).games);
+        if (n) byTeam[abbr] = n;
+      });
+      if (!games.length) {
+        board.innerHTML = '<p class="qe-empty">No games in week ' + esc(week) + '.</p>';
+        return;
+      }
+      board.innerHTML = '<div class="qe-grid">' + PERIODS.map(function (p) {
+        return block(p, edges(p, games, byTeam), week, names);
+      }).join('') + '</div>';
+      note.textContent = 'Week ' + week + ' · ' + games.length + ' games · ' +
+        'Net is points scored minus points allowed in that period, averaged over the team\'s completed games this season · ' +
+        'Edge is the leading team\'s Net minus its opponent\'s · ' +
+        'Pick a team to open its Quarter Splits on this matchup · rebuilt Tuesdays 5am ET';
+    }
+
+    /* ---------- the data ---------- */
+
+    function fetchAll() {
+      return fetch('/api/quarter-splits?season=' + encodeURIComponent(season), { cache: 'no-store' })
+        .then(function (r) {
+          // Read as text first, as Quarter Splits does: an unwired route
+          // answers with an HTML page, and r.json() on that says nothing.
+          return r.text().then(function (text) {
+            var body;
+            try { body = JSON.parse(text); } catch (e) {
+              throw new Error('quarter splits unavailable (HTTP ' + r.status + ')');
+            }
+            if (r.status === 404) return { teams: {} };
+            if (!r.ok) throw new Error(body.error || ('HTTP ' + r.status));
+            return body;
+          });
+        });
+    }
+
+    Promise.all([schedLoad(season), fetchAll()]).then(function (res) {
+      var sched = res[0];
+      var w = Number(new URLSearchParams(location.search).get('week'));
+      var week = sched.weeks.some(function (x) { return x.week === w; }) ? w : schedCurrentWeek(sched);
+      render(sched, week, res[1]);
+    }).catch(function (e) {
+      board.innerHTML = '<p class="qe-empty">Error: ' + esc(e.message) + '</p>';
+    });
+  })();
+  </script>
+</body>
+</html>

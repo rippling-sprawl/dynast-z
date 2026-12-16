@@ -5,8 +5,13 @@ GET /api/quarter-splits?team=DAL[&season=2026]
         "kickoff", "opp", "home", "neutral", "pf", "pa"}, ...],
         "built_at", "updated_at"}
 
+GET /api/quarter-splits?season=2026
+    -> {"season", "teams": {"DAL": {"games": [...]}, ...}, "updated_at"}
+    every team at once, for /football/quarter-edges, which sets each matchup's
+    two sides against each other. With no season, the newest one stored.
+
 `pf` is what the team scored, `pa` what it allowed, each [q1, q2, q3, q4, ot].
-Games are in kickoff order. Public, because the page it feeds is.
+Games are in kickoff order. Public, because the pages it feeds are.
 
 Nothing is computed here. The table is built weekly by
 scripts/build_quarter_splits.py from the quarter lines in `game_odds` and
@@ -67,11 +72,32 @@ def load_team(season, team):
     return payload
 
 
+def load_season(season):
+    """-> {"season", "teams": {abbr: payload}, "updated_at"} for every team
+    stored for that season (the newest season when None), or None when there
+    is none. `updated_at` is the newest row's."""
+    if not season:
+        rows = supabase_request("quarter_splits?select=season&order=season.desc&limit=1")
+        if not rows:
+            return None
+        season = rows[0]["season"]
+    rows = supabase_request(
+        f"quarter_splits?select=team,data,updated_at&season=eq.{int(season)}")
+    if not rows:
+        return None
+    return {
+        "season": int(season),
+        "teams": {r["team"]: r.get("data") or {} for r in rows},
+        "updated_at": max((r.get("updated_at") or "") for r in rows) or None,
+    }
+
+
 def parse(params):
-    """-> (season | None, team, error | None)."""
+    """-> (season | None, team, error | None). An empty team means every
+    team (load_season)."""
     team = (params.get("team") or [""])[0].strip().upper()
     season = (params.get("season") or [""])[0].strip()
-    if not TEAM_RE.match(team):
+    if team and not TEAM_RE.match(team):
         return None, None, "team must be an abbreviation, e.g. ?team=DAL"
     if season and not SEASON_RE.match(season):
         return None, None, "season must be a year"
@@ -86,12 +112,12 @@ class handler(BaseHTTPRequestHandler):
             self._json(400, {"error": error})
             return
         try:
-            payload = load_team(season, team)
+            payload = load_team(season, team) if team else load_season(season)
         except Exception as e:  # noqa: BLE001
             self._json(500, {"error": str(e)})
             return
         if payload is None:
-            self._json(404, {"error": f"no completed games stored for {team}"})
+            self._json(404, {"error": f"no completed games stored for {team or 'that season'}"})
             return
         self._json(200, payload)
 
