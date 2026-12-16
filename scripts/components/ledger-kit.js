@@ -1,6 +1,7 @@
 /* Ledger kit — the parts of a bet ledger that do not care where the bets
  * came from: formatting, the date-range filter, the stat tiles, the
- * cumulative net chart, and the by-stake / by-odds tables.
+ * cumulative net chart, the by-stake / by-odds tables, and the filter
+ * dropdowns, sort controls and window wiring around the table.
  *
  * Shared by Action Ledger (scripts/primary/action-ledger.js, Action Network
  * rows) and /bets/history (scripts/primary/bets-history.js, the user's own
@@ -45,9 +46,9 @@
 
   // ---- date range ---------------------------------------------------------
   const RANGE_OPTS = [
-    { value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' },
-    { value: '60', label: 'Last 60 days' }, { value: '90', label: 'Last 90 days' },
-    { value: '365', label: 'Last 365 days' }, { value: 'ytd', label: 'This year' },
+    { value: '7', label: '7 days' }, { value: '30', label: '30 days' },
+    { value: '60', label: '60 days' }, { value: '90', label: '90 days' },
+    { value: '365', label: '365 days' }, { value: 'ytd', label: 'This year' },
     { value: 'all', label: 'All time' }, { value: 'custom', label: 'Custom…', groupStart: true },
   ];
 
@@ -355,8 +356,129 @@
     head.querySelectorAll('th').forEach(th => { th.style.transform = t; });
   }
 
+  // Keeps the head pinned on scroll (once a frame), and on resize redraws
+  // the chart once the resize settles.
+  function wireWindow(pin, redraw) {
+    let frame = 0;
+    global.addEventListener('scroll', () => {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; pin(); });
+    }, { passive: true });
+    let timer;
+    global.addEventListener('resize', () => {
+      pin();
+      clearTimeout(timer);
+      timer = setTimeout(redraw, 120);
+    });
+  }
+
+  // ---- filter pickers -----------------------------------------------------
+  // Each filter is one of the schedule's dropdowns (nfl-pickers.js): a button
+  // showing state[key], over a menu of .dd-opt buttons carrying data-v.
+  // `find(key)` gives a filter's { dd, menu, btn } elements; a picked option
+  // goes to onPick(key, value).
+  function pickers(state, keys, find, onPick) {
+    const all = {};
+    keys.forEach(key => {
+      const { dd: box, menu, btn } = find(key);
+      const dd = registerDropdown(box);
+      menu.addEventListener('click', e => {
+        const opt = e.target.closest('.dd-opt');
+        if (!opt || !menu.contains(opt)) return;
+        closeDropdown(dd, true);
+        onPick(key, opt.getAttribute('data-v'));
+      });
+      all[key] = { menu, btn, opts: [] };
+    });
+    const sync = key => {
+      const p = all[key];
+      const hit = p.opts.find(o => o.value === state[key]) || p.opts[0];
+      syncOptionMenu(p.btn, p.menu, state[key], hit ? hit.label : '', 'v');
+    };
+    return {
+      set(key, opts) {
+        all[key].opts = opts;
+        buildOptionMenu(all[key].menu, opts, 'v');
+      },
+      syncAll: () => keys.forEach(sync),
+    };
+  }
+
+  // The state change for picking `v` on filter `key`. Custom… is seeded with
+  // the window it replaces, rather than empty.
+  function pickPatch(state, key, v, bounds) {
+    const patch = { [key]: v };
+    if (key === 'range' && v === 'custom' && !state.from && !state.to) {
+      const [lo, hi] = bounds();
+      if (isFinite(lo)) patch.from = isoDay(lo);
+      patch.to = isoDay(isFinite(hi) ? hi : Date.now());
+    }
+    return patch;
+  }
+
+  // ---- sorting ------------------------------------------------------------
+  // The table's sort, kept per view in sorts[state.view]: a button in each
+  // column head, and on a phone a dropdown of the sortable columns beside a
+  // button that flips the direction. COL[k] gives a column's label (`name`
+  // in the menu if the head is cut short), first direction `dir`, and
+  // `right` / `desk` / `cls` / `nosort`. dateSort() is the view's default
+  // order; onSort repaints after any change.
+  function sorter({ els, COL, sorts, state, dateSort, sortDd, onSort }) {
+    const label = k => COL[k].name || COL[k].label;
+
+    function head(cols) {
+      const s = sorts[state.view];
+      els.head.innerHTML = '<tr>' + cols.map(k => {
+        const c = COL[k];
+        const cls = [c.right && 'al-r', c.desk && 'al-desk', c.cls].filter(Boolean).join(' ');
+        if (c.nosort) return `<th class="${cls}"><span class="al-sort al-sort-off">${c.label}</span></th>`;
+        const active = s.key === k;
+        return `<th class="${cls}" aria-sort="${active ? (s.dir === 'asc' ? 'ascending' : 'descending') : 'none'}">` +
+          `<button type="button" class="al-sort" data-sort="${k}">${c.label}${active ? Sort.arrow(s.dir) : ''}</button></th>`;
+      }).join('') + '</tr>';
+    }
+
+    // `keys` is every column the view sorts by -- the desktop-only ones and
+    // the day included.
+    function bar(keys) {
+      const s = sorts[state.view];
+      buildOptionMenu(els.sortMenu, keys.filter(k => !COL[k].nosort)
+        .map(k => ({ value: k, label: label(k) })), 'sort');
+      syncOptionMenu(els.sortBtn, els.sortMenu, s.key, label(s.key), 'sort');
+      els.dir.textContent = s.dir === 'asc' ? '▲' : '▼';
+      els.dir.setAttribute('aria-label', s.dir === 'asc' ? 'Ascending, tap for descending' : 'Descending, tap for ascending');
+    }
+
+    els.head.addEventListener('click', e => {
+      const b = e.target.closest('[data-sort]');
+      if (!b) return;
+      const k = b.dataset.sort;
+      // A third click on a column hands the order back to the date.
+      const cur = sorts[state.view], first = COL[k].dir || 'asc';
+      sorts[state.view] = cur.key === k && cur.dir !== first ? dateSort() : Sort.toggle(cur, k, first);
+      onSort();
+    });
+    // Picking a column in the menu starts it in its own first direction.
+    const dd = registerDropdown(sortDd);
+    els.sortMenu.addEventListener('click', e => {
+      const opt = e.target.closest('.dd-opt');
+      if (!opt || !els.sortMenu.contains(opt)) return;
+      closeDropdown(dd, true);
+      const k = opt.getAttribute('data-sort');
+      if (k !== sorts[state.view].key) sorts[state.view] = { key: k, dir: COL[k].dir || 'asc' };
+      onSort();
+    });
+    els.dir.addEventListener('click', () => {
+      const s = sorts[state.view];
+      sorts[state.view] = { key: s.key, dir: s.dir === 'asc' ? 'desc' : 'asc' };
+      onSort();
+    });
+
+    return { head, bar };
+  }
+
   global.LedgerKit = {
     DAY, esc, ts, fmtDate, fmtDay, fmtStamp, fmtOdds, money, signed, isoDay,
     RANGE_OPTS, dateBounds, statTiles, chartPoints, drawChart, renderBands, pinHead,
+    wireWindow, pickers, pickPatch, sorter,
   };
 })(window);

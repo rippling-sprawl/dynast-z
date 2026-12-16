@@ -95,7 +95,7 @@
 
   // ---- formatting ---------------------------------------------------------
   // The page-independent formatting, chart and tables live in ledger-kit.js.
-  const { esc, ts, fmtDay, fmtStamp, fmtOdds, money, signed, isoDay } = LedgerKit;
+  const { esc, ts, fmtDay, fmtStamp, fmtOdds, money, signed } = LedgerKit;
   const eventTime = r => ts(r.st || r.pl);
   const league = lg => lg ? lg.toUpperCase().replace(/_/g, ' ') : '—';
   // American odds -> implied win chance, in percent (vig left in).
@@ -180,17 +180,11 @@
   const filtered = () => ROWS.filter(r => inView(r, state.view) && matchesShared(r));
 
   // ---- filter pickers -----------------------------------------------------
-  // Each filter is one of the schedule's dropdowns (nfl-pickers.js): a button
-  // showing the value, over a menu of .dd-opt buttons carrying data-v.
-  const PICKERS = {};
   // "Since Pro": the day the betting went pro, through today.
   const PRO_START = '2024-09-07';
-  const RANGE_OPTS = [
-    { value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' },
-    { value: '60', label: 'Last 60 days' }, { value: '90', label: 'Last 90 days' },
-    { value: '365', label: 'Last 365 days' }, { value: 'ytd', label: 'This year' },
-    { value: 'pro', label: 'Since Pro' }, { value: 'all', label: 'All time' }, { value: 'custom', label: 'Custom…', groupStart: true },
-  ];
+  // The kit's ranges, with Since Pro slotted in ahead of All time.
+  const RANGE_OPTS = LedgerKit.RANGE_OPTS.flatMap(o =>
+    o.value === 'all' ? [{ value: 'pro', label: 'Since Pro' }, o] : [o]);
   const RESULT_OPTS = [{ value: '', label: 'All' }, { value: 'settled', label: 'Settled' }].concat(
     ['win', 'loss', 'push', 'pending'].map(v => ({ value: v, label: RESULT_LABEL[v] })));
   const CHANCE_OPTS = [
@@ -198,26 +192,9 @@
     { value: 'no0', label: 'Exclude 0%' }, { value: 'no100', label: 'Exclude 100%' },
   ];
 
-  function picker(key) {
-    const dd = registerDropdown($('dd-' + key));
-    const menu = $(key + '-menu');
-    menu.addEventListener('click', e => {
-      const opt = e.target.closest('.dd-opt');
-      if (!opt || !menu.contains(opt)) return;
-      closeDropdown(dd, true);
-      pick(key, opt.getAttribute('data-v'));
-    });
-    PICKERS[key] = { dd, menu, btn: $('f-' + key), opts: [] };
-  }
-  function setOptions(key, opts) {
-    PICKERS[key].opts = opts;
-    buildOptionMenu(PICKERS[key].menu, opts, 'v');
-  }
-  function syncPicker(key) {
-    const p = PICKERS[key];
-    const hit = p.opts.find(o => o.value === state[key]) || p.opts[0];
-    syncOptionMenu(p.btn, p.menu, state[key], hit ? hit.label : '', 'v');
-  }
+  const pickers = LedgerKit.pickers(state, ['range', 'type', 'league', 'team', 'result', 'chance'],
+    key => ({ dd: $('dd-' + key), menu: $(key + '-menu'), btn: $('f-' + key) }), pick);
+  const setOptions = pickers.set;
 
   function fillOptions() {
     setOptions('range', RANGE_OPTS);
@@ -258,7 +235,7 @@
   }
 
   function syncControls() {
-    ['range', 'type', 'league', 'team', 'result', 'chance'].forEach(syncPicker);
+    pickers.syncAll();
     els.from.value = state.from;
     els.to.value = state.to;
     if (els.q.value.trim() !== state.q) els.q.value = state.q;
@@ -372,27 +349,10 @@
   // column it replaced (event time local, a future's end in AN's zone).
   const dayOf = r => DATE_KEY[state.view] === 'date' ? fmtDay(eventTime(r)) : fmtDay(ts(r.en), AN_TZ);
 
+  const sorter = LedgerKit.sorter({ els, COL, sorts, state, dateSort, sortDd: $('dd-sort'), onSort: resort });
   function renderHead() {
-    const s = sorts[state.view];
-    els.head.innerHTML = '<tr>' + columns().map(k => {
-      const c = COL[k];
-      const active = s.key === k;
-      return `<th class="${[c.right && 'al-r', c.desk && 'al-desk'].filter(Boolean).join(' ')}" aria-sort="${active ? (s.dir === 'asc' ? 'ascending' : 'descending') : 'none'}">` +
-        `<button type="button" class="al-sort" data-sort="${k}">${c.label}${active ? Sort.arrow(s.dir) : ''}</button></th>`;
-    }).join('') + '</tr>';
-    renderSortBar();
-  }
-
-  // The phone's sort: a dropdown of every column the view sorts by -- the
-  // desktop-only ones and the day included -- and a button that flips the
-  // direction. Picking a column starts it in its own first direction.
-  function renderSortBar() {
-    const s = sorts[state.view];
-    const keys = [DATE_KEY[state.view]].concat(columns());
-    buildOptionMenu(els.sortMenu, keys.map(k => ({ value: k, label: COL[k].name || COL[k].label })), 'sort');
-    syncOptionMenu(els.sortBtn, els.sortMenu, s.key, COL[s.key].name || COL[s.key].label, 'sort');
-    els.dir.textContent = s.dir === 'asc' ? '▲' : '▼';
-    els.dir.setAttribute('aria-label', s.dir === 'asc' ? 'Ascending, tap for descending' : 'Descending, tap for ascending');
+    sorter.head(columns());
+    sorter.bar([DATE_KEY[state.view]].concat(columns()));
   }
 
   // When the Now chances were last modelled, over the Futures table.
@@ -541,16 +501,8 @@
   }));
   function pick(key, v) {
     if (key === 'league') { state.league = v; fillTeams(); update({}); return; }
-    const patch = { [key]: v };
-    // Seed a custom range with the window it replaces, rather than empty.
-    if (key === 'range' && v === 'custom' && !state.from && !state.to) {
-      const [lo, hi] = dateBounds();
-      if (isFinite(lo)) patch.from = isoDay(lo);
-      patch.to = isoDay(isFinite(hi) ? hi : Date.now());
-    }
-    update(patch);
+    update(LedgerKit.pickPatch(state, key, v, dateBounds));
   }
-  ['range', 'type', 'league', 'team', 'result', 'chance'].forEach(picker);
   els.from.addEventListener('change', () => update({ from: els.from.value }));
   els.to.addEventListener('change', () => update({ to: els.to.value }));
   let qTimer;
@@ -564,34 +516,11 @@
     fillTeams();
     update({});
   });
-  els.head.addEventListener('click', e => {
-    const b = e.target.closest('[data-sort]');
-    if (!b) return;
-    const k = b.dataset.sort;
-    // A third click on a column hands the order back to the date.
-    const cur = sorts[state.view], first = COL[k].dir || 'asc';
-    sorts[state.view] = cur.key === k && cur.dir !== first ? dateSort() : Sort.toggle(cur, k, first);
-    resort();
-  });
   function resort() {
     renderHead();
     renderBody(lastRows);
     pinHead();
   }
-  const sortDd = registerDropdown($('dd-sort'));
-  els.sortMenu.addEventListener('click', e => {
-    const opt = e.target.closest('.dd-opt');
-    if (!opt || !els.sortMenu.contains(opt)) return;
-    closeDropdown(sortDd, true);
-    const k = opt.getAttribute('data-sort');
-    if (k !== sorts[state.view].key) sorts[state.view] = { key: k, dir: COL[k].dir || 'asc' };
-    resort();
-  });
-  els.dir.addEventListener('click', () => {
-    const s = sorts[state.view];
-    sorts[state.view] = { key: s.key, dir: s.dir === 'asc' ? 'desc' : 'asc' };
-    resort();
-  });
   els.body.addEventListener('click', e => {
     const b = e.target.closest('.al-legs-btn');
     if (!b) return;
@@ -650,16 +579,7 @@
     renderBody(lastRows);
     pinHead();
   });
-  let pinFrame = 0;
-  window.addEventListener('scroll', () => {
-    if (!pinFrame) pinFrame = requestAnimationFrame(() => { pinFrame = 0; pinHead(); });
-  }, { passive: true });
-  let rTimer;
-  window.addEventListener('resize', () => {
-    pinHead();
-    clearTimeout(rTimer);
-    rTimer = setTimeout(() => { if (lastChart) drawChart(lastChart); }, 120);
-  });
+  LedgerKit.wireWindow(pinHead, () => { if (lastChart) drawChart(lastChart); });
 
   // ---- refresh ------------------------------------------------------------
   // Refresh dispatches the GitHub workflow that re-exports Action Network,

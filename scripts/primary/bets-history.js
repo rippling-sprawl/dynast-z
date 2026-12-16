@@ -25,7 +25,7 @@
 
 async function renderBetsHistory(mount, bets) {
   const K = LedgerKit;
-  const { esc, ts, fmtDay, fmtOdds, money, signed, isoDay } = K;
+  const { esc, ts, fmtDay, fmtOdds, money, signed } = K;
   const PAGE = 300;
 
   const RESULT_LABEL = { win: 'Won', loss: 'Lost', push: 'Push', pending: 'Pending', void: 'Void' };
@@ -196,32 +196,15 @@ async function renderBetsHistory(mount, bets) {
   const filtered = () => ROWS.filter(r => inView(r, state.view) && matchesShared(r));
 
   // ---- filter pickers -----------------------------------------------------
-  const PICKERS = {};
   const RESULT_OPTS = [{ value: '', label: 'All' }, { value: 'settled', label: 'Settled' }].concat(
     ['win', 'loss', 'push', 'void', 'pending'].map(v => ({ value: v, label: RESULT_LABEL[v] })));
   const WAGER_OPTS = [{ value: '', label: 'All' }].concat(
     WAGER_STATUSES.map(v => ({ value: v, label: WAGER_LABEL[v] })));
 
-  function picker(key) {
-    const dd = registerDropdown(q(`[data-dd="${key}"]`));
-    const menu = q(`[data-menu="${key}"]`);
-    menu.addEventListener('click', e => {
-      const opt = e.target.closest('.dd-opt');
-      if (!opt || !menu.contains(opt)) return;
-      closeDropdown(dd, true);
-      pick(key, opt.getAttribute('data-v'));
-    });
-    PICKERS[key] = { dd, menu, btn: q(`[data-btn="${key}"]`), opts: [] };
-  }
-  function setOptions(key, opts) {
-    PICKERS[key].opts = opts;
-    buildOptionMenu(PICKERS[key].menu, opts, 'v');
-  }
-  function syncPicker(key) {
-    const p = PICKERS[key];
-    const hit = p.opts.find(o => o.value === state[key]) || p.opts[0];
-    syncOptionMenu(p.btn, p.menu, state[key], hit ? hit.label : '', 'v');
-  }
+  const pickers = K.pickers(state, ['range', 'type', 'league', 'team', 'result', 'wager'], key => ({
+    dd: q(`[data-dd="${key}"]`), menu: q(`[data-menu="${key}"]`), btn: q(`[data-btn="${key}"]`),
+  }), pick);
+  const setOptions = pickers.set;
 
   // Types in BET_TYPES order, then any older ones the bets still carry.
   function fillOptions() {
@@ -262,9 +245,8 @@ async function renderBetsHistory(mount, bets) {
     if (state.team && !opts.some(o => o.value === state.team)) state.team = '';
   }
 
-  const PICKER_KEYS = ['range', 'type', 'league', 'team', 'result', 'wager'];
   function syncControls() {
-    PICKER_KEYS.forEach(syncPicker);
+    pickers.syncAll();
     els.from.value = state.from;
     els.to.value = state.to;
     if (els.q.value.trim() !== state.q) els.q.value = state.q;
@@ -311,33 +293,17 @@ async function renderBetsHistory(mount, bets) {
     towin: { label: 'To win', get: r => r.w, num: true, dir: 'desc', right: true },
     net: { label: 'Net', get: r => r.n, num: true, dir: 'desc', right: true },
     wager: { label: 'Wager', get: r => r.ws || null, desk: true },
-    edit: { label: 'Edit', nosort: true },
+    edit: { label: 'Edit', nosort: true, cls: 'al-edit-col' },
   };
   const columns = () => COLUMNS[state.view];
   const dateSort = () => ({ key: 'date', dir: COL.date.dir });
   // Futures runs months out and is read as one list, so no day rows there.
   const dayRows = () => state.view !== 'futures';
 
+  const sorter = K.sorter({ els, COL, sorts, state, dateSort, sortDd: q('[data-dd="sort"]'), onSort: resort });
   function renderHead() {
-    const s = sorts[state.view];
-    els.head.innerHTML = '<tr>' + columns().map(k => {
-      const c = COL[k];
-      const cls = [c.right && 'al-r', c.desk && 'al-desk', k === 'edit' && 'al-edit-col'].filter(Boolean).join(' ');
-      if (c.nosort) return `<th class="${cls}"><span class="al-sort al-sort-off">${c.label}</span></th>`;
-      const active = s.key === k;
-      return `<th class="${cls}" aria-sort="${active ? (s.dir === 'asc' ? 'ascending' : 'descending') : 'none'}">` +
-        `<button type="button" class="al-sort" data-sort="${k}">${c.label}${active ? Sort.arrow(s.dir) : ''}</button></th>`;
-    }).join('') + '</tr>';
-    renderSortBar();
-  }
-
-  function renderSortBar() {
-    const s = sorts[state.view];
-    const keys = ['date'].concat(columns().filter(k => !COL[k].nosort));
-    buildOptionMenu(els.sortMenu, keys.map(k => ({ value: k, label: COL[k].label })), 'sort');
-    syncOptionMenu(els.sortBtn, els.sortMenu, s.key, COL[s.key].label, 'sort');
-    els.dir.textContent = s.dir === 'asc' ? '▲' : '▼';
-    els.dir.setAttribute('aria-label', s.dir === 'asc' ? 'Ascending, tap for descending' : 'Descending, tap for ascending');
+    sorter.head(columns());
+    sorter.bar(['date'].concat(columns()));
   }
 
   const wagerChip = r => `<span class="al-chip al-wager al-wager-${r.ws || 'missing'}">${esc(WAGER_LABEL[r.ws] || r.ws)}</span>`;
@@ -430,16 +396,8 @@ async function renderBetsHistory(mount, bets) {
   }));
   function pick(key, v) {
     if (key === 'league') { state.league = v; fillTeams(); update({}); return; }
-    const patch = { [key]: v };
-    // Seed a custom range with the window it replaces, rather than empty.
-    if (key === 'range' && v === 'custom' && !state.from && !state.to) {
-      const [lo, hi] = dateBounds();
-      if (isFinite(lo)) patch.from = isoDay(lo);
-      patch.to = isoDay(isFinite(hi) ? hi : Date.now());
-    }
-    update(patch);
+    update(K.pickPatch(state, key, v, dateBounds));
   }
-  PICKER_KEYS.forEach(picker);
   els.from.addEventListener('change', () => update({ from: els.from.value }));
   els.to.addEventListener('change', () => update({ to: els.to.value }));
   let qTimer;
@@ -452,29 +410,6 @@ async function renderBetsHistory(mount, bets) {
     resetSort(state.view);
     fillTeams();
     update({});
-  });
-  els.head.addEventListener('click', e => {
-    const b = e.target.closest('[data-sort]');
-    if (!b) return;
-    const k = b.dataset.sort;
-    // A third click on a column hands the order back to the date.
-    const cur = sorts[state.view], first = COL[k].dir || 'asc';
-    sorts[state.view] = cur.key === k && cur.dir !== first ? dateSort() : Sort.toggle(cur, k, first);
-    resort();
-  });
-  const sortDd = registerDropdown(q('[data-dd="sort"]'));
-  els.sortMenu.addEventListener('click', e => {
-    const opt = e.target.closest('.dd-opt');
-    if (!opt || !els.sortMenu.contains(opt)) return;
-    closeDropdown(sortDd, true);
-    const k = opt.getAttribute('data-sort');
-    if (k !== sorts[state.view].key) sorts[state.view] = { key: k, dir: COL[k].dir || 'asc' };
-    resort();
-  });
-  els.dir.addEventListener('click', () => {
-    const s = sorts[state.view];
-    sorts[state.view] = { key: s.key, dir: s.dir === 'asc' ? 'desc' : 'asc' };
-    resort();
   });
   els.more.addEventListener('click', e => {
     if (!e.target.closest('[data-el="more-btn"]')) return;
@@ -497,16 +432,7 @@ async function renderBetsHistory(mount, bets) {
   document.addEventListener('bet:changed', reload);
   document.addEventListener('bet:deleted', reload);
 
-  let pinFrame = 0;
-  window.addEventListener('scroll', () => {
-    if (!pinFrame) pinFrame = requestAnimationFrame(() => { pinFrame = 0; pinHead(); });
-  }, { passive: true });
-  let rTimer;
-  window.addEventListener('resize', () => {
-    pinHead();
-    clearTimeout(rTimer);
-    rTimer = setTimeout(() => { if (lastChart) K.drawChart(els.graph, lastChart, state); }, 120);
-  });
+  K.wireWindow(pinHead, () => { if (lastChart) K.drawChart(els.graph, lastChart, state); });
 
   readUrl();
   fillOptions();
