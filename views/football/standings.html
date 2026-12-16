@@ -185,7 +185,7 @@
         rows.map(function (r, i) {
           return '<tr' + (g.cut === i + 1 ? ' class="st-cut"' : '') + '><td class="st-team"><a class="st-name" href="' + scheduleHref(r.abbr) + '">' +
             '<span class="st-rank">' + (i + 1) + '</span>' +
-            '<img src="/assets/icons/nfl/' + esc(r.abbr) + '.svg" alt="" loading="lazy">' +
+            '<img ' + nflLogo(r.abbr, 22) + ' alt="" loading="lazy">' +
             '<span class="st-nick">' + esc(r.name) + '</span></a></td>' +
             COLS.map(function (c) {
               var v = c[0] === 'diff' ? r.pf - r.pa : r[c[0]];

@@ -126,8 +126,8 @@
         return tr + '>' + (yr ? '<th class="pl-yr" scope="row" title="' + esc(g.season) + ' season">' + esc(shortYear(g.season)) + '</th>' : '') +
           '<td class="pl-wk num"' + (g.postseason ? ' title="Playoffs, round ' + esc(g.week) + '"' : '') + '>' +
             (g.postseason ? 'P' : '') + esc(g.week) + '</td>' +
-          (opts.opp ? '<td class="pl-oppcol">' + (g.home ? 'vs' : '@') + '<img src="/assets/icons/nfl/' + esc(g.opp) +
-            '.svg" alt="' + esc(g.opp) + '" title="' + esc(g.opp) + '"></td>' : '') +
+          (opts.opp ? '<td class="pl-oppcol">' + (g.home ? 'vs' : '@') + '<img ' + nflLogo(g.opp, 16) +
+            ' alt="' + esc(g.opp) + '" title="' + esc(g.opp) + '"></td>' : '') +
           result(g, player.team) + line(g) + '</tr>';
       }).join('');
       // Avg spans the year and week, or without the year the week and opponent.

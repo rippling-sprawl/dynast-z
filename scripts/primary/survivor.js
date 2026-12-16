@@ -35,8 +35,6 @@
 (function (global) {
   'use strict';
 
-  var LOGO_DIR = '/assets/icons/nfl/';
-
   function esc(s) { return global.pkEsc(s); }
 
   /* ---------- one side of a matchup ----------
@@ -78,7 +76,7 @@
       ' aria-pressed="' + (chosen ? 'true' : 'false') + '"' +
       ' title="' + (used ? 'Already used in week ' + esc(spentIn)
                          : esc(game.away + ' at ' + game.home)) + '">' +
-      '<img class="pk-logo" src="' + LOGO_DIR + esc(abbr) + '.svg" alt="" ' +
+      '<img class="pk-logo" ' + nflLogo(abbr, 46) + ' alt="" ' +
         'aria-hidden="true" loading="lazy">' +
       '<span class="pk-meta">' +
         '<span class="pk-abbr">' + esc(abbr) + '</span>' +
@@ -332,7 +330,7 @@
       var cell = wk ? entry.weeks[wk] : null;
       return '<span class="sv-spent-item is-' + esc((cell && cell.outcome) || 'pending') +
         '" title="Week ' + esc(wk) + ' — ' + esc(abbr) + '">' +
-        '<img src="' + LOGO_DIR + esc(abbr) + '.svg" alt="" aria-hidden="true" ' +
+        '<img ' + nflLogo(abbr, 30) + ' alt="" aria-hidden="true" ' +
           'loading="lazy">' +
         '<span class="sv-spent-wk">' + esc(wk) + '</span></span>';
     }).join('') + '</div>';
@@ -436,7 +434,7 @@
     if (cell.hidden) detail += ' — only you can see this until kickoff';
     return '<td class="pk-wk sv-cell is-' + esc(cell.outcome) +
       (cell.hidden ? ' is-hidden' : '') + '" title="' + esc(detail) + '">' +
-      '<img src="' + LOGO_DIR + esc(cell.team) + '.svg" alt="' + esc(cell.team) +
+      '<img ' + nflLogo(cell.team, 30) + ' alt="' + esc(cell.team) +
       '" loading="lazy"></td>';
   }
 

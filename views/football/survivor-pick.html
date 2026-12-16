@@ -141,8 +141,8 @@
       barEl.hidden = false;
       badgeEl.innerHTML = svEntryBadge(data.entry);
       currentEl.innerHTML = data.pick
-        ? '<span class="sv-current">Riding <img src="/assets/icons/nfl/' +
-          pkEsc(data.pick.team) + '.svg" alt="" aria-hidden="true">' +
+        ? '<span class="sv-current">Riding <img ' +
+          nflLogo(data.pick.team, 24) + ' alt="" aria-hidden="true">' +
           pkEsc(data.pick.team) + '</span>'
         : '<span class="sv-current"><span class="sv-none">No pick in yet</span></span>';
 

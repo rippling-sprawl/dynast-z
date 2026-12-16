@@ -48,11 +48,6 @@
 (function (global) {
   'use strict';
 
-  /* Served from this app, not hotlinked — the same 32 files the schedule rows
-   * and the team picker use. The abbreviations in pickem_games come from
-   * balldontlie and match these filenames exactly, WSH and JAX included
-   * (see the note on team_index in scripts/bdl_common.py). */
-  var LOGO_DIR = '/assets/icons/nfl/';
 
   /* What a push pays, mirroring PUSH_POINTS in api/_pickem/scoring.py. The
    * server is the authority — every pick the API returns already carries its
@@ -290,7 +285,10 @@
   /* ---------- rows ---------- */
 
   function teamCell(abbr, line) {
-    return '<img class="pk-logo" src="' + LOGO_DIR + esc(abbr) + '.svg" alt="" ' +
+    // The abbreviations in pickem_games come from balldontlie and match the
+    // logo filenames exactly, WSH and JAX included (see the note on team_index
+    // in scripts/bdl_common.py).
+    return '<img class="pk-logo" ' + nflLogo(abbr, 40) + ' alt="" ' +
       'aria-hidden="true" loading="lazy">' +
       '<span class="pk-meta">' +
         '<span class="pk-abbr">' + esc(abbr) + '</span>' +

@@ -68,7 +68,7 @@
     }
 
     function logo(abbr) {
-      return '<img src="/assets/icons/nfl/' + esc(abbr) + '.svg" alt="' + esc(abbr) + '" title="' + esc(abbr) + '">';
+      return '<img ' + nflLogo(abbr, 16) + ' alt="' + esc(abbr) + '" title="' + esc(abbr) + '">';
     }
 
     /* ---------- the matchups ---------- */
@@ -125,12 +125,12 @@
       return '<tr class="dvp-mx-link">' +
         '<td class="dvp-mx-who">' +
           '<span class="dvp-mx-match">' +
-            '<img src="/assets/icons/nfl/' + esc(m.off) + '.svg" alt="">' +
+            '<img ' + nflLogo(m.off, 16) + ' alt="">' +
             '<b>' + esc(m.off) + '</b>' +
             '<span class="dvp-mx-at">' + (m.home ? 'vs' : '@') + '</span>' +
             '<a href="' + esc('/football/team/' + encodeURIComponent(m.def) + '?' + new URLSearchParams({ pos: p.pos }).toString()) +
               '" data-team="' + esc(m.def) + '" title="' + esc(m.def) + ' defense vs. ' + esc(p.pos) + 's, game by game">' +
-              '<img src="/assets/icons/nfl/' + esc(m.def) + '.svg" alt="">' + esc(m.def) + '</a>' +
+              '<img ' + nflLogo(m.def, 16) + ' alt="">' + esc(m.def) + '</a>' +
           '</span>' +
           (lead.length ? '<span class="dvp-mx-names">' + lead.map(function (x) {
             return '<span title="' + esc(x.player) + '">' + esc(shortName(x.player)) + '</span>';

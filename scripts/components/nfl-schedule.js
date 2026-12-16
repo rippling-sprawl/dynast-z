@@ -40,10 +40,6 @@
    * scripts/fetch_nfl_schedule.py --season N and adding N here. */
   var SEASONS = [2026, 2025];
 
-  /* Served from this app, not hotlinked — the same 32 files the team picker and
-   * the projected-standings table already use. */
-  var LOGO_DIR = '/assets/icons/nfl/';
-
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -350,8 +346,8 @@
       // 544 logos, and only a screenful is ever visible.
       return '<span class="sched-team ' + side + (picked ? ' is-picked' : '') +
         '" title="' + esc(t.name || t.abbr) + '">' +
-        '<img class="sched-logo" src="' + LOGO_DIR + esc(t.abbr) +
-          '.svg" alt="" aria-hidden="true" loading="lazy">' +
+        '<img class="sched-logo" ' + nflLogo(t.abbr, opts.logoPx || 30) +
+          ' alt="" aria-hidden="true" loading="lazy">' +
         '<span class="sched-abbr">' + esc(t.abbr) + '</span></span>';
     }
 
@@ -622,7 +618,7 @@
           // No live badge in here: the header this row is under is the badge,
           // and stamping every row in a group with what the group is called is
           // width spent saying it twice.
-          return gameRow(doc, g, { team: opts.team, lines: opts.lines,
+          return gameRow(doc, g, { team: opts.team, lines: opts.lines, logoPx: opts.logoPx,
                                    day: true, hideLive: true });
         }).join('') + '</div>';
     }).join('');
@@ -657,7 +653,7 @@
         html += groupHeader(f.dayLong.format(d)) + '<div class="sched-rows">';
         lastKey = key;
       }
-      html += gameRow(doc, g, { team: opts.team, lines: opts.lines,
+      html += gameRow(doc, g, { team: opts.team, lines: opts.lines, logoPx: opts.logoPx,
                                 slateBreak: isSlateBreak(f, prev, d) });
       prev = d;
     });
@@ -674,7 +670,7 @@
     var rows = doc.weeks.map(function (wk) {
       var g = wk.games.filter(function (x) { return matches(x, opts.team); })[0];
       return g
-        ? gameRow(doc, g, { team: opts.team, lines: opts.lines,
+        ? gameRow(doc, g, { team: opts.team, lines: opts.lines, logoPx: opts.logoPx,
                             week: wk.week, date: true })
         : '<div class="sched-game sched-bye has-week has-date">' +
             '<span class="sched-wk">' + wk.week + '</span>' +
@@ -697,7 +693,7 @@
       return groupHeader('Week ' + wk.week) + '<div class="sched-rows">' +
         wk.games.map(function (g) {
           var d = toDate(g.kickoff);
-          var row = gameRow(doc, g, { date: true, lines: opts.lines,
+          var row = gameRow(doc, g, { date: true, lines: opts.lines, logoPx: opts.logoPx,
                                       slateBreak: isSlateBreak(f, prev, d) });
           prev = d;
           return row;

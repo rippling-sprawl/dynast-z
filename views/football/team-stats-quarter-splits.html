@@ -121,7 +121,7 @@
     }
 
     function logo(abbr) {
-      return '<img src="/assets/icons/nfl/' + esc(abbr) + '.svg" alt="' + esc(abbr) + '" title="' + esc(abbr) + '">';
+      return '<img ' + nflLogo(abbr, 18) + ' alt="' + esc(abbr) + '" title="' + esc(abbr) + '">';
     }
 
     /* ---------- the URL is the state ----------

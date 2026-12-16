@@ -56,9 +56,14 @@
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--text-4);
-  text-align: left;
+  text-align: center;
 }
 .qs-table td { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); border-bottom: 1px solid var(--border-soft); }
+/* A rule between every period, header and body alike. Cells only follow
+ * cells within a period row, so the full-width label rows (colspan) are left
+ * alone; the totals' heavier rule below still wins. */
+.qs-table thead th + th, .qs-table td + td { border-left: 1px solid var(--border-soft); }
+.qs-table thead th.qs-rowhead + th { border-left: 0; }
 .qs-table tbody tr:last-child td, .qs-table tbody tr:last-child th { border-bottom: 0; }
 
 /* The first column: week and opponent, or the aggregate's label. */
@@ -72,6 +77,9 @@
   z-index: 1;
   background: var(--surface);
 }
+/* The header's corner cell keeps the header's full rule, not the body's soft
+ * one above. */
+.qs-table thead th.qs-rowhead { border-bottom-color: var(--border); }
 .qs-wk { display: inline-flex; align-items: center; gap: 4px; }
 .qs-wk b { min-width: 2ch; text-align: right; color: var(--text-hi); font-weight: 650; font-variant-numeric: tabular-nums; }
 .qs-at { font-size: 11px; color: var(--text-4); width: 14px; text-align: center; }

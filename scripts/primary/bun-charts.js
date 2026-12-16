@@ -60,8 +60,6 @@
 (function () {
   'use strict';
 
-  var LOGO_DIR = '/assets/icons/nfl/';
-
   /* Borrowed wholesale from the table's palette — see the file comment for why
    * none of these are new. GUIDE is the fit line and the zero rule; they are
    * scenery, and sit a step below the axis labels on purpose. */
@@ -386,7 +384,7 @@
             '" x2="' + cx.toFixed(1) + '" y2="' + ly.toFixed(1) +
             '" stroke="' + col + '" stroke-width="1.5" opacity="0.55"/>'
           : '') +
-        '<image href="' + LOGO_DIR + esc(d.abbr) + '.svg" x="' + (cx - LOGO / 2).toFixed(1) +
+        '<image href="' + nflLogoUrl(d.abbr, LOGO * 3) + '" x="' + (cx - LOGO / 2).toFixed(1) +
         '" y="' + (cy - LOGO / 2).toFixed(1) + '" width="' + LOGO + '" height="' + LOGO + '"/>' +
         // A hit target wider than the mark, so a 18px logo is not an 18px
         // tooltip. Invisible, and last so it sits above the image.
@@ -428,7 +426,7 @@
 
     function chunk(list, cls) {
       return '<ol class="board-list ' + cls + '">' + list.map(function (d) {
-        return '<li><img src="' + LOGO_DIR + esc(d.abbr) + '.svg" alt="" aria-hidden="true">' +
+        return '<li><img ' + nflLogo(d.abbr, 18) + ' alt="" aria-hidden="true">' +
           '<span class="board-abbr">' + esc(d.abbr) + '</span>' +
           '<span class="board-resid">' + signed(d.resid, 2) + '</span>' +
           '<span class="board-mkt">' + esc(market.fmt(d.raw)) + '</span></li>';

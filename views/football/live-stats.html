@@ -176,7 +176,6 @@
      * ES5 globals, like the rest of scripts/ — no modules, no build step. */
 
     var boardEl = document.getElementById('ls-board');
-    var LOGO_DIR = '/assets/icons/nfl/';
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -230,10 +229,10 @@
       return '<a class="ls-row" href="/football/schedule/game/' +
           encodeURIComponent(g.id) + '">' +
         '<span class="ls-teams">' +
-          '<img class="ls-logo" src="' + LOGO_DIR + esc(g.away) + '.svg" alt="" aria-hidden="true">' +
+          '<img class="ls-logo" ' + nflLogo(g.away, 16) + ' alt="" aria-hidden="true">' +
           '<span class="ls-abbr">' + esc(g.away) + '</span>' +
           '<span class="ls-at">@</span>' +
-          '<img class="ls-logo" src="' + LOGO_DIR + esc(g.home) + '.svg" alt="" aria-hidden="true">' +
+          '<img class="ls-logo" ' + nflLogo(g.home, 16) + ' alt="" aria-hidden="true">' +
           '<span class="ls-abbr">' + esc(g.home) + '</span>' +
         '</span>' +
         '<span class="ls-kick">' + esc(when(g.kickoff)) + '</span>' +

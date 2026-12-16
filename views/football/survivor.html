@@ -206,7 +206,7 @@
         currentEl.innerHTML = '';
       } else if (data.pick) {
         currentEl.innerHTML = '<span class="sv-current">Riding ' +
-          '<img src="/assets/icons/nfl/' + pkEsc(data.pick.team) + '.svg" alt="" ' +
+          '<img ' + nflLogo(data.pick.team, 24) + ' alt="" ' +
           'aria-hidden="true">' + pkEsc(data.pick.team) + '</span>';
       } else {
         currentEl.innerHTML = '<span class="sv-current"><span class="sv-none">' +

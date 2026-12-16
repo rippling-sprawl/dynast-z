@@ -26,8 +26,6 @@
 (function () {
   'use strict';
 
-  var LOGO_DIR = '/assets/icons/nfl/';
-
   /* Read from the theme tokens on every draw, because an SVG built as a string
    * cannot spend var(--x). The fallbacks are the dark values. */
   var GREEN, ORANGE, AXIS, GUIDE, INK;
@@ -197,7 +195,7 @@
         ' data-x="' + cx.toFixed(1) + '" data-y="' + cy.toFixed(1) + '" tabindex="0" role="listitem"' +
         ' aria-label="' + esc(d.team) + ': ' + signed(d.x, 1) + ' points and ' + signed(d.y, 1) +
         ' yards per game over ' + d.gp + ' games">' +
-        '<image href="' + LOGO_DIR + esc(d.abbr) + '.svg" x="' + (cx - LOGO / 2).toFixed(1) +
+        '<image href="' + nflLogoUrl(d.abbr, LOGO * 3) + '" x="' + (cx - LOGO / 2).toFixed(1) +
         '" y="' + (cy - LOGO / 2).toFixed(1) + '" width="' + LOGO + '" height="' + LOGO + '"/>' +
         '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + HIT +
         '" fill="transparent"/></g>');
@@ -229,7 +227,7 @@
 
     function list(rows, cls) {
       return '<ol class="ts-list ' + cls + '">' + rows.map(function (d) {
-        return '<li><img src="' + LOGO_DIR + esc(d.abbr) + '.svg" alt="" aria-hidden="true">' +
+        return '<li><img ' + nflLogo(d.abbr, 18) + ' alt="" aria-hidden="true">' +
           '<span class="ts-abbr">' + esc(d.abbr) + '</span>' +
           '<span class="ts-resid">' + signed(d.resid, 1) + '</span>' +
           '<span class="ts-ctx">' + signed(d.x, 1) + ' pts · ' + signed(d.y, 0) + ' yds</span></li>';

@@ -334,6 +334,26 @@ function navEsc(s) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
+// NFL team logos. The 500px SVG masters smear when the browser shrinks them to
+// 15-20px, so tools/team-logos/build.py pre-resamples each one into a ladder of
+// PNGs at assets/icons/nfl/<px>/. Keep this list in step with SIZES there.
+const NFL_LOGO_SIZES = [16, 20, 24, 32, 40, 48, 64, 80, 96, 128, 160, 192, 288];
+
+// The smallest file at least `px` device pixels wide, so the browser only ever
+// shrinks a little and never enlarges.
+function nflLogoUrl(abbr, px) {
+  const size = NFL_LOGO_SIZES.find(s => s >= px) || NFL_LOGO_SIZES[NFL_LOGO_SIZES.length - 1];
+  return '/assets/icons/nfl/' + size + '/' + encodeURIComponent(abbr) + '.png';
+}
+
+// src + srcset for an <img> shown at `px` CSS pixels — pass the largest size
+// the CSS gives it at any breakpoint. Returns attributes, not a whole tag, so
+// each caller keeps its own class, alt and loading.
+function nflLogo(abbr, px) {
+  return 'src="' + nflLogoUrl(abbr, px) + '" srcset="' +
+    [1, 2, 3].map(x => nflLogoUrl(abbr, px * x) + ' ' + x + 'x').join(', ') + '"';
+}
+
 // Case, accents and punctuation dropped, as on the page, so "amon ra" finds
 // Amon-Ra.
 function navFold(s) {
@@ -479,7 +499,7 @@ function wireNavSearch() {
 
   const optHTML = (o, i) =>
     `<button type="button" class="nav-search-opt" role="option" id="nav-opt-${i}" data-i="${i}" tabindex="-1" aria-selected="false">` +
-    `<img src="/assets/icons/nfl/${navEsc(o.team)}.svg" alt="">${navEsc(o.name)}<span class="nav-search-pos">${navEsc(o.tag)}</span></button>`;
+    `<img ${nflLogo(o.team, 18)} alt="">${navEsc(o.name)}<span class="nav-search-pos">${navEsc(o.tag)}</span></button>`;
 
   // `head` is a heading over the rows, `note` a line under them.
   const showList = (rows, head, note) => {

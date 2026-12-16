@@ -64,7 +64,6 @@
 
     var listEl = document.getElementById('ar-list');
     var seasonsEl = document.getElementById('ar-seasons');
-    var LOGO_DIR = '/assets/icons/nfl/';
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -102,10 +101,10 @@
       return '<a class="ar-row" href="/football/schedule/game/' +
           encodeURIComponent(g.id) + '">' +
         '<span class="ar-teams">' +
-          '<img class="ar-logo" src="' + LOGO_DIR + esc(g.away) + '.svg" alt="" aria-hidden="true">' +
+          '<img class="ar-logo" ' + nflLogo(g.away, 16) + ' alt="" aria-hidden="true">' +
           '<span class="ar-abbr">' + esc(g.away) + '</span>' +
           '<span class="ar-at">@</span>' +
-          '<img class="ar-logo" src="' + LOGO_DIR + esc(g.home) + '.svg" alt="" aria-hidden="true">' +
+          '<img class="ar-logo" ' + nflLogo(g.home, 16) + ' alt="" aria-hidden="true">' +
           '<span class="ar-abbr">' + esc(g.home) + '</span>' +
         '</span>' +
         '<span class="ar-kick">' + esc(when(g.kickoff)) + '</span>' +

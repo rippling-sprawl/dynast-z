@@ -146,7 +146,7 @@
         out += '<tr class="dvp-game"><th colspan="' + cols + '"><span class="dvp-label">' +
           '<span class="dvp-wk">' + (g && g.postseason ? '' : 'Wk ') + esc(weekLabel(g)) + '</span>' +
           '<span class="dvp-opp">' + (g && !g.home ? '@' : 'vs') +
-          '<img src="/assets/icons/nfl/' + esc(r.opp) + '.svg" alt="' + esc(r.opp) +
+          '<img ' + nflLogo(r.opp, 16) + ' alt="' + esc(r.opp) +
           '" title="' + esc(r.opp) + '"></span></span></th></tr>';
         lastGame = r.game_id;
         lastPos = null;

@@ -91,16 +91,16 @@
       });
     }
 
-    /* The same 32 files /football/schedule and the team picker use, served
-     * from this app rather than hotlinked. No lazy loading here: there are at
-     * most four on the page and two of them are above the fold. */
-    var LOGO_DIR = '/assets/icons/nfl/';
+    /* The CSS size of each logo class, for nflLogo(). No lazy loading here:
+     * there are at most four crests on the page and two of them are above the
+     * fold. */
+    var LOGO_PX = { 'go-crest': 92, 'go-vs-logo': 32, 'go-note-logo': 20, 'go-bs-logo': 16, 'go-logo-sm': 15 };
 
     function teamLogo(abbr, cls, alt) {
       // The crest is decorative wherever the abbreviation sits beside it. In
       // the hero it is the only thing naming the team, so it takes the name.
-      return '<img class="' + cls + '" src="' + LOGO_DIR + esc(abbr) +
-        '.svg" alt="' + (alt ? esc(abbr) : '') + '"' +
+      return '<img class="' + cls + '" ' + nflLogo(abbr, LOGO_PX[cls]) +
+        ' alt="' + (alt ? esc(abbr) : '') + '"' +
         (alt ? '' : ' aria-hidden="true"') + '>';
     }
 

@@ -212,12 +212,12 @@
   // One team: the logo, with the full name as both the accessible name and the
   // tooltip. The logos are served from this app rather than hotlinked from
   // nfl.com, so the picker cannot break when they reorganise their CDN — see
-  // assets/icons/nfl/.
+  // assets/icons/nfl/ (nflLogo() in nav.js picks the size).
   function teamButton(abbr, byAbbr) {
     var name = teamName(byAbbr[abbr]) || abbr;
     return '<button type="button" class="tp-team" data-team="' + esc(abbr) + '"' +
       ' aria-pressed="false" title="' + esc(name) + '">' +
-      '<img src="/assets/icons/nfl/' + esc(abbr) + '.svg" alt="' + esc(name) + '">' +
+      '<img ' + nflLogo(abbr, 50) + ' alt="' + esc(name) + '">' +
       '</button>';
   }
 
@@ -324,9 +324,9 @@
     btn.querySelector('.dd-value').innerHTML = !t
       ? esc(opts.emptyLabel || 'All teams')
       : opts.logoOnly
-        ? '<img class="dd-logo dd-logo-only" src="/assets/icons/nfl/' + esc(t.abbr) + '.svg" alt="' +
+        ? '<img class="dd-logo dd-logo-only" ' + nflLogo(t.abbr, 20) + ' alt="' +
           esc(name) + '" title="' + esc(teamName(t) || t.abbr) + '">'
-        : '<img class="dd-logo" src="/assets/icons/nfl/' + esc(t.abbr) + '.svg" alt="">' + esc(name);
+        : '<img class="dd-logo" ' + nflLogo(t.abbr, 17) + ' alt="">' + esc(name);
 
     grid.classList.toggle('has-pick', !!team);
     var btns = grid.querySelectorAll('.tp-team, .tp-any');
@@ -358,7 +358,7 @@
     var name = teamName(teamMap(teams)[opp]) || opp;
     btn.title = 'Switch to the opponent: ' + name;
     btn.setAttribute('aria-label', 'Switch to the opponent, ' + name);
-    btn.innerHTML = SWAP_ICON + '<img class="dd-logo" src="/assets/icons/nfl/' + esc(opp) + '.svg" alt="">';
+    btn.innerHTML = SWAP_ICON + '<img class="dd-logo" ' + nflLogo(opp, 20) + ' alt="">';
   }
 
   /* ---------- the page siblings ----------

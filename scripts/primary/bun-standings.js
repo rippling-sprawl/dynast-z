@@ -162,7 +162,6 @@
 
   var DIV_ORDER = ['East', 'North', 'South', 'West'];
   var CONFS = ['AFC', 'NFC'];
-  var LOGO_DIR = '/assets/icons/nfl/';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -621,7 +620,7 @@
   /* ---------- rendering ---------- */
 
   function logo(t) {
-    return '<img class="ps-logo" src="' + LOGO_DIR + esc(t.abbr) + '.svg" alt="" aria-hidden="true" loading="lazy">';
+    return '<img class="ps-logo" ' + nflLogo(t.abbr, 20) + ' alt="" aria-hidden="true" loading="lazy">';
   }
 
   function pct(v) {
@@ -777,7 +776,7 @@
   function moverList(list, cls) {
     return '<ul class="board-list ' + cls + '">' + list.map(function (m) {
       return '<li>' +
-        '<img src="' + LOGO_DIR + esc(m.t.abbr) + '.svg" alt="" aria-hidden="true">' +
+        '<img ' + nflLogo(m.t.abbr, 18) + ' alt="" aria-hidden="true">' +
         '<span class="board-abbr">' + esc(m.t.abbr) + '</span>' +
         '<span class="board-mkt ps-move-from">' + ord(m.f.compRank) + ' &rarr; ' +
           ord(m.f.winsRank) + '</span>' +

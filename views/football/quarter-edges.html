@@ -75,7 +75,7 @@
     }
 
     function logo(abbr, name) {
-      return '<img src="/assets/icons/nfl/' + esc(abbr) + '.svg" alt="' + esc(name) + '" title="' + esc(name) + '">';
+      return '<img ' + nflLogo(abbr, 22) + ' alt="' + esc(name) + '" title="' + esc(name) + '">';
     }
 
     function round1(x) { return Math.round(x * 10) / 10; }
@@ -113,8 +113,11 @@
     }
 
     // -> [{ hi, lo, hiNet, loNet, edge, hiHome, neutral }], widest first,
-    // the top three for period `p`. Read off the rounded Nets, so the edge is
-    // exactly the difference of the two figures shown beside it.
+    // the top three for period `p`. The edge is the two medians averaged from
+    // the leading team's side: its own Net and its opponent's turned round,
+    // (hiNet - loNet) / 2 — the leading team's expected margin in the period,
+    // in points. Off the rounded Nets shown beside it; ranked on the exact
+    // value, shown to one decimal.
     function edges(p, games, byTeam) {
       var rows = [];
       games.forEach(function (g) {
@@ -125,7 +128,7 @@
         var hiNet = byTeam[hi][p.key], loNet = byTeam[lo][p.key];
         rows.push({
           hi: hi, lo: lo, hiNet: hiNet, loNet: loNet,
-          edge: round1(hiNet - loNet), hiHome: homeHi, neutral: !!g.neutral
+          edge: (hiNet - loNet) / 2, hiHome: homeHi, neutral: !!g.neutral
         });
       });
       rows.sort(function (x, y) { return y.edge - x.edge || y.hiNet - x.hiNet; });
@@ -180,7 +183,7 @@
       }).join('') + '</div>';
       note.textContent = 'Week ' + week + ' · ' + games.length + ' games · ' +
         'Net is points scored minus points allowed in that period, the median over the team\'s completed games this season · ' +
-        'Edge is the leading team\'s Net minus its opponent\'s · ' +
+        'Edge is the leading team\'s expected margin: its Net and its opponent\'s, turned round, averaged — (Net − opponent\'s Net) ÷ 2 · ' +
         'Pick a team to open its Quarter Splits on this matchup · rebuilt Tuesdays 5am ET';
     }
 

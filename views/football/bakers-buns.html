@@ -616,7 +616,6 @@
     // carries, not the season its on-field numbers come from, because it is
     // filed beside the 2026 projections it exists to argue with.
     var REG_URL = '/data/nfl_regression_2026.json';
-    var LOGO_DIR = '/assets/icons/nfl/';   // same files the schedule picker uses
 
     var tbody = document.getElementById('proj-body');
     var table = document.getElementById('proj-table');
@@ -656,8 +655,11 @@
       });
     }
 
+    // The CSS size of each logo class, for nflLogo().
+    var LOGO_PX = { 'tc-logo': 34, 'team-logo': 40 };
+
     function logo(t, cls) {
-      return '<img class="' + cls + '" src="' + LOGO_DIR + esc(t.abbr) + '.svg" ' +
+      return '<img class="' + cls + '" ' + nflLogo(t.abbr, LOGO_PX[cls]) + ' ' +
         'alt="' + esc(t.team) + '" title="' + esc(t.team) + '">';
     }
 
@@ -2305,7 +2307,7 @@
         if (cardTeam !== t) return;
         var tab = modalBody.querySelector('.tc-tab[data-sched-season="' + season + '"]');
         if (!tab || tab.getAttribute('aria-pressed') !== 'true') return;
-        view.innerHTML = schedRenderSeason(doc, { team: t.abbr }) +
+        view.innerHTML = schedRenderSeason(doc, { team: t.abbr, logoPx: 14 }) +
           schedTeamLinks(doc, t.abbr);
       }).catch(function (e) {
         if (cardTeam !== t) return;
