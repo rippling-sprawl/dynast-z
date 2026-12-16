@@ -47,7 +47,7 @@
     'use strict';
 
     /* Quarter Splits' Net — points scored minus points allowed in a period,
-     * averaged over a team's completed games — set side against side for
+     * the median over a team's completed games — set side against side for
      * every matchup of the week. For each of 1Q, 1H, 3Q and 2H, the three
      * matchups whose two Nets sit furthest apart, the higher Net first. A
      * matchup can lead more than one period, but only once in each.
@@ -74,8 +74,8 @@
       });
     }
 
-    function logo(abbr) {
-      return '<img src="/assets/icons/nfl/' + esc(abbr) + '.svg" alt="">';
+    function logo(abbr, name) {
+      return '<img src="/assets/icons/nfl/' + esc(abbr) + '.svg" alt="' + esc(name) + '" title="' + esc(name) + '">';
     }
 
     function round1(x) { return Math.round(x * 10) / 10; }
@@ -91,17 +91,23 @@
 
     /* ---------- the numbers ---------- */
 
-    // -> { n, '1q': avg, '1h': avg, ... } over a team's games, to one decimal
-    // as Quarter Splits shows it, or null with no completed game.
+    function median(xs) {
+      var s = xs.slice().sort(function (a, b) { return a - b; });
+      var m = s.length >> 1;
+      return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+    }
+
+    // -> { n, '1q': median, '1h': median, ... } over a team's games, to one
+    // decimal as Quarter Splits' Median row shows it, or null with no
+    // completed game. Each period's median is its own: 1H's is the median
+    // halftime differential, not 1Q's plus 2Q's.
     function nets(games) {
       if (!games || !games.length) return null;
       var out = { n: games.length };
       PERIODS.forEach(function (p) {
-        var sum = 0;
-        games.forEach(function (g) {
-          p.idx.forEach(function (i) { sum += g.pf[i] - g.pa[i]; });
-        });
-        out[p.key] = round1(sum / games.length);
+        out[p.key] = round1(median(games.map(function (g) {
+          return p.idx.reduce(function (sum, i) { return sum + g.pf[i] - g.pa[i]; }, 0);
+        })));
       });
       return out;
     }
@@ -141,11 +147,9 @@
         var at = r.neutral || r.hiHome ? 'vs' : '@';
         return '<tr>' +
           '<td class="qe-team"><a class="qe-name" href="' + esc(splitsHref(r.hi, week)) + '">' +
-            '<span class="qe-rank">' + (i + 1) + '</span>' + logo(r.hi) +
-            '<span class="qe-nick">' + esc(names[r.hi] || r.hi) + '</span></a></td>' +
+            '<span class="qe-rank">' + (i + 1) + '</span>' + logo(r.hi, names[r.hi] || r.hi) + '</a></td>' +
           '<td class="' + tone(r.hiNet) + '">' + fmt(r.hiNet) + '</td>' +
-          '<td class="qe-team"><span class="qe-name is-opp"><span class="qe-at">' + at + '</span>' + logo(r.lo) +
-            '<span class="qe-nick">' + esc(names[r.lo] || r.lo) + '</span></span></td>' +
+          '<td class="qe-team"><span class="qe-name is-opp"><span class="qe-at">' + at + '</span>' + logo(r.lo, names[r.lo] || r.lo) + '</span></td>' +
           '<td class="' + tone(r.loNet) + '">' + fmt(r.loNet) + '</td>' +
           '<td class="qe-edge">' + r.edge.toFixed(1) + '</td>' +
           '</tr>';
@@ -175,7 +179,7 @@
         return block(p, edges(p, games, byTeam), week, names);
       }).join('') + '</div>';
       note.textContent = 'Week ' + week + ' · ' + games.length + ' games · ' +
-        'Net is points scored minus points allowed in that period, averaged over the team\'s completed games this season · ' +
+        'Net is points scored minus points allowed in that period, the median over the team\'s completed games this season · ' +
         'Edge is the leading team\'s Net minus its opponent\'s · ' +
         'Pick a team to open its Quarter Splits on this matchup · rebuilt Tuesdays 5am ET';
     }
