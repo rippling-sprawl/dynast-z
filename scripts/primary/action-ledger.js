@@ -6,13 +6,17 @@
  * half of the gate.
  * Row shape (short keys) is documented in scripts/build_action_ledger.py.
  *
- * Three views over one filter state:
+ * Four views over one filter state:
  *   all      every ticket whose event date is in the date range (default 60d),
  *            with a cumulative P/L chart over exactly the filtered set
  *   pending  ungraded tickets that end in the next 14 days
  *   futures  NFL tickets that end on or after Jan 1 2027
- * Type, league, team, result and search narrow all three; the date range only
- * applies to `all`, since the other two are defined by a date window of their own.
+ *   graphics the same date range as `all`, drawn instead of listed: a scatter
+ *            of NFL teams by net return and units wagered (logo-scatter.js,
+ *            the engine behind Yards vs Points)
+ * Type, league, team, result and search narrow all four; the date range only
+ * applies to `all` and `graphics`, since the other two are defined by a date
+ * window of their own.
  *
  * Filters live in the query string so a view is linkable and survives a reload.
  *
@@ -69,6 +73,7 @@
     refresh: $('al-refresh'), refreshNote: $('al-refresh-note'),
     from: $('f-from'), to: $('f-to'), q: $('f-q'),
     reset: $('f-reset'), tabs: document.querySelectorAll('.al-tab'),
+    ledgerOnly: $('al-ledger-only'), graphics: $('al-graphics'), scatterReads: $('al-scatter-reads'),
   };
 
   let ROWS = [];
@@ -88,6 +93,7 @@
     all: { key: 'date', dir: 'desc' },
     pending: { key: 'ends', dir: 'asc' },
     futures: { key: 'chance', dir: 'desc' },
+    graphics: { key: 'date', dir: 'desc' },
   };
   const sorts = {};
   const resetSort = view => { sorts[view] = Object.assign({}, VIEW_SORT[view]); };
@@ -117,6 +123,8 @@
   // Now cell flags it as worth a second look.
   const NOW_GAP = 15;
   const showChances = () => state.type === 'Future';
+  // The views whose rows are picked by the date range.
+  const dated = () => state.view === 'all' || state.view === 'graphics';
 
   // ---- query string -------------------------------------------------------
   function readUrl() {
@@ -172,6 +180,7 @@
       return r.r === 'pending' && end >= now && end <= now + PENDING_DAYS * DAY;
     }
     if (view === 'futures') return r.lg === 'nfl' && ts(r.en) >= FUTURES_FROM;
+    // all and graphics: the date range.
     const [lo, hi] = dateBounds();
     const t = eventTime(r);
     return t >= lo && t <= hi;
@@ -240,7 +249,7 @@
     els.to.value = state.to;
     if (els.q.value.trim() !== state.q) els.q.value = state.q;
     document.querySelectorAll('.al-date-only').forEach(el => {
-      el.hidden = state.view !== 'all' || (el.classList.contains('al-custom') && state.range !== 'custom');
+      el.hidden = !dated() || (el.classList.contains('al-custom') && state.range !== 'custom');
     });
     document.querySelectorAll('.al-chance-only').forEach(el => { el.hidden = !showChances(); });
     els.tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === state.view)));
@@ -248,7 +257,7 @@
 
   // ---- stats --------------------------------------------------------------
   function renderStats(rows) {
-    els.stats.innerHTML = LedgerKit.statTiles(rows, state.view === 'all');
+    els.stats.innerHTML = LedgerKit.statTiles(rows, dated());
   }
 
   // ---- chart --------------------------------------------------------------
@@ -301,6 +310,88 @@
       row('Total', '', total, 'al-outlook-total') + '</tbody></table>';
   }
 
+  // ---- graphics -----------------------------------------------------------
+  // NFL teams by net return (x) and units wagered (y) over the settled tickets
+  // in the filter -- pending ones have no net yet, and a void was never really
+  // risked. A ticket counts toward every team in its `tm`, both sides of each
+  // game and every leg's, which is the rule the Team filter uses: a logo's
+  // numbers are what that team's filtered ledger adds up to. A prop or a total
+  // names no side, so there is no fairer split to make.
+  const UNIT = 100;
+  const NFL_ABBR = Object.fromEntries(NAV_TEAMS.map(t => [t.name.split(' ').pop(), t.abbr]));
+  const NFL_NAME = Object.fromEntries(NAV_TEAMS.map(t => [t.abbr, t.name]));
+  // Short dollars for the axis: $800, $1.2k, −$15k.
+  const axisMoney = v => {
+    const a = Math.abs(v), sign = v > 0 ? '+' : v < 0 ? '−' : '';
+    return sign + '$' + (a >= 1000 ? (a / 1000).toFixed(a % 1000 ? 1 : 0).replace(/\.0$/, '') + 'k' : Math.round(a));
+  };
+  const units = v => (Math.round(v * 10) / 10).toLocaleString() + 'u';
+  let scatter = null;
+
+  function teamPoints(rows) {
+    const by = {};
+    rows.forEach(r => {
+      if (r.lg !== 'nfl' || r.r === 'pending' || r.r === 'void' || !r.tm) return;
+      new Set(r.tm).forEach(nick => {
+        const abbr = NFL_ABBR[nick];
+        if (!abbr) return;
+        const t = by[abbr] = by[abbr] || { abbr, team: NFL_NAME[abbr], n: 0, s: 0, net: 0, w: 0, l: 0 };
+        t.n += 1; t.s += r.s || 0; t.net += r.n || 0;
+        if (r.r === 'win') t.w += 1; else if (r.r === 'loss') t.l += 1;
+      });
+    });
+    return Object.values(by).map(t => Object.assign(t, { x: t.net, y: t.s / UNIT }));
+  }
+
+  function scatterTip(d) {
+    const roi = d.s ? d.net / d.s * 100 : 0;
+    const tone = d.net > 0 ? 'is-up' : d.net < 0 ? 'is-down' : '';
+    return `<strong>${esc(d.team)}</strong>` +
+      `<span>${d.n.toLocaleString()} tickets · ${d.w}–${d.l}</span>` +
+      `<span>wagered <b>${units(d.y)}</b> (${money(d.s)})</span>` +
+      `<span class="${tone}">net <b>${signed(d.net)}</b></span>` +
+      `<span class="${tone}">ROI <b>${LogoScatter.signed(roi, 1)}%</b></span>`;
+  }
+
+  // Best and worst five by net, under the chart, as Yards vs Points lists
+  // the five furthest from its trend.
+  function scatterReads(pts) {
+    const by = pts.slice().sort((a, b) => b.net - a.net);
+    const n = Math.min(5, Math.floor(by.length / 2));
+    if (!n) return '';
+    const list = (rows, cls) => `<ol class="ts-list ${cls}">` + rows.map(d =>
+      `<li><img ${nflLogo(d.abbr, 18)} alt="" aria-hidden="true">` +
+      `<span class="ts-abbr">${esc(d.abbr)}</span>` +
+      `<span class="ts-resid">${signed(d.net)}</span>` +
+      `<span class="ts-ctx">${units(d.y)} · ${d.n.toLocaleString()} tickets</span></li>`).join('') + '</ol>';
+    return '<div class="ts-reads">' +
+      '<div class="ts-read is-up"><h4>Best teams to bet</h4><p>Most net return on tickets touching them.</p>' +
+      list(by.slice(0, n), 'is-up') + '</div>' +
+      '<div class="ts-read is-down"><h4>Worst teams to bet</h4><p>Least net return on tickets touching them.</p>' +
+      list(by.slice(-n).reverse(), 'is-down') + '</div></div>';
+  }
+
+  function renderGraphics(rows) {
+    const on = state.view === 'graphics';
+    els.graphics.hidden = !on;
+    els.ledgerOnly.hidden = on;
+    if (!on) return;
+    if (!scatter) {
+      scatter = LogoScatter.create({
+        wrap: $('al-scatter-wrap'), host: $('al-scatter'), axisNote: $('al-scatter-axis'),
+        x: { title: 'net return $', fmt: axisMoney, symmetric: true },
+        y: { title: 'units wagered (1u = $100)', fmt: v => v + 'u', symmetric: false },
+        tip: scatterTip,
+        empty: 'No settled NFL bets in this filter to plot.',
+        label: d => `${d.team}: ${units(d.y)} wagered, ${signed(d.net)} net over ${d.n} tickets`,
+        ariaLabel: pts => `Units wagered against net return, ${pts.length} NFL teams.`,
+      });
+    }
+    const pts = teamPoints(rows);
+    scatter.render(pts);
+    els.scatterReads.innerHTML = scatterReads(pts);
+  }
+
   // ---- by stake, by odds --------------------------------------------------
   function renderUnits(rows) {
     LedgerKit.renderBands(els.units, els.odds, rows, state.view === 'all');
@@ -313,10 +404,11 @@
   // settled one's Net does.
   const COLUMNS = {
     all: ['bet', 'net', 'stake', 'odds', 'type', 'league'],
+    graphics: ['bet', 'net', 'stake', 'odds', 'type', 'league'],
     pending: ['bet', 'stake', 'towin', 'odds', 'type', 'league'],
     futures: ['bet', 'net', 'stake', 'towin', 'odds', 'type'],
   };
-  const DATE_KEY = { all: 'date', pending: 'ends', futures: 'ends' };
+  const DATE_KEY = { all: 'date', pending: 'ends', futures: 'ends', graphics: 'date' };
   // `desk` columns are desktop only: on a phone Odds, Type and League fold
   // into the bet's meta line, and Now into a row under the bet,
   // so the table fits the width with no sideways scroll. `name` is what the
@@ -473,9 +565,11 @@
     syncControls();
     writeUrl();
     lastRows = filtered();
+    renderStats(lastRows);
+    renderGraphics(lastRows);
+    if (state.view === 'graphics') return;
     // The Chances sort has nothing to sort on once the column is gone.
     if (!columns().includes(sorts[state.view].key)) sorts[state.view] = dateSort();
-    renderStats(lastRows);
     renderChart(lastRows);
     renderUnits(lastRows);
     renderBuckets(lastRows);

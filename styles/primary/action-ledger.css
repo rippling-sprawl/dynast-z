@@ -379,3 +379,13 @@ th[aria-sort="ascending"] .al-sort, th[aria-sort="descending"] .al-sort { font-w
 /* Wager status: unpaid (or never set) is the one that wants attention. */
 .al-wager-paid, .al-wager-settled { color: var(--text-3); background: none; }
 .al-wager-unpaid, .al-wager-missing { color: var(--warn); border-color: var(--warn-line-2); background: var(--warn-tint); }
+
+/* --- Graphics tab: the team scatter (ts-* chrome from team-stats.css) --- */
+.al-graphics { margin: 14px 0 8px; }
+.al-graphics[hidden] { display: none; }
+.al-graphics-title {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-hi);
+}

@@ -24,6 +24,8 @@
   <!-- The VegasInsider skin for the hub tiles a non-admin sees. -->
   <link rel="stylesheet" href="/styles/primary/hub.css">
   <link rel="stylesheet" href="/styles/primary/action-ledger.css">
+  <!-- The team scatter's chrome (ts-*), for the Graphics tab. -->
+  <link rel="stylesheet" href="/styles/primary/team-stats.css">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -63,13 +65,14 @@
         <button type="button" class="sched-reset al-refresh" id="al-refresh">Refresh</button>
       </div>
 
-      <!-- Three views of the same rows. The filter row below narrows all three;
-           the date range only applies to All Bets, since Pending and Futures are
-           defined by a date window of their own. -->
+      <!-- Four views of the same rows. The filter row below narrows all four;
+           the date range only applies to All Bets and Graphics, since Pending
+           and Futures are defined by a date window of their own. -->
       <div class="al-tabs" role="tablist" aria-label="Ledger view">
         <button type="button" class="al-tab" role="tab" data-view="all" aria-selected="true">All Bets</button>
         <button type="button" class="al-tab" role="tab" data-view="pending" aria-selected="false">Pending</button>
         <button type="button" class="al-tab" role="tab" data-view="futures" aria-selected="false">Futures <span class="al-tab-hint">NFL, 2027+</span></button>
+        <button type="button" class="al-tab" role="tab" data-view="graphics" aria-selected="false">Graphics</button>
       </div>
 
       <!-- The schedule's dropdowns (nfl-pickers.js), one per filter, each showing
@@ -138,6 +141,26 @@
       </div>
 
       <div class="al-stats" id="al-stats"></div>
+
+      <!-- Graphics: the settled NFL tickets in the filter, per team, drawn by
+           the same engine as Yards vs Points (logo-scatter.js). -->
+      <section class="al-graphics" id="al-graphics" hidden>
+        <h3 class="al-graphics-title">Units wagered vs net return, by team</h3>
+        <p class="ts-note">
+          Each NFL team by <strong>net return</strong> (across) and
+          <strong>units wagered</strong> (up, 1u = $100) over the settled
+          tickets in the filter. A ticket counts toward every team it touches
+          (both sides of each game, every leg of a parlay), the same rule as the
+          Team filter, so a logo's numbers match that team's filtered ledger.
+        </p>
+        <div class="ts-wrap" id="al-scatter-wrap">
+          <div class="ts-chart" id="al-scatter"></div>
+        </div>
+        <p class="ts-axis-note" id="al-scatter-axis" hidden>&uarr; units wagered &middot; &rarr; net return $</p>
+        <div id="al-scatter-reads"></div>
+      </section>
+
+      <div id="al-ledger-only">
       <div class="al-graph" id="al-graph"></div>
       <!-- Settled tickets by stake, in units, and by odds, side by side. -->
       <div class="al-bands">
@@ -169,10 +192,12 @@
         </table>
       </div>
       <div class="al-more" id="al-more"></div>
+      </div>
     </div>
   </main>
 
   <script src="/scripts/components/ledger-kit.js"></script>
+  <script src="/scripts/components/logo-scatter.js"></script>
   <script src="/scripts/primary/bets-api.js"></script>
   <script src="/scripts/primary/bets.js"></script>
   <script src="/scripts/primary/bet-tile.js"></script>
