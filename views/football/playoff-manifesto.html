@@ -109,7 +109,6 @@
     <nav class="bun-nav">
       <a href="#projections">Contenders</a>
       <a href="#board">The Board</a>
-      <a href="#standings">Playoff Picture</a>
       <a href="#sources">Sources</a>
     </nav>
 
@@ -318,8 +317,6 @@
         </label>
       </div>
 
-      <p class="bun-section-note" id="board-note"></p>
-
       <!-- Below 560px the chart goes portrait and compact rather than
            scrolling sideways; the wrapper only scrolls under 300px now. The
            axis note below carries the two axis titles the compact layout has
@@ -341,21 +338,6 @@
           <div class="board-chart" id="radar-chart"></div>
         </div>
         <div id="radar-reads"></div>
-      </div>
-    </section>
-
-    <!-- ================= PLAYOFF PICTURE =================
-      The real seeding, not a simulation: Baker's Buns played the preseason
-      model against the schedule, and by now the schedule has been played.
-      Each conference's surviving teams in seed order, with the cut line under
-      the seventh. Drawn by renderPicture() from the status block the build
-      script writes, so it is exactly as current as the table.
-    -->
-    <section class="bun-section" id="standings">
-      <h3>Playoff Picture</h3>
-      <p class="bun-section-note" id="standings-note"></p>
-      <div id="standings-host">
-        <p class="proj-empty">Loading the field&hellip;</p>
       </div>
     </section>
 
@@ -468,8 +450,8 @@
     /* ---------- status ----------
      * Record and seed come off the status block the build script writes. The
      * seed is the current one: before Week 18 is final it is where a team would
-     * land if the season ended today, which is why the card says "seed" and the
-     * Playoff Picture draws the cut line rather than calling anyone in. */
+     * land if the season ended today, which is why the card says "seed" rather
+     * than calling anyone in. */
     function recordOf(s) {
       return s.w + '-' + s.l + (s.t ? '-' + s.t : '');
     }
@@ -554,7 +536,8 @@
      * +0.78 built almost entirely on the offensive line and a +0.78 built
      * evenly across all seven inputs printed as the same cell. The bar under the
      * number is where that went: one segment per input, sized by its weighted
-     * contribution (weight × z) and stacked outward from a center line, so the
+     * contribution (weight × z), lifts in a top lane and drags in a bottom one,
+     * both stacked rightward from a zero line at the left edge, so the
      * shape of the row says which inputs earned the score and which fought it.
      *
      * Segments always stack in weight order — O-Line, OFF, SoS, Havoc, Rest,
@@ -563,7 +546,7 @@
      * opacity follows the same order. That order is COMP's, and orderMetrics()
      * re-derives it from the JSON at boot rather than trusting the order these
      * entries happen to be typed in.
-     * Direction is which side of center a segment falls on, never its colors:
+     * Direction is which lane a segment falls in, never its colors:
      * see the note in
      * scripts/primary/bun-charts.js for why nothing on this page may lean on
      * green-versus-orange alone.
@@ -735,7 +718,7 @@
     // Like computeHeat(), scaled over the whole 32-team field and never the
     // filtered view, so a team's bar is the same length in its division as it
     // is in the full table. The scale is the widest one-sided stack in the
-    // league, so that team's bar just fills its half of the track.
+    // league, so that team's bar just fills its lane.
     function computeComposition() {
       compSpan = allTeams.reduce(function (m, t) {
         var pos = 0, neg = 0;
@@ -752,28 +735,17 @@
 
       var segs = cs.map(function (c) {
         if (Math.abs(c.v) < COMP_MIN) return '';
-        var w = (Math.abs(c.v) / compSpan) * 50;    // % of the full track
-        var side, style;
-        /* Each segment is anchored by its inner edge — `left` on the positive
-         * side, `right` on the negative — so that everything which can widen a
-         * segment beyond the width asked for widens it outward, away from
-         * zero. Two things can: the 2px gap subtracted for the next segment
-         * out, which goes negative once a contribution is under 2px wide, and
-         * the 3px min-width that keeps the smallest ones visible. Anchored by
-         * `left`, a negative segment grew rightward under both and could end
-         * up drawn entirely on the positive side of the zero rule — a −0.05
-         * SoS reading as a lift. Anchoring the inner edge makes the side of
-         * zero a segment sits on independent of how small it is. */
-        if (c.v > 0) {
-          side = 'is-up';
-          style = 'left:' + (50 + offPos).toFixed(2) + '%;width:calc(' + w.toFixed(2) + '% - 2px)';
-          offPos += w;
-        } else {
-          side = 'is-down';
-          style = 'right:' + (50 + offNeg).toFixed(2) + '%;width:calc(' + w.toFixed(2) + '% - 2px)';
-          offNeg += w;
-        }
-        return '<span class="comp-seg ' + side + ' step-' + c.step + '" ' +
+        var w = (Math.abs(c.v) / compSpan) * 100;   // % of the lane
+        /* Two lanes, both laid rightward from the zero rule at the left edge:
+         * the lifts on top, the drags beneath. Which lane a segment sits in is
+         * the direction encoding, so it never rests on green against orange
+         * alone. Anchored by `left`, the 2px gap and the 3px min-width only
+         * ever widen a segment away from zero. */
+        var up = c.v > 0;
+        var off = up ? offPos : offNeg;
+        var style = 'left:' + off.toFixed(2) + '%;width:calc(' + w.toFixed(2) + '% - 2px)';
+        if (up) offPos += w; else offNeg += w;
+        return '<span class="comp-seg ' + (up ? 'is-up' : 'is-down') + ' step-' + c.step + '" ' +
           'style="' + style + '" ' +
           'title="' + esc(c.label) + ' ' + signed(c.v, 2) + '"></span>';
       }).join('');
@@ -1471,8 +1443,7 @@
         var mine = rows.filter(function (t) { return t.conf === conf; });
         if (!mine.length) return '';
         return '<tr class="conf-row"><th scope="rowgroup" colspan="99">' +
-          '<span class="conf-label">' + conf +
-          '<span class="conf-count">' + mine.length + ' alive</span></span></th></tr>' +
+          '<span class="conf-label">' + conf + '</span></th></tr>' +
           mine.map(teamRow).join('');
       }).join('');
 
@@ -1956,55 +1927,6 @@
      * field can be wider than seven, so the cut line goes under the seventh
      * seed and everyone below it is alive but on the outside; once the seeds
      * are set the field is exactly seven a side and there is no line to draw. */
-    var PHASE_NOTE = {
-      regular: 'Seeds as they stand today. Alive below the line means still alive, ' +
-        'not in: a team comes off the page once it is out on record or tiebreakers.',
-      seeded: 'The field is set: seven a side. Each team comes off the page when it loses.',
-      postseason: 'Each team comes off the page when it loses.',
-      complete: 'Season over.'
-    };
-
-    function pictureRow(t, cls) {
-      var s = t.status;
-      return '<tr class="ps-row' + (cls ? ' ' + cls : '') + '">' +
-        '<td class="ps-seed">' + (s.seed || '') + '</td>' +
-        '<td class="ps-team"><span class="ps-team-in">' +
-          '<img class="ps-logo" ' + nflLogo(t.abbr, 20) + ' alt="" aria-hidden="true" loading="lazy">' +
-          '<span class="ps-label"><span class="ps-name">' + esc(t.short || t.team) + '</span>' +
-          (s.seed && s.seed <= 4 ? '<span class="ps-div">' + esc(t.div) + '</span>' : '') +
-          '</span></span></td>' +
-        '<td class="num ps-rec">' + esc(recordOf(s)) + '</td>' +
-        '<td class="num ps-pct">' + (s.left ? s.left : '') + '</td>' +
-        '</tr>';
-    }
-
-    function renderPicture() {
-      var note = document.getElementById('standings-note');
-      var host = document.getElementById('standings-host');
-      if (!host) return;
-      if (note) note.textContent = PHASE_NOTE[doc.phase] || '';
-
-      var confs = {};
-      teams.forEach(function (t) { (confs[t.conf] = confs[t.conf] || []).push(t); });
-      host.innerHTML = '<div class="ps-grid">' + Object.keys(confs).sort().map(function (c) {
-        var rows = confs[c].slice().sort(function (a, b) {
-          return (a.status.seed || 99) - (b.status.seed || 99);
-        });
-        var body = rows.map(function (t, i) {
-          var prev = rows[i - 1];
-          var cut = prev && (prev.status.seed || 99) <= 7 && (t.status.seed || 99) > 7;
-          return pictureRow(t, cut ? 'is-cut' : '');
-        }).join('');
-        return '<div class="ps-conf"><table class="bun-table ps-table">' +
-          '<caption>' + esc(c) + '</caption>' +
-          '<thead><tr>' +
-            '<th scope="col" class="ps-seed"><span class="sr-only">Seed</span></th>' +
-            '<th scope="col">Team</th>' +
-            '<th scope="col" class="num">Record</th>' +
-            '<th scope="col" class="num">Left</th>' +
-          '</tr></thead><tbody>' + body + '</tbody></table></div>';
-      }).join('') + '</div>';
-    }
 
     // "18 teams alive · updated 28 Dec". The date is the build script's run,
     // which is the moment the field on this page was last true.
@@ -2199,7 +2121,6 @@
         computeHeat();
         computeComposition();
         renderAsOf();
-        renderPicture();
         // Ranks the whole field on every metric the cards can call a team
         // extreme in. Whole-field, so it belongs beside the other two passes
         // that read all 32 teams rather than inside the card that shows one.
