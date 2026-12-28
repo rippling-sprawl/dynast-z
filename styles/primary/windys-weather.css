@@ -1,0 +1,65 @@
+/* Windy's Weather — /windys-weather, the Tempest station board. */
+
+.ww-lede { margin: -4px 0 12px; font-size: 13px; color: var(--text-3); }
+
+.ww-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.ww-controls select {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  padding: 4px 8px; font: inherit; font-size: 12px; color: var(--text-2);
+}
+.ww-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.ww-seg button {
+  background: var(--surface); border: 0; border-left: 1px solid var(--border);
+  padding: 4px 10px; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--text-3); cursor: pointer;
+}
+.ww-seg button:first-child { border-left: 0; }
+.ww-seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
+.ww-refresh {
+  margin-left: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  padding: 4px 12px; font: inherit; font-size: 11.5px; font-weight: 650; color: var(--text-2); cursor: pointer;
+}
+
+.ww-status { font-size: 13px; color: var(--text-3); }
+.ww-status.is-error { color: var(--bad); }
+
+.ww-now {
+  display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+.ww-temp { font-size: 56px; font-weight: 700; line-height: 1; color: var(--text-hi); font-variant-numeric: tabular-nums; }
+.ww-temp span { font-size: 22px; font-weight: 600; color: var(--text-3); vertical-align: top; }
+.ww-cond { margin-top: 6px; font-size: 14px; color: var(--text-2); }
+.ww-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px 16px; margin: 0; }
+.ww-stats dt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-3); }
+.ww-stats dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; color: var(--text-hi); }
+
+.ww-h { margin: 20px 0 8px; font-size: 14px; color: var(--text-2); }
+
+.ww-hourly { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.ww-hour {
+  flex: 0 0 56px; text-align: center; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 0; font-variant-numeric: tabular-nums;
+}
+.ww-hour-t { font-size: 11px; color: var(--text-3); }
+.ww-hour-v { font-size: 15px; font-weight: 650; color: var(--text-hi); margin: 2px 0; }
+.ww-hour-p { font-size: 11px; color: var(--accent); }
+
+.ww-daily { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.ww-day {
+  display: grid; grid-template-columns: 90px 1fr 44px 90px; gap: 8px; align-items: center;
+  padding: 8px 12px; background: var(--surface); border-top: 1px solid var(--border);
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.ww-day:first-child { border-top: 0; }
+.ww-day-n { font-weight: 600; color: var(--text-hi); }
+.ww-day-c { color: var(--text-2); }
+.ww-day-p { color: var(--accent); text-align: right; }
+.ww-day-t { text-align: right; color: var(--text-3); }
+.ww-day-t b { color: var(--text-hi); }
+
+.ww-empty { font-size: 13px; color: var(--text-3); }
+
+@media (max-width: 560px) {
+  .ww-now { grid-template-columns: 1fr; }
+  .ww-day { grid-template-columns: 76px 1fr 40px 76px; }
+}

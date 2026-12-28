@@ -373,6 +373,22 @@ def srs_api():
     return _srs_api
 
 
+_tempest_api = None
+
+
+def tempest_api():
+    """Load api/tempest.py and serve its handle(), so /windys-weather reads the
+    same Tempest proxy locally as in production."""
+    global _tempest_api
+    if _tempest_api is None:
+        import importlib.util
+        path = os.path.join(DATA_DIR, "api", "tempest.py")
+        spec = importlib.util.spec_from_file_location("tempest_api", path)
+        _tempest_api = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_tempest_api)
+    return _tempest_api
+
+
 _power_rankings_api = None
 
 
@@ -1731,6 +1747,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json_response(*srs_api().read_all())
             except Exception as e:
                 self._json_response(500, {"error": str(e)})
+        elif self.path.split("?")[0] == "/api/tempest":
+            try:
+                self._json_response(*tempest_api().handle(
+                    self.headers.get("X-User-Id"), urlparse(self.path).query))
+            except Exception as e:
+                self._json_response(500, {"error": str(e)})
         elif self.path.startswith("/api/sync"):
             user_id = self.headers.get("X-User-Id")
             if not user_id:
@@ -1975,6 +1997,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # /sandbox: the experiments, off the home page and linked from the drawer.
         elif self.path == "/sandbox":
             self.path = "/views/home/sandbox.html"
+            super().do_GET()
+        # /windys-weather: the Tempest station board, an admin-only drawer row.
+        elif self.path.split("?")[0] in ("/windys-weather", "/windys-weather/"):
+            self.path = "/views/home/windys-weather.html"
             super().do_GET()
         elif self.path == "/golf":
             self.path = "/views/home/golf-hub.html"

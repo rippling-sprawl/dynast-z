@@ -239,7 +239,18 @@ function buildNavBetsAdminHTML() {
     .join('');
 }
 
-// Account and theme, then the leagues row, the admin's bet rows, and the Sandbox and Appendix
+// An admin's own pages that belong on no hub grid: Windy's Weather, the
+// Tempest station board (/windys-weather, api/tempest.py).
+function buildNavAdminPagesHTML() {
+  const admin = typeof isLoggedIn === 'function' && isLoggedIn()
+    && typeof isAdmin === 'function' && isAdmin();
+  if (!admin) return '';
+  return [["Windy's Weather", '/windys-weather']]
+    .map(([label, href]) => `<li class="nav-standalone"><a href="${href}">${label}${NAV_ADMIN_HTML}</a></li>`)
+    .join('');
+}
+
+// Account and theme, then the leagues row, the admin's bet rows and pages, and the Sandbox and Appendix
 // sections as one row each, linking their landing pages.
 // Every other destination is on a hub grid or the bar, so the drawer does not
 // list them again.
@@ -259,6 +270,7 @@ function buildNavDrawerHTML() {
         ${buildNavAccountHTML()}
         ${buildNavLeaguesHTML()}
         ${buildNavBetsAdminHTML()}
+        ${buildNavAdminPagesHTML()}
         ${sectionRow('Sandbox')}
         ${sectionRow('Appendix')}
         ${typeof Standalone !== 'undefined' ? Standalone.rowHTML() : ''}
