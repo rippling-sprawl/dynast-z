@@ -1,0 +1,16 @@
+{
+  "source": "balldontlie",
+  "url": "https://api.balldontlie.io/nfl/v1/games?seasons[]=2003&season_types[]=2&per_page=100",
+  "season": 2003,
+  "weeks": 17,
+  "game_count": 256,
+  "team_count": 32,
+  "scored_count": 256,
+  "slots": {
+    "odd": 41,
+    "regular": 215
+  },
+  "size_bytes": 32969,
+  "fetched_at": "2026-12-28T18:08:48+00:00",
+  "fetched_ts": 1798481328
+}

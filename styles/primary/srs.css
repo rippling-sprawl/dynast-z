@@ -1,0 +1,137 @@
+/* SRS — /football/srs, and the pieces /football/preseason-olines shares with
+ * it: the finish badge, the segmented control and the chips.
+ *
+ * The table is one long sortable list. On a phone it scrolls sideways under
+ * a pinned Year + Team, the head held under the site header by srs.js. */
+
+.srs-lede { margin: -4px 0 12px; font-size: 13px; color: var(--text-3); max-width: 62ch; }
+
+.srs-controls { flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.srs-controls .dd-btn { font-size: 11.5px; padding: 3px 8px; gap: 6px; }
+
+/* ---- segmented control (Standings' .st-seg) ---- */
+.srs-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.srs-seg button {
+  background: var(--surface); border: 0; border-left: 1px solid var(--border);
+  padding: 4px 10px; font: inherit; font-size: 11.5px; font-weight: 600;
+  color: var(--text-3); cursor: pointer;
+}
+.srs-seg button:first-child { border-left: 0; }
+.srs-seg button:hover { color: var(--text-hi); }
+.srs-seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
+
+.srs-edit {
+  margin-left: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  padding: 4px 12px; font: inherit; font-size: 11.5px; font-weight: 650; color: var(--text-2); cursor: pointer;
+}
+.srs-edit[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* ---- finish chips: a multi-select, "Any finish" clears it ---- */
+.srs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.srs-chips button {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  padding: 3px 10px; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--text-3); cursor: pointer;
+}
+.srs-chips button:hover { color: var(--text-hi); }
+.srs-chips button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+
+.srs-meta { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 12px; color: var(--text-4); }
+.srs-reset { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; }
+.srs-reset:hover { text-decoration: underline; }
+
+/* ---- finish badge ---- */
+.srs-fin {
+  display: inline-block; min-width: 34px; padding: 1px 6px; border-radius: 4px; text-align: center;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap;
+  color: var(--text-2); background: var(--surface-2);
+}
+.srs-fin.is-out { color: var(--text-5); background: transparent; }
+.srs-fin.is-wc { color: var(--info-ink); background: var(--info-tint); }
+.srs-fin.is-div { color: var(--info-ink); background: var(--info-tint-2); }
+.srs-fin.is-conf { color: var(--warn-ink); background: var(--warn-tint); }
+.srs-fin.is-sb2 { color: var(--text-hi); background: var(--warn-soft); }
+.srs-fin.is-sb1 { color: var(--on-solid); background: var(--good-solid); }
+
+/* ---- the table ---- */
+.srs-wrap {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.srs-table { width: auto; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 1.35; }
+.srs-table th, .srs-table td { white-space: nowrap; }
+.srs-table thead th {
+  position: relative; z-index: 2; padding: 0; text-align: right;
+  background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.srs-sort {
+  background: none; border: 0; width: 100%; padding: 8px 7px; font: inherit; cursor: pointer;
+  text-align: inherit; white-space: nowrap;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-4);
+}
+.srs-sort:hover { color: var(--text-hi); }
+th[aria-sort] .srs-sort { color: var(--accent); font-weight: 750; }
+.srs-arrow { font-size: 8px; }
+.srs-table td {
+  padding: 5px 7px; text-align: right; font-variant-numeric: tabular-nums; vertical-align: middle;
+  color: var(--text-2); border-bottom: 1px solid var(--border-soft);
+}
+.srs-table tbody tr:last-child td { border-bottom: 0; }
+.srs-table tbody tr:hover td { background-color: var(--surface-hover); }
+
+.srs-table .c-season, .srs-table .c-team, .srs-table .c-conf, .srs-table .c-finish { text-align: left; }
+.srs-table th.c-season, .srs-table th.c-team, .srs-table th.c-conf, .srs-table th.c-finish { text-align: left; }
+.srs-table td.c-season { color: var(--text-3); }
+.srs-table td.c-conf { color: var(--text-4); font-size: 12px; }
+.srs-table td.c-rank { color: var(--text-3); }
+.srs-table td.c-srs { font-weight: 700; color: var(--text-hi); }
+.srs-table td.is-live { color: var(--accent); }
+
+/* Year and Team stay put while the numbers scroll under them. Pinned cells
+ * need their own fill; Sticky.pinColumns sets each one's `left`. */
+.srs-table .c-season, .srs-table .c-team { position: sticky; left: 0; z-index: 1; background-color: var(--surface); }
+.srs-table thead .c-season, .srs-table thead .c-team { z-index: 3; background-color: var(--surface-2); }
+.srs-table .c-team { box-shadow: inset -1px 0 0 var(--border); }
+
+.srs-table td.c-team { width: 1%; padding-right: 14px; }
+.srs-name { display: inline-flex; vertical-align: middle; align-items: center; gap: 7px; color: var(--text-hi); font-weight: 600; }
+.srs-name img { width: 20px; height: 20px; flex: none; display: block; }
+.srs-abbr { display: none; }
+
+/* Ratings: a tint toward green or red, at full strength at the column's
+ * `heat` (srs.js) and nothing at zero. The strength rides in --h, so a theme
+ * change re-colours the table without rebuilding it. */
+.srs-table td.c-rate.is-pos { background-color: color-mix(in srgb, var(--heat-good-fill) calc(var(--h, 0) * 32%), transparent); }
+.srs-table td.c-rate.is-neg { background-color: color-mix(in srgb, var(--heat-bad-fill) calc(var(--h, 0) * 32%), transparent); }
+
+/* Edit mode: the inputs fill the cell; a save flashes it. */
+.srs-table td.is-edit { padding: 2px 3px; }
+.srs-table td.is-edit input, .srs-table td.is-edit select {
+  width: 62px; padding: 3px 5px; font: inherit; font-size: 12.5px; text-align: right;
+  background: var(--bg); color: var(--text-hi); border: 1px solid var(--border); border-radius: 4px;
+}
+.srs-table td.is-edit select { width: 78px; text-align: left; }
+.srs-table td.is-saved { box-shadow: inset 0 0 0 2px var(--good); }
+.srs-table td.is-err { box-shadow: inset 0 0 0 2px var(--bad); }
+
+.srs-more {
+  display: block; width: 100%; margin-top: 8px; padding: 9px; font: inherit; font-size: 12.5px; font-weight: 600;
+  background: var(--surface); color: var(--accent); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+}
+.srs-more span { color: var(--text-4); font-weight: 500; }
+
+.srs-note { margin: 10px 0 0; font-size: 12px; color: var(--text-4); max-width: 70ch; }
+.srs-empty { font-size: 13px; color: var(--text-3); padding: 16px 8px; }
+
+/* A phone: the team is its logo and abbreviation, and the cells tighten, so
+ * Year, Team, Finish and SRS fit before anything scrolls. */
+@media (max-width: 640px) {
+  .srs-full { display: none; }
+  .srs-abbr { display: inline; }
+  .srs-table { font-size: 12.5px; }
+  .srs-table td { padding: 5px 5px; }
+  .srs-sort { padding: 8px 5px; }
+  .srs-name { gap: 5px; }
+  .srs-name img { width: 18px; height: 18px; }
+  .srs-table .c-conf { display: none; }
+  .srs-edit { margin-left: 0; }
+}

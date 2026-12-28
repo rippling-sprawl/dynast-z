@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/app-touch-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dynast-Z">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>SRS | Dynast-Z</title>
+  <script src="/scripts/base/theme.js"></script>
+  <link rel="stylesheet" href="/styles/base/theme.css">
+  <link rel="stylesheet" href="/styles/base/styles.css">
+  <link rel="stylesheet" href="/styles/base/hub.css">
+  <link rel="stylesheet" href="/styles/components/nfl-pickers.css">
+  <link rel="stylesheet" href="/styles/primary/srs.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="masters-body">
+  <div id="header-mount"></div>
+  <div id="nav-drawer-mount"></div>
+  <script src="/scripts/base/auth.js"></script>
+  <script src="/scripts/base/standalone.js"></script>
+  <script src="/scripts/base/nav.js"></script>
+  <script src="/scripts/components/table-sort.js"></script>
+  <script src="/scripts/components/sticky-headers.js"></script>
+  <script src="/scripts/components/nfl-pickers.js"></script>
+  <script src="/scripts/components/nfl-schedule.js"></script>
+  <script src="/scripts/primary/standings.js"></script>
+  <script src="/scripts/primary/srs-data.js"></script>
+  <script>initPage();</script>
+
+  <div class="masters-content srs-content">
+    <h2>SRS</h2>
+    <p class="srs-lede">Every team-season by Pro Football Reference's Simple Rating System: points per game better or worse than an average team, adjusted for schedule.</p>
+
+    <div class="dd-row srs-controls">
+      <div class="dd" id="dd-season">
+        <button type="button" class="dd-btn" id="f-season" aria-haspopup="true" aria-expanded="false">
+          <span class="dd-value">All seasons</span>
+        </button>
+        <div class="dd-pop dd-menu" id="season-menu" role="menu" aria-label="Season" hidden></div>
+      </div>
+
+      <div class="dd" id="dd-team">
+        <button type="button" class="dd-btn" id="f-team" aria-haspopup="dialog" aria-expanded="false">
+          <span class="dd-value">All teams</span>
+        </button>
+        <div class="dd-pop dd-overlay" role="dialog" aria-modal="true" aria-label="Team" hidden>
+          <div class="tp" id="team-grid"></div>
+        </div>
+      </div>
+
+      <div class="srs-seg srs-conf" role="group" aria-label="Conference">
+        <button type="button" data-conf="all" aria-pressed="true">All</button>
+        <button type="button" data-conf="AFC" aria-pressed="false">AFC</button>
+        <button type="button" data-conf="NFC" aria-pressed="false">NFC</button>
+      </div>
+
+      <button type="button" class="srs-edit" id="srs-edit" aria-pressed="false" hidden>Edit</button>
+    </div>
+
+    <div class="srs-chips" id="srs-finish" role="group" aria-label="Finish">
+      <button type="button" data-finish="" aria-pressed="true">Any finish</button>
+      <button type="button" data-finish="--" aria-pressed="false">Missed</button>
+      <button type="button" data-finish="WC" aria-pressed="false">WC</button>
+      <button type="button" data-finish="DIV" aria-pressed="false">DIV</button>
+      <button type="button" data-finish="CONF" aria-pressed="false">CONF</button>
+      <button type="button" data-finish="SB 2nd" aria-pressed="false">SB loss</button>
+      <button type="button" data-finish="SB 1st" aria-pressed="false">SB win</button>
+    </div>
+
+    <div class="srs-meta">
+      <span id="srs-count"></span>
+      <button type="button" class="srs-reset" id="srs-reset" hidden>Clear filters</button>
+    </div>
+
+    <div id="srs-board"><p class="srs-empty">Loading SRS…</p></div>
+    <p class="srs-note" id="srs-note"></p>
+  </div>
+
+  <script src="/scripts/primary/srs.js"></script>
+</body>
+</html>

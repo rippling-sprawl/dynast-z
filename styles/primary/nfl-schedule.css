@@ -120,9 +120,10 @@
 
 .sched-slot {
   font-family: var(--vi-display);
-  font-size: 12px;
-  letter-spacing: 0.7px;
-  padding: 1px 7px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+  padding: 0 3px;
   border-radius: 2px;
 }
 
@@ -180,7 +181,6 @@
 .sched-teams { gap: 5px; }
 .sched-team { font-size: 17px; }
 .sched-at { font-size: 14px; }
-.sched-venue { font-size: 13px; }
 .sched-result { font-size: 14px; }
 
 /* Sized off the 17px capital beside it, and dropped a little further to sit
@@ -266,8 +266,12 @@
 
 .sched-game.has-week.has-date {
   gap: 6px;
-  grid-template-columns: 17px 47px 32px minmax(0, 1fr);
+  grid-template-columns: 17px 40px 32px minmax(0, 1fr);
 }
+
+/* Four pixels of side padding back, so a day badge holds the score's line on
+ * a 390pt phone. */
+.sched-game.has-week { padding-left: 8px; padding-right: 8px; }
 
 .sched-game.has-week .sched-wk,
 .sched-game.has-week .sched-date,
@@ -279,7 +283,8 @@
  * future row and a played one have to be the same height. */
 .sched-game.has-week .sched-market { font-size: 13px; }
 
-.sched-game.has-week .sched-matchup { gap: 6px; }
+.sched-game.has-week .sched-matchup { gap: 5px; }
+.sched-game.has-week .sched-teams { gap: 3px; }
 .sched-game.has-week .sched-team { font-size: 15px; }
 .sched-game.has-week .sched-at { font-size: 12px; }
 

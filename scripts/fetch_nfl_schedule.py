@@ -133,6 +133,24 @@ EXPECTED_GAMES = 272
 EXPECTED_TEAMS = 32
 GAMES_PER_TEAM = 17
 
+# Before 2021 the season was 17 weeks and 16 games a team: 256 in all. Those
+# seasons are fetched once, finished, for the W-L-T that /football/standings
+# and /football/srs read off them (see scripts/srs_sync.py --records).
+SEVENTEEN_GAME_SINCE = 2021
+
+# Seasons fetched once, finished, for their scores alone. Their venue data is
+# noisy and full of relocations, and a postponed game can appear twice; see
+# build_bdl. Every season from 2025 on is fetched to be read as a schedule
+# and keeps the strict checks.
+ARCHIVE_THROUGH = 2024
+
+
+def expected_counts(season):
+    """-> (games, games per team) for a regular season."""
+    if season >= SEVENTEEN_GAME_SINCE:
+        return EXPECTED_GAMES, GAMES_PER_TEAM
+    return 256, 16
+
 # Two stadiums whose names both feeds get wrong. This is not a balldontlie
 # correction: ESPN returned the good names when this file was first generated on
 # 2026-08-19 and returns the stale ones now, so the alias is applied to either
@@ -165,6 +183,8 @@ KNOWN_NEUTRAL_VENUES = (
     "stadedefrance",                                # Paris
     "melbournecricket",                             # Australia
     "crokepark", "aviva",                           # Dublin
+    "rogerscentre",                                 # Bills Toronto Series, 2008-13
+    "frankfurt",                                    # Frankfurt, under its own name
 )
 
 
@@ -387,6 +407,14 @@ def build_bdl(season, mode="auto"):
         by_name = any(tok in vkey for tok in KNOWN_NEUTRAL_VENUES)
         if by_modal != by_name:
             conflicts.append((g.get("week"), away, home, venue, by_modal, by_name))
+            # An archival season's venue data is noisy (2002-05 has home
+            # games filed under the wrong ground) and holds real displacements
+            # -- the 2010 Metrodome roof, the 49ers' 2020 season in Arizona,
+            # Hurricane Ida in 2021, Buffalo's 2014 and 2022 snowstorms --
+            # that are relocations, not neutral sites. Its file exists for the
+            # scores, so a disagreement there is not marked neutral at all.
+            if season <= ARCHIVE_THROUGH:
+                by_modal = False
 
         game = {
             "id": str(g["id"]),
@@ -408,6 +436,21 @@ def build_bdl(season, mode="auto"):
                 game["score"] = [int(av), int(hv)]
 
         by_week[g["week"]].append(game)
+
+    # A postponed game can come back twice: the fixture as first scheduled,
+    # never played, and the game as played -- the 2014 Bills-Jets snow game,
+    # 2017's Dolphins-Bucs after Irma. In a finished season, an unplayed
+    # game whose matchup was played elsewhere that season is the ghost.
+    if season <= ARCHIVE_THROUGH:
+        played = {(g["away"], g["home"]) for gs in by_week.values() for g in gs if g.get("score")}
+        for wk in list(by_week):
+            keep = [g for g in by_week[wk]
+                    if g.get("score") or (g["away"], g["home"]) not in played]
+            if len(keep) != len(by_week[wk]):
+                print(f"  week {wk}: dropped {len(by_week[wk]) - len(keep)} unplayed duplicate(s)")
+            by_week[wk] = keep
+            if not keep:
+                del by_week[wk]
 
     weeks = []
     for wk in sorted(by_week):
@@ -461,14 +504,21 @@ def build_espn(season):
     return weeks, teams
 
 
-def verify(weeks, teams, conflicts=()):
+def verify(weeks, teams, conflicts=(), season=None):
     ok = True
     total = sum(len(w["games"]) for w in weeks)
+    expected_games, games_per_team = expected_counts(season or SEVENTEEN_GAME_SINCE)
+    archival = season is not None and season <= ARCHIVE_THROUGH
 
     # The modal-venue rule and the named-venue list have to agree. Either one
     # alone would be a guess; together they are a check, and a mismatch means a
     # game is about to be written with the wrong home team or the wrong "@".
-    if conflicts:
+    if conflicts and archival:
+        # See build_bdl: an archival season's conflicts are written as home
+        # games, and only reported here.
+        print(f"WARNING: {len(conflicts)} games where the modal-venue rule and "
+              f"KNOWN_NEUTRAL_VENUES disagree; written as home games")
+    elif conflicts:
         print(f"ERROR: {len(conflicts)} games where the modal-venue rule and "
               f"KNOWN_NEUTRAL_VENUES disagree:", file=sys.stderr)
         for wk, away, home, venue, by_modal, by_name in conflicts[:10]:
@@ -477,14 +527,14 @@ def verify(weeks, teams, conflicts=()):
         ok = False
 
     print(f"\n{total} games across {len(weeks)} weeks, {len(teams)} teams")
-    if total != EXPECTED_GAMES:
-        print(f"ERROR: expected {EXPECTED_GAMES} games, got {total}.", file=sys.stderr)
+    if total != expected_games:
+        print(f"ERROR: expected {expected_games} games, got {total}.", file=sys.stderr)
         ok = False
     if len(teams) != EXPECTED_TEAMS:
         print(f"ERROR: expected {EXPECTED_TEAMS} teams, got {len(teams)}.", file=sys.stderr)
         ok = False
 
-    # Each team plays 17 games and appears at most once a week. A team appearing
+    # Each team plays its 17 (16 before 2021) and appears at most once a week. A team appearing
     # twice in one week is a duplicated event, which the view would render as two
     # games and no bye.
     counts = {}
@@ -497,9 +547,9 @@ def verify(weeks, teams, conflicts=()):
                     print(f"ERROR: {abbr} appears twice in week {w['week']}", file=sys.stderr)
                     ok = False
                 seen.add(abbr)
-    wrong = {t: n for t, n in counts.items() if n != GAMES_PER_TEAM}
+    wrong = {t: n for t, n in counts.items() if n != games_per_team}
     if wrong:
-        print(f"ERROR: teams not playing {GAMES_PER_TEAM} games: {wrong}", file=sys.stderr)
+        print(f"ERROR: teams not playing {games_per_team} games: {wrong}", file=sys.stderr)
         ok = False
 
     # The week windows drive the view's "which week is it now?" default. If two
@@ -688,7 +738,7 @@ def main():
             f"{bdl.API_BASE}/games?seasons[]={args.season}"
             f"&season_types[]={REGULAR_SEASON}&per_page=100")
 
-    ok, total, slots, scored = verify(weeks, teams, conflicts)
+    ok, total, slots, scored = verify(weeks, teams, conflicts, season=args.season)
     if not ok:
         print("\nRefusing to overwrite good data.", file=sys.stderr)
         return 1

@@ -63,12 +63,9 @@
   (function () {
     'use strict';
 
-    /* Nothing new is fetched for this page. The committed schedule file is the
-     * season's fixtures and the final score of every game it has captured; a
-     * game that has finished since the file was last fetched is filled in from
-     * /api/game-odds, one week at a time, the same listing /football/schedule
-     * reads its live scores from. A game still being played counts for
-     * nobody until it is final. */
+    /* The numbers are nflLoadStandings()' (scripts/primary/standings.js): the
+     * committed schedule's final scores, topped up from /api/game-odds for any
+     * game that has finished since. */
 
     var VIEWS = ['division', 'conference', 'nfl'];
     var COLS = [['w', 'W'], ['l', 'L'], ['t', 'T'], ['pf', 'PF'], ['pa', 'PA'], ['diff', 'Diff']];
@@ -87,57 +84,6 @@
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
-    }
-
-    /* ---------- the numbers ---------- */
-
-    // Weeks with a game that has kicked off but has no score in the file —
-    // the ones worth asking the API about. Every other week is either settled
-    // in the file or has not started.
-    function staleWeeks(d) {
-      var now = Date.now();
-      return d.weeks.filter(function (wk) {
-        return wk.games.some(function (g) {
-          return !g.score && Date.parse(g.kickoff) < now;
-        });
-      }).map(function (wk) { return wk.week; });
-    }
-
-    // -> { id: [away, home] } for every final game the file lacks a score for.
-    function loadMissing(d, season) {
-      var weeks = staleWeeks(d);
-      return Promise.all(weeks.map(function (w) {
-        return schedLoadLines(season, { week: w });
-      })).then(function (maps) {
-        var out = {};
-        maps.forEach(function (byId) {
-          Object.keys(byId).forEach(function (id) {
-            var g = byId[id];
-            if (g.phase === 'final' && g.score) out[id] = g.score;
-          });
-        });
-        return out;
-      });
-    }
-
-    // The final games, in the [away, home] score order the file carries, with
-    // whatever the API filled in.
-    function finals(d, extra) {
-      var out = [];
-      d.weeks.forEach(function (wk) {
-        wk.games.forEach(function (g) {
-          var score = g.score || extra[g.id];
-          if (score) out.push({ away: g.away, home: g.home, score: score });
-        });
-      });
-      return out;
-    }
-
-    function tally(d, extra) {
-      var games = finals(d, extra);
-      var s = nflStandings(d.teams, games, NFL_CONFERENCES);
-      s.played = games.length;
-      return s;
     }
 
     /* ---------- the tables ---------- */
@@ -247,14 +193,12 @@
       syncOptionMenu(seasonBtn, seasonMenu, season, String(season), 'season');
       var grid = board.querySelector('.st-grid');
       if (grid) grid.classList.add('is-loading');
-      schedLoad(season).then(function (d) {
-        return loadMissing(d, season).then(function (extra) {
-          if (token !== loadToken) return;
-          doc = d;
-          state.season = season;
-          table = tally(d, extra);
-          render();
-        });
+      nflLoadStandings(season).then(function (r) {
+        if (token !== loadToken) return;
+        doc = r.doc;
+        state.season = season;
+        table = r.table;
+        render();
       }).catch(function (e) {
         if (token !== loadToken) return;
         board.innerHTML = '<p class="st-empty">Error: ' + esc(e.message) + '</p>';

@@ -37,8 +37,13 @@
    * pickers render in, and the first entry is what a page opens on.
    *
    * The one place that knows. Adding a season means running
-   * scripts/fetch_nfl_schedule.py --season N and adding N here. */
+   * scripts/fetch_nfl_schedule.py --season N and adding N here.
+   *
+   * 2002-2024 are the archive: fetched once, finished, for the records that
+   * /football/standings and /football/srs read. 2002 is the floor because it
+   * is the first season of NFL_CONFERENCES' alignment. */
   var SEASONS = [2026, 2025];
+  for (var y = 2024; y >= 2002; y--) SEASONS.push(y);
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -251,6 +256,12 @@
     }).map(function (p) { return p.value; }).join('');
   }
 
+  // A team's season dates every row as "09.13" / "12.28": fixed-width, so the
+  // column reads straight down, and five characters where "Sep 13" was six.
+  function dotDate(f, d) {
+    return f.dayKey.format(d).slice(5).replace('-', '.');
+  }
+
   function hour(f, d) { return Number(f.hour24.format(d)); }
 
   /* The Sunday slate break. The early games all kick at 1:00 and the late ones
@@ -334,7 +345,7 @@
 
     // The picked-team highlight says which side of a home/away pairing is
     // "yours". A neutral-site game has no such pairing — neither team is at
-    // home — so the row carries the venue instead and no side is colored.
+    // home — so no side is colored and the "vs" separator says so instead.
     function team(t, side) {
       var picked = !g.neutral && opts.team === t.abbr;
       // The abbreviation gets its own fixed-width span so that the logo column
@@ -351,9 +362,9 @@
         '<span class="sched-abbr">' + esc(t.abbr) + '</span></span>';
     }
 
-    // A neutral-site game has no true home team, so "@" would be a lie and the
-    // venue is the whole point of the row — it's the only case where the stadium
-    // earns its space in a condensed list.
+    // A neutral-site game has no true home team, so "@" would be a lie. The
+    // stadium is not printed — it pushed the slot badge off the score's line —
+    // and lives in the row's tooltip instead.
     var sep = g.neutral ? 'vs' : '@';
 
     // The whole row is the link. Every row gets one — 272 of them a season — so
@@ -379,8 +390,6 @@
     var state = phase === 'final'
       ? resultCell(g, opts.team, info && info.score)
       : marketCell(info && info.line, home);
-    var venue = g.neutral && g.venue
-      ? '<span class="sched-venue">' + esc(g.venue) + '</span>' : '';
 
     // Only the exceptions are labelled, and only where the exception is news.
     //
@@ -432,15 +441,17 @@
     var open = g.id
       ? '<a class="' + cls + '" href="/football/schedule/game/' +
           encodeURIComponent(g.id) + '" title="Odds and box score: ' +
-          esc(away.abbr + ' ' + sep + ' ' + home.abbr) + '">'
+          esc(away.abbr + ' ' + sep + ' ' + home.abbr +
+              (g.neutral && g.venue ? ', ' + g.venue : '')) + '">'
       : '<div class="' + cls + '">';
     return open +
       (opts.week ? '<span class="sched-wk">' + esc(opts.week) + '</span>' : '') +
-      (opts.date ? '<span class="sched-date">' + esc(f.dayRow.format(d)) + '</span>' : '') +
+      (opts.date ? '<span class="sched-date">' +
+        esc(opts.week ? dotDate(f, d) : f.dayRow.format(d)) + '</span>' : '') +
       (opts.day ? '<span class="sched-date">' + esc(f.dayAbbr.format(d)) + '</span>' : '') +
       '<span class="sched-time">' + (tbd ? 'TBD' : esc(timeLabel(f, d))) + '</span>' +
       '<span class="sched-matchup">' + teams +
-        state + live + badge + venue + '</span>' +
+        state + live + badge + '</span>' +
     (g.id ? '</a>' : '</div>');
   }
 

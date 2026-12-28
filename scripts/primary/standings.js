@@ -283,5 +283,75 @@
     return { rec: T, division: division, conference: conference, nfl: league };
   }
 
+  /* ---------- loading ----------
+   * A season's standings off what /football/schedule already holds, for any
+   * page that wants them: /football/standings, /football/srs (the season in
+   * progress) and /football/preseason-olines (who is in playoff position).
+   * Needs nfl-schedule.js (schedLoad, schedLoadLines) and nfl-pickers.js
+   * (NFL_CONFERENCES) loaded first.
+   *
+   * Nothing new is fetched. The committed schedule file is the season's
+   * fixtures and the final score of every game it has captured; a game that
+   * has finished since the file was last fetched is filled in from
+   * /api/game-odds, one week at a time, the same listing /football/schedule
+   * reads its live scores from. A game still being played counts for nobody
+   * until it is final.
+   *
+   *   nflLoadStandings(2026).then(function (r) { r.doc; r.table; })
+   *   r.table is nflStandings()' answer plus `played`, the games counted. */
+
+  // Weeks with a game that has kicked off but has no score in the file — the
+  // ones worth asking the API about. Every other week is either settled in
+  // the file or has not started.
+  function staleWeeks(d) {
+    var now = Date.now();
+    return d.weeks.filter(function (wk) {
+      return wk.games.some(function (g) {
+        return !g.score && Date.parse(g.kickoff) < now;
+      });
+    }).map(function (wk) { return wk.week; });
+  }
+
+  // -> { id: [away, home] } for every final game the file lacks a score for.
+  function loadMissing(d, season) {
+    return Promise.all(staleWeeks(d).map(function (w) {
+      return global.schedLoadLines(season, { week: w });
+    })).then(function (maps) {
+      var out = {};
+      maps.forEach(function (byId) {
+        Object.keys(byId).forEach(function (id) {
+          var g = byId[id];
+          if (g.phase === 'final' && g.score) out[id] = g.score;
+        });
+      });
+      return out;
+    });
+  }
+
+  // The final games, in the [away, home] score order the file carries, with
+  // whatever the API filled in.
+  function finals(d, extra) {
+    var out = [];
+    d.weeks.forEach(function (wk) {
+      wk.games.forEach(function (g) {
+        var score = g.score || extra[g.id];
+        if (score) out.push({ away: g.away, home: g.home, score: score });
+      });
+    });
+    return out;
+  }
+
+  function load(season) {
+    return global.schedLoad(season).then(function (d) {
+      return loadMissing(d, season).then(function (extra) {
+        var games = finals(d, extra);
+        var table = nfl(d.teams, games, global.NFL_CONFERENCES);
+        table.played = games.length;
+        return { doc: d, table: table };
+      });
+    });
+  }
+
   global.nflStandings = nfl;
+  global.nflLoadStandings = load;
 })(window);

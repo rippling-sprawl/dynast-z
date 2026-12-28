@@ -357,6 +357,22 @@ def bun_notes_api():
     return _bun_notes_api
 
 
+_srs_api = None
+
+
+def srs_api():
+    """Load api/srs.py and serve its read_all/write_row, so local dev reads and
+    writes the same Supabase srs_seasons rows as production."""
+    global _srs_api
+    if _srs_api is None:
+        import importlib.util
+        path = os.path.join(DATA_DIR, "api", "srs.py")
+        spec = importlib.util.spec_from_file_location("srs_api", path)
+        _srs_api = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_srs_api)
+    return _srs_api
+
+
 _power_rankings_api = None
 
 
@@ -1710,6 +1726,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json_response(*power_rankings_api().read_deck(self.headers.get("X-User-Id")))
             except Exception as e:
                 self._json_response(500, {"error": str(e)})
+        elif self.path.split("?")[0] == "/api/srs":
+            try:
+                self._json_response(*srs_api().read_all())
+            except Exception as e:
+                self._json_response(500, {"error": str(e)})
         elif self.path.startswith("/api/sync"):
             user_id = self.headers.get("X-User-Id")
             if not user_id:
@@ -2062,6 +2083,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # Query string tolerated: the page keeps its view and season in ?view=&season=.
         elif self.path.split("?")[0] == "/football/standings":
             self.path = "/views/football/standings.html"
+            super().do_GET()
+        # Query string tolerated: the page keeps its filters and sort in the URL.
+        elif self.path.split("?")[0] == "/football/srs":
+            self.path = "/views/football/srs.html"
+            super().do_GET()
+        elif self.path.split("?")[0] == "/football/preseason-olines":
+            self.path = "/views/football/preseason-olines.html"
             super().do_GET()
         # Query string tolerated: the page keeps its team and view in ?team=&view=.
         elif self.path.split("?")[0] == "/football/team-stats/quarter-splits":
@@ -2705,7 +2733,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
 
     def do_PUT(self):
-        if self.path.startswith("/api/power-rankings"):
+        if self.path.split("?")[0] == "/api/srs":
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                body = json.loads(self.rfile.read(length)) if length else {}
+            except Exception:
+                self._json_response(400, {"error": "Body must be JSON"})
+                return
+            try:
+                self._json_response(*srs_api().write_row(self.headers.get("X-User-Id"), body))
+            except Exception as e:
+                self._json_response(500, {"error": str(e)})
+        elif self.path.startswith("/api/power-rankings"):
             try:
                 length = int(self.headers.get("Content-Length", 0))
                 body = json.loads(self.rfile.read(length)) if length else {}

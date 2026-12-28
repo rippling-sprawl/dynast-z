@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/app-touch-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dynast-Z">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Preseason O-Lines | Dynast-Z</title>
+  <script src="/scripts/base/theme.js"></script>
+  <link rel="stylesheet" href="/styles/base/theme.css">
+  <link rel="stylesheet" href="/styles/base/styles.css">
+  <link rel="stylesheet" href="/styles/base/hub.css">
+  <!-- The finish badges, the segmented control and the team cell are SRS's. -->
+  <link rel="stylesheet" href="/styles/primary/srs.css">
+  <link rel="stylesheet" href="/styles/primary/preseason-olines.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="masters-body">
+  <div id="header-mount"></div>
+  <div id="nav-drawer-mount"></div>
+  <script src="/scripts/base/auth.js"></script>
+  <script src="/scripts/base/standalone.js"></script>
+  <script src="/scripts/base/nav.js"></script>
+  <script src="/scripts/components/sticky-headers.js"></script>
+  <script src="/scripts/components/nfl-pickers.js"></script>
+  <script src="/scripts/components/nfl-schedule.js"></script>
+  <script src="/scripts/primary/standings.js"></script>
+  <script src="/scripts/primary/srs-data.js"></script>
+  <script>initPage();</script>
+
+  <div class="masters-content ol-content">
+    <h2>Preseason O-Lines</h2>
+    <p class="srs-lede">Where PFF ranked each offensive line before the season, and how far that team went. The rates below are how often each rank made the playoffs.</p>
+
+    <div class="ol-controls">
+      <span class="ol-label">Seasons</span>
+      <div class="srs-seg ol-n" role="group" aria-label="Seasons counted">
+        <button type="button" data-n="5" aria-pressed="false">5</button>
+        <button type="button" data-n="8" aria-pressed="false">8</button>
+        <button type="button" data-n="10" aria-pressed="true">10</button>
+      </div>
+    </div>
+
+    <h3 class="ol-h">This season</h3>
+    <div class="ol-controls">
+      <span class="ol-label">Rate</span>
+      <div class="srs-seg ol-basis" role="group" aria-label="Playoff rate pooled over">
+        <button type="button" data-basis="q" aria-pressed="true">1/4</button>
+        <button type="button" data-basis="e" aria-pressed="false">1/8</button>
+        <button type="button" data-basis="s" aria-pressed="false">1/16</button>
+        <button type="button" data-basis="r" aria-pressed="false">Rank</button>
+      </div>
+      <button type="button" class="srs-edit" id="ol-edit" aria-pressed="false" hidden>Edit ranks</button>
+    </div>
+    <div id="ol-board"><p class="srs-empty">Loading…</p></div>
+    <p class="srs-note" id="ol-board-note"></p>
+
+    <h3 class="ol-h">By rank</h3>
+    <div id="ol-grid"><p class="srs-empty">Loading…</p></div>
+    <p class="srs-note" id="ol-grid-note"></p>
+  </div>
+
+  <script src="/scripts/primary/preseason-olines.js"></script>
+</body>
+</html>

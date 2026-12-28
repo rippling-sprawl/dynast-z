@@ -420,6 +420,9 @@
       if (!g || r.pos !== pos || !r.exp) return;
       g.allowed += r[stat] || 0;
       g.exp += r.exp[stat] || 0;
+      // A longest is one play, so what the game gave up is the best of its
+      // rows, not their sum; the sums above still make the ratio.
+      if (kind === 'lng' && (g.top == null || (r[stat] || 0) > g.top)) { g.top = r[stat] || 0; g.topBy = r.player; }
     });
     var games = Object.keys(byGame).map(function (k) { return byGame[k]; })
       .filter(function (g) { return g.exp > 0; })
@@ -1262,6 +1265,13 @@
       // 300-yard game under 100.
       dots: d.games.map(function (g) {
         var times = g.ratio >= 2.5 ? r1(g.ratio) + '× their usual' : signPct(g.ratio) + ' vs their usual';
+        // A longest is drawn as the real longest given up: his baseline x a
+        // ratio of summed longs read as a play nobody made (three tight ends'
+        // 43, 16 and 20 became a "60-yard" mark).
+        if (m.spec.kind === 'lng') {
+          return { v: g.top, tip: 'Wk ' + g.week + ' vs ' + g.opp + ': ' + fmt(g.top) + ' ' + unit + ' longest allowed to a ' + m.pos +
+            (g.topBy ? ' (' + g.topBy + ')' : '') + ' · ' + g.opp + '\'s ' + m.pos + 's went ' + times };
+        }
         if (m.pos === 'QB') {
           return { v: g.allowed, tip: 'Wk ' + g.week + ' vs ' + g.opp + ': ' + fmt(g.allowed) + ' ' + unit + ' allowed · ' +
             times + ' of ' + fmt(g.exp) };
@@ -1721,8 +1731,9 @@
         'The rows below are what built it, each ▲ or ▼ a real game over or under the line. <i>This season</i> is the baseline: recent games count most, ' +
         'last season fills in early. ' +
         '<i>vs ' + esc(def) + ' career</i> gets a few percent of say at most, because a handful of games years apart predict little. ' +
-        (m.pos === 'QB'
-          ? '<i>' + esc(def) + ' allowed</i> is what the QB it faced had each week — hover one for how far that was from his usual. '
+        (m.pos === 'QB' || m.spec.kind === 'lng'
+          ? '<i>' + esc(def) + ' allowed</i> is ' + (m.pos === 'QB' ? 'what the QB it faced had' : 'the longest it gave up to a ' + esc(m.pos)) +
+            ' each week — hover one for how far that was from their usual. '
           : '<i>' + esc(def) + ' allowed</i> puts each of its games in his terms: his baseline × how far that week\'s ' + esc(m.pos) +
             's went over or under their norm, so a mark is not what that week\'s players had — hover one for both. ' +
             'A mark stops at ' + ALLOWED_MARK_CAP + '× his baseline: against a small norm one big game makes a wild ratio. ') +

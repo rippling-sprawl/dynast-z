@@ -1,0 +1,89 @@
+/* Preseason O-Lines — /football/preseason-olines
+ *
+ * Two tables: this season's board (rank, team, rate, prices, edges) and the
+ * rank-by-season grid. Badges, the segmented control and the team cell come
+ * from srs.css. */
+
+.ol-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ol-label { font-size: 10.5px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-4); }
+.ol-h {
+  margin: 22px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--text-hi);
+}
+
+.ol-wrap {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.ol-grid, .ol-board { border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 1.3; }
+.ol-board { width: 100%; }
+.ol-grid th, .ol-board th {
+  padding: 7px 6px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+  font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-4);
+  text-align: center; white-space: nowrap;
+}
+.ol-grid td, .ol-board td {
+  padding: 4px 6px; border-bottom: 1px solid var(--border-soft);
+  text-align: center; font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap;
+}
+.ol-grid tbody tr:last-child td, .ol-grid tbody tr:last-child th,
+.ol-board tbody tr:last-child td { border-bottom: 0; }
+
+/* The rank down the side stays put while the seasons scroll under it. */
+.ol-grid .ol-rk {
+  position: sticky; left: 0; z-index: 1; background: var(--surface-2);
+  box-shadow: inset -1px 0 0 var(--border); color: var(--text-3); font-weight: 650; min-width: 30px;
+}
+.ol-grid tbody th.ol-rk { border-bottom: 1px solid var(--border-soft); font-size: 12px; letter-spacing: 0; }
+.ol-grid thead th.is-cur { color: var(--accent); }
+
+/* A season's cell: the team, and how far it went under it. */
+.ol-cell { min-width: 44px; }
+.ol-cell img { width: 22px; height: 22px; display: block; margin: 0 auto 2px; }
+.ol-cell .srs-fin { min-width: 0; padding: 0 4px; font-size: 9.5px; }
+.ol-cell.is-out img { opacity: 0.45; }
+.ol-cell .srs-fin.is-none { color: var(--text-5); background: transparent; }
+
+/* The quarter and eighth lines, where the pooled rates break. */
+.ol-grid tr.is-cut-q > * { border-top: 2px solid var(--border); }
+.ol-grid tr.is-cut-e > * { border-top: 1px solid var(--border); }
+
+/* A rate: tinted toward green above 50%, red below. */
+.ol-rate { font-weight: 650; color: var(--text-hi); min-width: 42px; }
+.ol-rate.is-pos { background-color: color-mix(in srgb, var(--heat-good-fill) calc(var(--h, 0) * 30%), transparent); }
+.ol-rate.is-neg { background-color: color-mix(in srgb, var(--heat-bad-fill) calc(var(--h, 0) * 30%), transparent); }
+.ol-grid td.ol-rate { border-left: 1px solid var(--border-soft); vertical-align: middle; }
+.ol-grid th.ol-rate-h { border-left: 1px solid var(--border-soft); }
+
+/* ---- the board ---- */
+.ol-board th.ol-team, .ol-board td.ol-team { text-align: left; }
+.ol-board td.ol-rk { color: var(--text-3); font-weight: 650; width: 34px; }
+.ol-board td.ol-dl { color: var(--text-4); }
+.ol-board .ol-odds { color: var(--text-3); }
+.ol-board td.ol-edge { font-weight: 650; }
+.ol-board td.ol-edge.is-pos { color: var(--good); }
+.ol-board td.ol-edge.is-neg { color: var(--bad); }
+.ol-board tbody tr:hover td { background-color: var(--surface-hover); }
+.ol-seed {
+  display: inline-block; min-width: 18px; padding: 1px 4px; border-radius: 4px;
+  font-size: 11px; font-weight: 700; color: var(--on-accent); background: var(--accent);
+}
+
+.ol-rank-in {
+  width: 46px; padding: 3px 4px; font: inherit; font-size: 12.5px; text-align: center;
+  background: var(--bg); color: var(--text-hi); border: 1px solid var(--border); border-radius: 4px;
+}
+.ol-rank-in.is-dup { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+.ol-rank-in.is-err { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+
+/* A phone: the board drops the DL rank (it is context, not an input to the
+ * rate) and the team is its abbreviation, which fits it in 390px. */
+@media (max-width: 640px) {
+  .ol-board .srs-full { display: none; }
+  .ol-board .srs-abbr { display: inline; }
+  .ol-board th, .ol-board td { padding: 5px 4px; }
+  .ol-board:not(.is-editing) .ol-dl { display: none; }
+  .ol-grid td { padding: 3px 3px; }
+  .ol-cell { min-width: 38px; }
+  .ol-cell img { width: 20px; height: 20px; }
+}

@@ -62,6 +62,12 @@ const NAV_SECTIONS = [
       // W-L-T and points for/against off the schedule's final scores, by
       // division, conference or the whole league.
       { label: 'Standings', href: '/football/standings', emoji: '🥇' },
+      // Pro Football Reference's Simple Rating System, every team-season back
+      // to 1985, with its finish, record and PFF line ranks.
+      { label: 'SRS', href: '/football/srs', emoji: '📈' },
+      // PFF's preseason offensive line ranks against how far each team went,
+      // and this season's ranking against the make/miss playoff prices.
+      { label: 'Preseason O-Lines', href: '/football/preseason-olines', emoji: '🧱' },
       { label: 'Yards vs Points', href: '/football/team-stats/yards-vs-points', emoji: '📐' },
       // Every QB/RB/WR/TE's NFL contract: when he is a free agent, when he is
       // cuttable. The league-free cut of the Contracts tab under /league/{id}.

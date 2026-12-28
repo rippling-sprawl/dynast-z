@@ -1973,7 +1973,9 @@
         'aria-pressed="true">Notes</button>' +
         '<span class="tc-tab-sep" aria-hidden="true">|</span>' +
         '<span class="tc-sched-label">Schedule:</span>' +
-        SCHED_SEASONS.map(function (season, i) {
+        // This season and last: the archive back to 2002 is Standings' and
+        // SRS's, not a team card's.
+        SCHED_SEASONS.slice(0, 2).map(function (season, i) {
           return (i ? '<span class="tc-tab-sep" aria-hidden="true">|</span>' : '') +
             '<button type="button" class="tc-tab" data-sched-season="' + season +
             '" aria-pressed="false">' + season + '</button>';
