@@ -27,52 +27,8 @@
   <!-- The note bullet and the note dialog, shared with the game page. Ahead
        of the page sheet, which overrides a little of it. -->
   <link rel="stylesheet" href="/styles/components/bun-notes.css">
-  <link rel="stylesheet" href="/styles/primary/bakers-buns.css">
+  <link rel="stylesheet" href="/styles/primary/playoff-manifesto.css">
   <link rel="stylesheet" href="/styles/base/lightbox.css">
-  <!-- The Rank bar's opacity ramp, re-spread over ten inputs. The shared
-       sheet's ramp stops at seven (Baker's Buns' count) and is left alone so
-       the archive renders exactly as it did. -->
-  <style>
-    .comp-seg.step-0, .comp-sw.step-0 { opacity: 1; }
-    .comp-seg.step-1, .comp-sw.step-1 { opacity: 0.84; }
-    .comp-seg.step-2, .comp-sw.step-2 { opacity: 0.70; }
-    .comp-seg.step-3, .comp-sw.step-3 { opacity: 0.58; }
-    .comp-seg.step-4, .comp-sw.step-4 { opacity: 0.48; }
-    .comp-seg.step-5, .comp-sw.step-5 { opacity: 0.40; }
-    .comp-seg.step-6, .comp-sw.step-6 { opacity: 0.33; }
-    .comp-seg.step-7, .comp-sw.step-7 { opacity: 0.27; }
-    .comp-seg.step-8, .comp-sw.step-8 { opacity: 0.22; }
-    .comp-seg.step-9, .comp-sw.step-9 { opacity: 0.17; }
-
-    /* The Metrics | Status divider. The shared sheet draws it at column 10,
-       where Baker's Buns' odds began; here Status starts at 13 (team, rank,
-       ten metrics). */
-    #proj-table tr.col-heads th:nth-child(10),
-    #proj-table tr.proj-row > td:nth-child(10),
-    .proj-float-head tr.col-heads th:nth-child(10) { border-left: none; }
-    #proj-table tr.col-heads th:nth-child(13),
-    #proj-table tr.proj-row > td:nth-child(13),
-    .proj-float-head tr.col-heads th:nth-child(13) {
-      border-left: 1px solid var(--panel-hi2);
-    }
-
-    /* The conference heading rows that split the table. The label is sticky
-       inside its full-width cell so it stays put when a phone scrolls the
-       metrics sideways. */
-    #proj-table tr.conf-row th {
-      padding: 18px 0 6px;
-      text-align: left;
-      font-family: monospace;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--text-2);
-      border-bottom: 1px solid var(--hairline-hi);
-    }
-    #proj-table tr.conf-row:first-child th { padding-top: 8px; }
-    #proj-table tr.conf-row .conf-label { position: sticky; left: 8px; }
-    #proj-table tr.conf-row .conf-count { margin-left: 8px; font-weight: 400; color: var(--text-5); }
-  </style>
   <!-- Vercel Web Analytics. The /_vercel/insights/* routes are injected by
        Vercel at deploy time, so this 404s harmlessly when serving locally. -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -211,7 +167,6 @@
             <tr class="col-bands">
               <th colspan="2" class="band band-none"><span class="sr-only">Team and rank</span></th>
               <th scope="colgroup" colspan="10" class="band" id="band-metrics">Metrics</th>
-              <th scope="colgroup" colspan="2" class="band">Status</th>
               <!-- Hidden for now (SHOW_MARKET in the script): the futures feed
                    is still August's. Everything marked data-mkt comes back
                    when the flag does. -->
@@ -236,8 +191,6 @@
               <th scope="col" class="num sortable is-metric" data-sort="coaches">Coaches<span class="th-sub">tier</span></th>
               <th scope="col" class="num sortable is-metric" data-sort="luck">Luck<span class="th-sub">pythag</span></th>
               <th scope="col" class="num sortable is-metric" data-sort="penalties">Penalties<span class="th-sub">yds/g</span></th>
-              <th scope="col" class="num sortable" data-sort="record">Record</th>
-              <th scope="col" class="num sortable" data-sort="seed">Seed</th>
               <th scope="col" class="num sortable" data-sort="mktDiv" data-mkt>Div<span class="th-sub">de-vig</span></th>
               <th scope="col" class="num sortable" data-sort="mktConf" data-mkt>Conf<span class="th-sub">de-vig</span></th>
               <th scope="col" class="num sortable" data-sort="mktSB" data-mkt>SB<span class="th-sub">de-vig</span></th>
@@ -408,7 +361,7 @@
 
     <!-- ================= SOURCES ================= -->
     <section class="bun-section" id="sources">
-      <h2>Sources</h2>
+      <h3>Sources</h3>
 
       <ul class="bun-links">
         <li>
@@ -519,12 +472,6 @@
      * Playoff Picture draws the cut line rather than calling anyone in. */
     function recordOf(s) {
       return s.w + '-' + s.l + (s.t ? '-' + s.t : '');
-    }
-
-    function fmtSeed(t) {
-      var seed = t.status.seed;
-      if (!seed) return '<span class="muted">&mdash;</span>';
-      return seed > 7 ? '<span class="muted">' + seed + '</span>' : String(seed);
     }
 
     function statusLine(t) {
@@ -849,8 +796,13 @@
     // card instead: on the table it was a second number per column that nobody
     // compares across teams, and thirty-two rows of it buried the z-scores that
     // the columns are actually sorted and heat-mapped on.
+    // The cell carries the wash (the SRS page's tinted cells) and the number
+    // its heat colour, so the class and --heat go on the <td> as well.
     function zCell(key, z) {
-      return '<td class="z-cell">' + fmtZ(z, key) + '</td>';
+      if (z == null) return '<td class="z-cell"></td>';
+      var cls = z > 0.05 ? 'pos' : (z < -0.05 ? 'neg' : 'flat');
+      return '<td class="z-cell ' + cls + '" style="--heat:' + heat(z, key) + '">' +
+        fmtZ(z, key) + '</td>';
     }
 
     // Two lines, like the z-cells beside it: the number the sheet published,
@@ -1464,13 +1416,6 @@
       team: function (t) { return t.team; },
       score: function (t) { return scoreOf(t); },
       // Every metric column sorts on its z, filled in from COMP below.
-      // Win percentage, ties as halves, so 12-3 sorts above 11-3-1.
-      record: function (t) {
-        var s = t.status, g = s.w + s.l + s.t;
-        return g ? (s.w + 0.5 * s.t) / g : null;
-      },
-      // Negated so the default best-first sort puts the 1 seed on top.
-      seed: function (t) { return t.status.seed ? -t.status.seed : null; },
       mktDiv: function (t) { return mktValue('division', t); },
       mktConf: function (t) { return mktValue('conference', t); },
       mktSB: function (t) { return mktValue('superBowl', t); }
@@ -1492,8 +1437,6 @@
         '<td class="col-team">' + logo(t, 'team-logo') + '</td>' +
         scoreCell(t) +
         COMP.map(function (c) { return zCell(c.key, t.z[c.key]); }).join('') +
-        '<td class="num">' + esc(recordOf(t.status)) + '</td>' +
-        '<td class="num">' + fmtSeed(t) + '</td>' +
         (SHOW_MARKET
           ? '<td class="num">' + fmtMkt('division', t) + '</td>' +
             '<td class="num">' + fmtMkt('conference', t) + '</td>' +
