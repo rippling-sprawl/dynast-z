@@ -1,0 +1,7732 @@
+{
+  "title": "Playoff Manifesto",
+  "season": 2026,
+  "phase": "regular",
+  "asOf": "2026-12-28T19:14:10+00:00",
+  "statsThroughWeek": 16,
+  "weights": {
+    "ptDiffPlayoff": 0.2,
+    "oLine": 0.15,
+    "havoc": 0.15,
+    "downs": 0.1,
+    "redZone": 0.1,
+    "sos": 0.1,
+    "turnovers": 0.05,
+    "coaches": 0.05,
+    "luck": 0.05,
+    "penalties": 0.05
+  },
+  "pffOlEndCount": 0,
+  "sources": {
+    "status": "balldontlie /nfl/v1/standings and postseason /nfl/v1/games",
+    "pbp": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
+    "srs": "Supabase srs_seasons (the SRS page)",
+    "model": "data/nfl_projections_2026.json"
+  },
+  "overrides": {
+    "eliminate": [
+      "HOU",
+      "LV",
+      "NYJ"
+    ]
+  },
+  "teams": [
+    {
+      "team": "Chicago Bears",
+      "abbr": "CHI",
+      "short": "Bears",
+      "conf": "NFC",
+      "div": "North",
+      "score": 0.79,
+      "z": {
+        "ptDiffPlayoff": 1.9,
+        "oLine": 1.2,
+        "havoc": 0.2,
+        "downs": 1.0,
+        "redZone": 0.4,
+        "sos": 1.0,
+        "turnovers": -0.4,
+        "coaches": 1.2,
+        "luck": -1.6,
+        "penalties": -0.0
+      },
+      "raw": {
+        "oLineRank": 5,
+        "oLinePre": 5,
+        "oLineEnd": false,
+        "sos": 1.3,
+        "havoc": 16.2,
+        "coachTier": 2,
+        "winsAbovePythag": 2.4,
+        "turnovers": -3,
+        "takeaways": 19,
+        "giveaways": 22,
+        "downs": 46.1,
+        "thirdConv": 90,
+        "thirdAtt": 204,
+        "fourthConv": 17,
+        "fourthAtt": 28,
+        "ptDiffPlayoff": 7.9,
+        "ptDiffPlayoffTotal": 55,
+        "ptDiffPlayoffGames": 7,
+        "redZone": 62.3,
+        "rzTds": 33,
+        "rzTrips": 53,
+        "penalties": 54.4,
+        "penCount": 98,
+        "penYards": 816,
+        "pressures": 90,
+        "dropbacks": 555
+      },
+      "rank": {
+        "ptDiffPlayoff": 1,
+        "oLine": 5,
+        "havoc": 11,
+        "downs": 6,
+        "redZone": 11,
+        "sos": 5,
+        "turnovers": 21,
+        "coaches": 3,
+        "luck": 29,
+        "penalties": 17
+      },
+      "oline": {
+        "verdict": "Center retirement is the swing factor.",
+        "injuries": [
+          "Ozzy Trapilo missed time as a rookie"
+        ],
+        "pros": [
+          "Trapilo flashed before the injury"
+        ],
+        "cons": [
+          "Drew Dalman's retirement is a significant blow"
+        ],
+        "action": {
+          "rank": 7,
+          "prevRank": 4,
+          "tier": "The Ol' Stalwarts",
+          "verdict": "Last year's sleeper delivered; the center's retirement is the tax.",
+          "notes": [
+            "Finished third in PFF's rank by the end of last season",
+            "C Drew Dalman's unexpected retirement is the setback",
+            "LG Joe Thuney is a stud and RT Darnell Wright anchors the league's best run-blocking right side",
+            "Caleb Williams' improved pocket management is partly a line story"
+          ]
+        }
+      },
+      "odds": {
+        "make": 114.0,
+        "miss": -134.0,
+        "division": 340.0,
+        "winTotal": 9.5,
+        "over": 110,
+        "under": -130,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 12,
+        "l": 3,
+        "t": 0,
+        "pf": 406,
+        "pa": 317,
+        "pythagW": 9.6,
+        "winsAbovePythag": 2.4
+      },
+      "qb": {
+        "name": "C.Williams",
+        "rank": 8,
+        "of": 38,
+        "epa": 0.146,
+        "dropbacks": 443
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 2,
+          "opp": "MIN",
+          "name": "C.Wentz",
+          "rank": null
+        },
+        {
+          "week": 3,
+          "opp": "PHI",
+          "name": "J.Hurts",
+          "rank": 25
+        },
+        {
+          "week": 4,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 5,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 6,
+          "opp": "ATL",
+          "name": "M.Penix",
+          "rank": 33
+        },
+        {
+          "week": 7,
+          "opp": "NE",
+          "name": "D.Maye",
+          "rank": 5
+        },
+        {
+          "week": 8,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        },
+        {
+          "week": 9,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 11,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 12,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 13,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 14,
+          "opp": "MIA",
+          "name": "K.McCord",
+          "rank": 38
+        },
+        {
+          "week": 15,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 16,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "L.Burden",
+          "targets": 13,
+          "tds": 3
+        },
+        {
+          "name": "C.Loveland",
+          "targets": 12,
+          "tds": 3
+        },
+        {
+          "name": "R.Odunze",
+          "targets": 12,
+          "tds": 3
+        }
+      ],
+      "srs": {
+        "sos": 1.3,
+        "srs": 7.2,
+        "osrs": 5.2,
+        "dsrs": 2.0,
+        "ranks": {
+          "srs": 4,
+          "osrs": 7,
+          "dsrs": 8,
+          "sos": 5
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 2,
+        "w": 12,
+        "l": 3,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Detroit Lions",
+      "abbr": "DET",
+      "short": "Lions",
+      "conf": "NFC",
+      "div": "North",
+      "score": 0.31,
+      "z": {
+        "ptDiffPlayoff": 1.0,
+        "oLine": -0.3,
+        "havoc": 0.4,
+        "downs": 0.4,
+        "redZone": 0.9,
+        "sos": -0.3,
+        "turnovers": 0.8,
+        "coaches": 0.3,
+        "luck": -1.4,
+        "penalties": 0.1
+      },
+      "raw": {
+        "oLineRank": 19,
+        "oLinePre": 19,
+        "oLineEnd": false,
+        "sos": -0.4,
+        "havoc": 16.5,
+        "coachTier": 4,
+        "winsAbovePythag": 2.1,
+        "turnovers": 6,
+        "takeaways": 14,
+        "giveaways": 8,
+        "downs": 43.1,
+        "thirdConv": 67,
+        "thirdAtt": 167,
+        "fourthConv": 14,
+        "fourthAtt": 21,
+        "ptDiffPlayoff": 2.0,
+        "ptDiffPlayoffTotal": 12,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 66.0,
+        "rzTds": 35,
+        "rzTrips": 53,
+        "penalties": 53.8,
+        "penCount": 89,
+        "penYards": 753,
+        "pressures": 103,
+        "dropbacks": 623
+      },
+      "rank": {
+        "ptDiffPlayoff": 6,
+        "oLine": 19,
+        "havoc": 10,
+        "downs": 12,
+        "redZone": 8,
+        "sos": 17,
+        "turnovers": 8,
+        "coaches": 13,
+        "luck": 28,
+        "penalties": 15
+      },
+      "oline": {
+        "verdict": "An injury knocked them out of the top tier.",
+        "injuries": [
+          "Cade Mays injured"
+        ],
+        "pros": [
+          "Sewell posted a career-high 95.1 before sliding to left tackle"
+        ],
+        "cons": [
+          "Mays' injury is the main reason for the drop",
+          "Rookie Blake Miller thrown in"
+        ],
+        "action": {
+          "rank": 17,
+          "prevRank": 8,
+          "tier": "Wild Cards I'm Skeptical Of",
+          "verdict": "A real fall from grace after three straight years in the top three.",
+          "notes": [
+            "Penei Sewell moves back to left tackle, one of three starters in new spots",
+            "First-rounder Blake Miller starts at right tackle",
+            "C Cade Mays misses the first half of the season, and the interior looks particularly shaky",
+            "Jared Goff is great in a clean pocket and struggles badly with quick pressure"
+          ]
+        }
+      },
+      "odds": {
+        "make": -210.0,
+        "miss": 176.0,
+        "division": 150.0,
+        "winTotal": 10.5,
+        "over": -120,
+        "under": -100,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 11,
+        "l": 3,
+        "t": 0,
+        "pf": 401,
+        "pa": 319,
+        "pythagW": 8.9,
+        "winsAbovePythag": 2.1
+      },
+      "qb": {
+        "name": "J.Goff",
+        "rank": 4,
+        "of": 38,
+        "epa": 0.182,
+        "dropbacks": 494
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 2,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 3,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 4,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 5,
+          "opp": "ARI",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 7,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 8,
+          "opp": "MIN",
+          "name": "K.Murray",
+          "rank": 24
+        },
+        {
+          "week": 9,
+          "opp": "MIA",
+          "name": "M.Willis",
+          "rank": 29
+        },
+        {
+          "week": 10,
+          "opp": "NE",
+          "name": "T.DeVito",
+          "rank": 34
+        },
+        {
+          "week": 11,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 12,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 13,
+          "opp": "ATL",
+          "name": "A.Dalton",
+          "rank": null
+        },
+        {
+          "week": 14,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 15,
+          "opp": "MIN",
+          "name": "K.Cousins",
+          "rank": 14
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "A.St. Brown",
+          "targets": 25,
+          "tds": 6
+        },
+        {
+          "name": "S.LaPorta",
+          "targets": 15,
+          "tds": 3
+        },
+        {
+          "name": "J.Williams",
+          "targets": 13,
+          "tds": 5
+        }
+      ],
+      "srs": {
+        "sos": -0.4,
+        "srs": 5.5,
+        "osrs": 5.9,
+        "dsrs": -0.5,
+        "ranks": {
+          "srs": 7,
+          "osrs": 3,
+          "dsrs": 17,
+          "sos": 17
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 5,
+        "w": 11,
+        "l": 3,
+        "t": 0,
+        "left": 3
+      }
+    },
+    {
+      "team": "Minnesota Vikings",
+      "abbr": "MIN",
+      "short": "Vikings",
+      "conf": "NFC",
+      "div": "North",
+      "score": 0.55,
+      "z": {
+        "ptDiffPlayoff": 0.1,
+        "oLine": 0.5,
+        "havoc": 2.9,
+        "downs": -0.5,
+        "redZone": -1.2,
+        "sos": 1.0,
+        "turnovers": 0.1,
+        "coaches": 0.7,
+        "luck": -0.7,
+        "penalties": 1.7
+      },
+      "raw": {
+        "oLineRank": 12,
+        "oLinePre": 12,
+        "oLineEnd": false,
+        "sos": 1.3,
+        "havoc": 22.9,
+        "coachTier": 3,
+        "winsAbovePythag": 1.1,
+        "turnovers": 1,
+        "takeaways": 21,
+        "giveaways": 20,
+        "downs": 38.9,
+        "thirdConv": 72,
+        "thirdAtt": 193,
+        "fourthConv": 10,
+        "fourthAtt": 18,
+        "ptDiffPlayoff": -4.1,
+        "ptDiffPlayoffTotal": -29,
+        "ptDiffPlayoffGames": 7,
+        "redZone": 48.8,
+        "rzTds": 20,
+        "rzTrips": 41,
+        "penalties": 40.9,
+        "penCount": 76,
+        "penYards": 614,
+        "pressures": 113,
+        "dropbacks": 494
+      },
+      "rank": {
+        "ptDiffPlayoff": 13,
+        "oLine": 12,
+        "havoc": 1,
+        "downs": 21,
+        "redZone": 27,
+        "sos": 5,
+        "turnovers": 14,
+        "coaches": 8,
+        "luck": 25,
+        "penalties": 1
+      },
+      "oline": {
+        "verdict": "Elite when healthy is the whole story.",
+        "injuries": [
+          "Darrisaw has a long injury history"
+        ],
+        "pros": [
+          "Darrisaw is elite when available",
+          "Donovan Jackson promising in year two"
+        ],
+        "cons": [
+          "Darrisaw availability"
+        ],
+        "action": {
+          "rank": 13,
+          "prevRank": 3,
+          "tier": "Wild Cards I Believe In",
+          "verdict": "Huge investment, never healthy enough to show it.",
+          "notes": [
+            "C Ryan Kelly retired",
+            "LT Christian Darrisaw is a top-10 lineman when healthy but has played only 17 games in two years",
+            "Darrisaw and Brian O'Neill are an excellent run-blocking tackle duo",
+            "Frank Smith's zone background should suit them"
+          ]
+        }
+      },
+      "odds": {
+        "make": 148.0,
+        "miss": -176.0,
+        "division": 450.0,
+        "winTotal": 8.5,
+        "over": -108,
+        "under": -111,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 10,
+        "l": 5,
+        "t": 0,
+        "pf": 288,
+        "pa": 245,
+        "pythagW": 8.9,
+        "winsAbovePythag": 1.1
+      },
+      "qb": {
+        "name": "K.Cousins",
+        "rank": 14,
+        "of": 38,
+        "epa": 0.082,
+        "dropbacks": 610
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 2,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 3,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 4,
+          "opp": "MIA",
+          "name": "M.Willis",
+          "rank": 29
+        },
+        {
+          "week": 5,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 7,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 8,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 9,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 10,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 11,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 12,
+          "opp": "ATL",
+          "name": "M.Penix",
+          "rank": 33
+        },
+        {
+          "week": 13,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 14,
+          "opp": "NE",
+          "name": "T.DeVito",
+          "rank": 34
+        },
+        {
+          "week": 15,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 16,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "T.Hockenson",
+          "targets": 16,
+          "tds": 5
+        },
+        {
+          "name": "J.Jefferson",
+          "targets": 15,
+          "tds": 4
+        },
+        {
+          "name": "A.Jones",
+          "targets": 10,
+          "tds": 0
+        }
+      ],
+      "srs": {
+        "sos": 1.3,
+        "srs": 4.2,
+        "osrs": -4.1,
+        "dsrs": 8.2,
+        "ranks": {
+          "srs": 8,
+          "osrs": 26,
+          "dsrs": 1,
+          "sos": 5
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 6,
+        "w": 10,
+        "l": 5,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Green Bay Packers",
+      "abbr": "GB",
+      "short": "Packers",
+      "conf": "NFC",
+      "div": "North",
+      "score": 0.1,
+      "z": {
+        "ptDiffPlayoff": 0.8,
+        "oLine": -1.2,
+        "havoc": -0.3,
+        "downs": 0.2,
+        "redZone": -0.2,
+        "sos": 1.4,
+        "turnovers": 1.0,
+        "coaches": 0.7,
+        "luck": -0.0,
+        "penalties": -1.3
+      },
+      "raw": {
+        "oLineRank": 28,
+        "oLinePre": 28,
+        "oLineEnd": false,
+        "sos": 1.8,
+        "havoc": 14.9,
+        "coachTier": 3,
+        "winsAbovePythag": 0.0,
+        "turnovers": 7,
+        "takeaways": 26,
+        "giveaways": 19,
+        "downs": 42.4,
+        "thirdConv": 72,
+        "thirdAtt": 183,
+        "fourthConv": 15,
+        "fourthAtt": 22,
+        "ptDiffPlayoff": 0.6,
+        "ptDiffPlayoffTotal": 5,
+        "ptDiffPlayoffGames": 8,
+        "redZone": 56.6,
+        "rzTds": 30,
+        "rzTrips": 53,
+        "penalties": 64.5,
+        "penCount": 115,
+        "penYards": 967,
+        "pressures": 83,
+        "dropbacks": 558
+      },
+      "rank": {
+        "ptDiffPlayoff": 8,
+        "oLine": 28,
+        "havoc": 20,
+        "downs": 15,
+        "redZone": 18,
+        "sos": 4,
+        "turnovers": 6,
+        "coaches": 8,
+        "luck": 17,
+        "penalties": 30
+      },
+      "oline": {
+        "verdict": "One trustworthy starter out of five.",
+        "injuries": [],
+        "pros": [
+          "Bako-Bewele is solid at right tackle"
+        ],
+        "cons": [
+          "The other four starters have one combined season above a 65.0 grade"
+        ],
+        "action": {
+          "rank": 28,
+          "prevRank": 10,
+          "tier": "All Downside",
+          "verdict": "A gigantic drop off from what Green Bay usually works with.",
+          "notes": [
+            "The line ranked 7th to 13th reliably for half a decade before cratering last season",
+            "RT Zach Bako-Bewele is the real strength but is coming off a late-season patella tear",
+            "Everything else is near the bottom of the league, including a disappointing Jordan Morgan at left tackle"
+          ]
+        }
+      },
+      "odds": {
+        "make": -116.0,
+        "miss": -102.0,
+        "division": 260.0,
+        "winTotal": 9.5,
+        "over": -122,
+        "under": 102,
+        "winBooks": [
+          "dk",
+          "fd"
+        ]
+      },
+      "pythag": {
+        "w": 8,
+        "l": 7,
+        "t": 0,
+        "pf": 356,
+        "pa": 335,
+        "pythagW": 8.0,
+        "winsAbovePythag": 0.0
+      },
+      "qb": {
+        "name": "J.Love",
+        "rank": 7,
+        "of": 38,
+        "epa": 0.155,
+        "dropbacks": 569
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "MIN",
+          "name": "C.Wentz",
+          "rank": null
+        },
+        {
+          "week": 2,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 3,
+          "opp": "ATL",
+          "name": "M.Penix",
+          "rank": 33
+        },
+        {
+          "week": 4,
+          "opp": "TB",
+          "name": "J.Daniels",
+          "rank": null
+        },
+        {
+          "week": 5,
+          "opp": "CHI",
+          "name": "T.Bagent",
+          "rank": null
+        },
+        {
+          "week": 6,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 7,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 8,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 9,
+          "opp": "NE",
+          "name": "D.Maye",
+          "rank": 5
+        },
+        {
+          "week": 10,
+          "opp": "MIN",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 12,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 13,
+          "opp": "NO",
+          "name": "S.Rattler",
+          "rank": null
+        },
+        {
+          "week": 14,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 15,
+          "opp": "MIA",
+          "name": "M.Willis",
+          "rank": 29
+        },
+        {
+          "week": 16,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "M.Golden",
+          "targets": 20,
+          "tds": 5
+        },
+        {
+          "name": "C.Watson",
+          "targets": 12,
+          "tds": 6
+        },
+        {
+          "name": "T.Kraft",
+          "targets": 11,
+          "tds": 3
+        }
+      ],
+      "srs": {
+        "sos": 1.8,
+        "srs": 3.2,
+        "osrs": 1.7,
+        "dsrs": 1.5,
+        "ranks": {
+          "srs": 11,
+          "osrs": 9,
+          "dsrs": 12,
+          "sos": 4
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 9,
+        "w": 8,
+        "l": 7,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Tampa Bay Buccaneers",
+      "abbr": "TB",
+      "short": "Buccaneers",
+      "conf": "NFC",
+      "div": "South",
+      "score": 0.26,
+      "z": {
+        "ptDiffPlayoff": 0.3,
+        "oLine": 1.4,
+        "havoc": -0.8,
+        "downs": 0.3,
+        "redZone": -0.3,
+        "sos": 0.1,
+        "turnovers": 0.6,
+        "coaches": -0.6,
+        "luck": 1.2,
+        "penalties": 0.7
+      },
+      "raw": {
+        "oLineRank": 3,
+        "oLinePre": 3,
+        "oLineEnd": false,
+        "sos": 0.1,
+        "havoc": 13.6,
+        "coachTier": 6,
+        "winsAbovePythag": -1.8,
+        "turnovers": 4,
+        "takeaways": 26,
+        "giveaways": 22,
+        "downs": 42.9,
+        "thirdConv": 89,
+        "thirdAtt": 213,
+        "fourthConv": 13,
+        "fourthAtt": 25,
+        "ptDiffPlayoff": -3.0,
+        "ptDiffPlayoffTotal": -21,
+        "ptDiffPlayoffGames": 7,
+        "redZone": 55.8,
+        "rzTds": 29,
+        "rzTrips": 52,
+        "penalties": 48.8,
+        "penCount": 103,
+        "penYards": 732,
+        "pressures": 73,
+        "dropbacks": 536
+      },
+      "rank": {
+        "ptDiffPlayoff": 12,
+        "oLine": 3,
+        "havoc": 28,
+        "downs": 13,
+        "redZone": 22,
+        "sos": 13,
+        "turnovers": 11,
+        "coaches": 20,
+        "luck": 4,
+        "penalties": 8
+      },
+      "oline": {
+        "verdict": "Elite tackle duo carries the unit.",
+        "injuries": [],
+        "pros": [
+          "Wirfs career-high 92.7",
+          "Goedeke allowed no sack or hit on 416 pass-block snaps"
+        ],
+        "cons": [],
+        "action": {
+          "rank": 2,
+          "prevRank": 5,
+          "tier": "Could End the Year No. 1",
+          "verdict": "Healthy again after 27 games lost at right tackle and both guards.",
+          "notes": [
+            "Tristan Wirfs is arguably the best tackle in football and especially elite in pass protection",
+            "Luke Goedeke is back healthy at right tackle and Cody Mauch is a rising star at right guard",
+            "Better at pass blocking than run blocking"
+          ]
+        }
+      },
+      "odds": {
+        "make": 142.0,
+        "miss": -168.0,
+        "division": 200.0,
+        "winTotal": 8.5,
+        "over": 113,
+        "under": -134,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 6,
+        "l": 9,
+        "t": 0,
+        "pf": 342,
+        "pa": 332,
+        "pythagW": 7.8,
+        "winsAbovePythag": -1.8
+      },
+      "qb": {
+        "name": "B.Mayfield",
+        "rank": 28,
+        "of": 38,
+        "epa": -0.026,
+        "dropbacks": 420
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 2,
+          "opp": "CLE",
+          "name": "D.Watson",
+          "rank": 22
+        },
+        {
+          "week": 3,
+          "opp": "MIN",
+          "name": "K.Murray",
+          "rank": 24
+        },
+        {
+          "week": 4,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 5,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 6,
+          "opp": "PIT",
+          "name": "A.Rodgers",
+          "rank": 30
+        },
+        {
+          "week": 7,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 8,
+          "opp": "ATL",
+          "name": "M.Penix",
+          "rank": 33
+        },
+        {
+          "week": 9,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 11,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 12,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 13,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 14,
+          "opp": "BAL",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 15,
+          "opp": "NO",
+          "name": "S.Rattler",
+          "rank": null
+        },
+        {
+          "week": 16,
+          "opp": "ATL",
+          "name": "D.Jones",
+          "rank": 37
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "E.Egbuka",
+          "targets": 14,
+          "tds": 4
+        },
+        {
+          "name": "T.Hurst",
+          "targets": 13,
+          "tds": 3
+        },
+        {
+          "name": "B.Irving",
+          "targets": 10,
+          "tds": 2
+        }
+      ],
+      "srs": {
+        "sos": 0.1,
+        "srs": 0.7,
+        "osrs": -0.7,
+        "dsrs": 1.4,
+        "ranks": {
+          "srs": 16,
+          "osrs": 16,
+          "dsrs": 13,
+          "sos": 13
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 11,
+        "w": 6,
+        "l": 9,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "New Orleans Saints",
+      "abbr": "NO",
+      "short": "Saints",
+      "conf": "NFC",
+      "div": "South",
+      "score": 0.24,
+      "z": {
+        "ptDiffPlayoff": -0.2,
+        "oLine": 0.1,
+        "havoc": -0.2,
+        "downs": 1.1,
+        "redZone": 1.0,
+        "sos": 0.1,
+        "turnovers": -0.7,
+        "coaches": -0.2,
+        "luck": 0.9,
+        "penalties": 1.4
+      },
+      "raw": {
+        "oLineRank": 16,
+        "oLinePre": 16,
+        "oLineEnd": false,
+        "sos": 0.1,
+        "havoc": 15.0,
+        "coachTier": 5,
+        "winsAbovePythag": -1.4,
+        "turnovers": -5,
+        "takeaways": 18,
+        "giveaways": 23,
+        "downs": 46.5,
+        "thirdConv": 96,
+        "thirdAtt": 214,
+        "fourthConv": 16,
+        "fourthAtt": 27,
+        "ptDiffPlayoff": -6.0,
+        "ptDiffPlayoffTotal": -48,
+        "ptDiffPlayoffGames": 8,
+        "redZone": 67.3,
+        "rzTds": 35,
+        "rzTrips": 52,
+        "penalties": 43.5,
+        "penCount": 84,
+        "penYards": 653,
+        "pressures": 80,
+        "dropbacks": 533
+      },
+      "rank": {
+        "ptDiffPlayoff": 20,
+        "oLine": 16,
+        "havoc": 18,
+        "downs": 5,
+        "redZone": 4,
+        "sos": 13,
+        "turnovers": 23,
+        "coaches": 17,
+        "luck": 8,
+        "penalties": 4
+      },
+      "oline": {
+        "verdict": "Young tackle plus a stable center.",
+        "injuries": [],
+        "pros": [
+          "Kelvin Banks Jr. led all rookies at 73.5",
+          "Erik McCoy returns at center"
+        ],
+        "cons": [],
+        "action": {
+          "rank": 14,
+          "prevRank": 25,
+          "tier": "Wild Cards I Believe In",
+          "verdict": "On the rise off a heavy investment.",
+          "notes": [
+            "Four starters return, with new LG David Edwards the only change",
+            "Both tackles were the last two first-round picks",
+            "Balanced with no stars and no glaring weakness beyond health"
+          ]
+        }
+      },
+      "odds": {
+        "make": 180.0,
+        "miss": -215.0,
+        "division": 240.0,
+        "winTotal": 7.5,
+        "over": -117,
+        "under": -103,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 5,
+        "l": 10,
+        "t": 0,
+        "pf": 352,
+        "pa": 397,
+        "pythagW": 6.4,
+        "winsAbovePythag": -1.4
+      },
+      "qb": {
+        "name": "T.Shough",
+        "rank": 21,
+        "of": 38,
+        "epa": 0.025,
+        "dropbacks": 479
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 2,
+          "opp": "BAL",
+          "name": "L.Jackson",
+          "rank": null
+        },
+        {
+          "week": 3,
+          "opp": "LV",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 4,
+          "opp": "ATL",
+          "name": "M.Penix",
+          "rank": 33
+        },
+        {
+          "week": 5,
+          "opp": "MIN",
+          "name": "K.Murray",
+          "rank": 24
+        },
+        {
+          "week": 6,
+          "opp": "NYG",
+          "name": "J.Winston",
+          "rank": 35
+        },
+        {
+          "week": 7,
+          "opp": "PIT",
+          "name": "A.Rodgers",
+          "rank": 30
+        },
+        {
+          "week": 9,
+          "opp": "CLE",
+          "name": "S.Sanders",
+          "rank": 20
+        },
+        {
+          "week": 10,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 11,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 12,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 13,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 14,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 15,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 16,
+          "opp": "ARI",
+          "name": "C.Beck",
+          "rank": null
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "D.Vele",
+          "targets": 15,
+          "tds": 5
+        },
+        {
+          "name": "J.Johnson",
+          "targets": 12,
+          "tds": 4
+        },
+        {
+          "name": "C.Olave",
+          "targets": 10,
+          "tds": 2
+        }
+      ],
+      "srs": {
+        "sos": 0.1,
+        "srs": -2.9,
+        "osrs": 0.1,
+        "dsrs": -3.0,
+        "ranks": {
+          "srs": 23,
+          "osrs": 13,
+          "dsrs": 27,
+          "sos": 13
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 12,
+        "w": 5,
+        "l": 10,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Atlanta Falcons",
+      "abbr": "ATL",
+      "short": "Falcons",
+      "conf": "NFC",
+      "div": "South",
+      "score": -0.15,
+      "z": {
+        "ptDiffPlayoff": -1.1,
+        "oLine": 0.8,
+        "havoc": 0.6,
+        "downs": -1.5,
+        "redZone": -0.2,
+        "sos": 1.7,
+        "turnovers": -1.5,
+        "coaches": -1.1,
+        "luck": 0.4,
+        "penalties": -0.6
+      },
+      "raw": {
+        "oLineRank": 9,
+        "oLinePre": 9,
+        "oLineEnd": false,
+        "sos": 2.1,
+        "havoc": 17.0,
+        "coachTier": 7,
+        "winsAbovePythag": -0.6,
+        "turnovers": -11,
+        "takeaways": 15,
+        "giveaways": 26,
+        "downs": 34.1,
+        "thirdConv": 61,
+        "thirdAtt": 185,
+        "fourthConv": 12,
+        "fourthAtt": 29,
+        "ptDiffPlayoff": -12.2,
+        "ptDiffPlayoffTotal": -98,
+        "ptDiffPlayoffGames": 8,
+        "redZone": 57.1,
+        "rzTds": 24,
+        "rzTrips": 42,
+        "penalties": 58.9,
+        "penCount": 104,
+        "penYards": 884,
+        "pressures": 93,
+        "dropbacks": 546
+      },
+      "rank": {
+        "ptDiffPlayoff": 28,
+        "oLine": 9,
+        "havoc": 7,
+        "downs": 30,
+        "redZone": 17,
+        "sos": 3,
+        "turnovers": 30,
+        "coaches": 23,
+        "luck": 14,
+        "penalties": 25
+      },
+      "oline": {
+        "verdict": "Elite guard play, coaching turnover.",
+        "injuries": [],
+        "pros": [
+          "Chris Lindstrom is an elite run blocker"
+        ],
+        "cons": [
+          "OL coach Dwayne Ledford left for Baltimore"
+        ],
+        "action": {
+          "rank": 11,
+          "prevRank": 9,
+          "tier": "Good Not Great",
+          "verdict": "Four straight seasons parked in the 7-to-11 range.",
+          "notes": [
+            "LT Jake Matthews is dependable and RG Chris Lindstrom is strong",
+            "Much better at run blocking, especially inside",
+            "New OL coach Bill Callahan replaces Dwayne Ledford, and Jawaan Taylor is the new starting RT"
+          ]
+        }
+      },
+      "odds": {
+        "make": 220.0,
+        "miss": -270.0,
+        "division": 310.0,
+        "winTotal": 7.5,
+        "over": 111,
+        "under": -132,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 4,
+        "l": 11,
+        "t": 0,
+        "pf": 271,
+        "pa": 380,
+        "pythagW": 4.6,
+        "winsAbovePythag": -0.6
+      },
+      "qb": {
+        "name": "M.Penix",
+        "rank": 33,
+        "of": 38,
+        "epa": -0.062,
+        "dropbacks": 294
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "PIT",
+          "name": "A.Rodgers",
+          "rank": 30
+        },
+        {
+          "week": 2,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 3,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 4,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 5,
+          "opp": "BAL",
+          "name": "T.Huntley",
+          "rank": null
+        },
+        {
+          "week": 6,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 7,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 8,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 9,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 10,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 12,
+          "opp": "MIN",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 13,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 14,
+          "opp": "CLE",
+          "name": "S.Sanders",
+          "rank": 20
+        },
+        {
+          "week": 15,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 16,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "D.London",
+          "targets": 14,
+          "tds": 2
+        },
+        {
+          "name": "K.Pitts",
+          "targets": 11,
+          "tds": 5
+        },
+        {
+          "name": "J.Dotson",
+          "targets": 10,
+          "tds": 2
+        }
+      ],
+      "srs": {
+        "sos": 2.1,
+        "srs": -5.1,
+        "osrs": -3.6,
+        "dsrs": -1.5,
+        "ranks": {
+          "srs": 26,
+          "osrs": 25,
+          "dsrs": 21,
+          "sos": 3
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 14,
+        "w": 4,
+        "l": 11,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Carolina Panthers",
+      "abbr": "CAR",
+      "short": "Panthers",
+      "conf": "NFC",
+      "div": "South",
+      "score": -0.13,
+      "z": {
+        "ptDiffPlayoff": 0.8,
+        "oLine": -1.0,
+        "havoc": -1.6,
+        "downs": 0.0,
+        "redZone": 1.5,
+        "sos": 0.3,
+        "turnovers": 1.5,
+        "coaches": -0.6,
+        "luck": -0.4,
+        "penalties": -2.2
+      },
+      "raw": {
+        "oLineRank": 26,
+        "oLinePre": 26,
+        "oLineEnd": false,
+        "sos": 0.4,
+        "havoc": 11.7,
+        "coachTier": 6,
+        "winsAbovePythag": 0.6,
+        "turnovers": 11,
+        "takeaways": 25,
+        "giveaways": 14,
+        "downs": 41.4,
+        "thirdConv": 75,
+        "thirdAtt": 197,
+        "fourthConv": 19,
+        "fourthAtt": 30,
+        "ptDiffPlayoff": 0.2,
+        "ptDiffPlayoffTotal": 1,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 71.2,
+        "rzTds": 42,
+        "rzTrips": 59,
+        "penalties": 71.3,
+        "penCount": 120,
+        "penYards": 1070,
+        "pressures": 71,
+        "dropbacks": 606
+      },
+      "rank": {
+        "ptDiffPlayoff": 9,
+        "oLine": 26,
+        "havoc": 31,
+        "downs": 17,
+        "redZone": 3,
+        "sos": 11,
+        "turnovers": 2,
+        "coaches": 20,
+        "luck": 20,
+        "penalties": 31
+      },
+      "oline": {
+        "verdict": "Both starting tackles unavailable.",
+        "injuries": [
+          "Ekwonu and Moton both out"
+        ],
+        "pros": [],
+        "cons": [
+          "Walker and Freeling stepping into both tackle spots"
+        ],
+        "action": {
+          "rank": 27,
+          "prevRank": 13,
+          "tier": "All Downside",
+          "verdict": "Heavily invested and injured at four of five spots.",
+          "notes": [
+            "LT Ikem Ekwonu is back from a torn Achilles and RT Taylor Moton is out indefinitely with blood clots",
+            "Guards Damien Lewis and Robert Hunt are both nursing injuries",
+            "Rasheed Walker is a forced short-term start and raw first-rounder Monroe Freeling has to play",
+            "If it does not get healthy, this could end the Bryce Young era"
+          ]
+        }
+      },
+      "odds": {
+        "make": 235.0,
+        "miss": -290.0,
+        "division": 320.0,
+        "winTotal": 7.5,
+        "over": 112,
+        "under": -132,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 9,
+        "l": 6,
+        "t": 0,
+        "pf": 422,
+        "pa": 380,
+        "pythagW": 8.4,
+        "winsAbovePythag": 0.6
+      },
+      "qb": {
+        "name": "B.Young",
+        "rank": 11,
+        "of": 38,
+        "epa": 0.119,
+        "dropbacks": 587
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 2,
+          "opp": "ATL",
+          "name": "C.Rush",
+          "rank": null
+        },
+        {
+          "week": 3,
+          "opp": "CLE",
+          "name": "D.Watson",
+          "rank": 22
+        },
+        {
+          "week": 4,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 6,
+          "opp": "PHI",
+          "name": "T.McKee",
+          "rank": 36
+        },
+        {
+          "week": 7,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 8,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 9,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 10,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 11,
+          "opp": "BAL",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 12,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 13,
+          "opp": "MIN",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 14,
+          "opp": "NO",
+          "name": "S.Rattler",
+          "rank": null
+        },
+        {
+          "week": 15,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 16,
+          "opp": "PIT",
+          "name": "W.Howard",
+          "rank": null
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "T.McMillan",
+          "targets": 20,
+          "tds": 5
+        },
+        {
+          "name": "J.Coker",
+          "targets": 14,
+          "tds": 3
+        },
+        {
+          "name": "T.Tremble",
+          "targets": 13,
+          "tds": 5
+        }
+      ],
+      "srs": {
+        "sos": 0.4,
+        "srs": 3.2,
+        "osrs": 5.9,
+        "dsrs": -2.7,
+        "ranks": {
+          "srs": 11,
+          "osrs": 3,
+          "dsrs": 24,
+          "sos": 11
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 4,
+        "w": 9,
+        "l": 6,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Philadelphia Eagles",
+      "abbr": "PHI",
+      "short": "Eagles",
+      "conf": "NFC",
+      "div": "East",
+      "score": -0.15,
+      "z": {
+        "ptDiffPlayoff": -0.4,
+        "oLine": 1.5,
+        "havoc": -1.0,
+        "downs": -1.8,
+        "redZone": 0.6,
+        "sos": -0.7,
+        "turnovers": -0.8,
+        "coaches": 0.3,
+        "luck": 0.4,
+        "penalties": 1.1
+      },
+      "raw": {
+        "oLineRank": 2,
+        "oLinePre": 2,
+        "oLineEnd": false,
+        "sos": -0.9,
+        "havoc": 13.1,
+        "coachTier": 4,
+        "winsAbovePythag": -0.7,
+        "turnovers": -6,
+        "takeaways": 9,
+        "giveaways": 15,
+        "downs": 32.7,
+        "thirdConv": 64,
+        "thirdAtt": 192,
+        "fourthConv": 8,
+        "fourthAtt": 28,
+        "ptDiffPlayoff": -7.7,
+        "ptDiffPlayoffTotal": -46,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 63.6,
+        "rzTds": 21,
+        "rzTrips": 33,
+        "penalties": 46.1,
+        "penCount": 89,
+        "penYards": 692,
+        "pressures": 72,
+        "dropbacks": 550
+      },
+      "rank": {
+        "ptDiffPlayoff": 22,
+        "oLine": 2,
+        "havoc": 29,
+        "downs": 32,
+        "redZone": 9,
+        "sos": 24,
+        "turnovers": 25,
+        "coaches": 13,
+        "luck": 11,
+        "penalties": 7
+      },
+      "oline": {
+        "verdict": "Same five starters, but the O-line coach left.",
+        "injuries": [],
+        "pros": [
+          "Lane Johnson has graded 80+ in pass pro six straight seasons",
+          "Lineup continuity"
+        ],
+        "cons": [
+          "Loss of OL coach Jeff Stoutland"
+        ],
+        "action": {
+          "rank": 5,
+          "prevRank": 1,
+          "tier": "The Ol' Stalwarts",
+          "verdict": "Still loaded, but written up as a step back from No. 1.",
+          "notes": [
+            "LT Jordan Mailata is an elite run blocker and RT Lane Johnson an excellent pass blocker",
+            "Legendary OL coach Jeff Stoutland retired",
+            "RG Tyler Steen is the weak link, and depth plus injury concerns are mounting",
+            "Sean Mannion's zone-run and play-action system should help"
+          ]
+        }
+      },
+      "odds": {
+        "make": -168.0,
+        "miss": 142.0,
+        "division": 125.0,
+        "winTotal": 10.5,
+        "over": 116,
+        "under": -138,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 4,
+        "l": 11,
+        "t": 0,
+        "pf": 274,
+        "pa": 383,
+        "pythagW": 4.7,
+        "winsAbovePythag": -0.7
+      },
+      "qb": {
+        "name": "J.Milton",
+        "rank": 31,
+        "of": 38,
+        "epa": -0.052,
+        "dropbacks": 192
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 2,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 3,
+          "opp": "CHI",
+          "name": "C.Keenum",
+          "rank": null
+        },
+        {
+          "week": 4,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 5,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 6,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 7,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 8,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 9,
+          "opp": "NYG",
+          "name": "J.McCarthy",
+          "rank": 12
+        },
+        {
+          "week": 11,
+          "opp": "PIT",
+          "name": "A.Rodgers",
+          "rank": 30
+        },
+        {
+          "week": 12,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 13,
+          "opp": "ARI",
+          "name": "K.Slovis",
+          "rank": null
+        },
+        {
+          "week": 14,
+          "opp": "IND",
+          "name": "A.Richardson",
+          "rank": null
+        },
+        {
+          "week": 15,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        },
+        {
+          "week": 16,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "D.Smith",
+          "targets": 7,
+          "tds": 2
+        },
+        {
+          "name": "D.Cooper",
+          "targets": 4,
+          "tds": 3
+        },
+        {
+          "name": "D.Wicks",
+          "targets": 4,
+          "tds": 1
+        }
+      ],
+      "srs": {
+        "sos": -0.9,
+        "srs": -8.1,
+        "osrs": -5.6,
+        "dsrs": -2.5,
+        "ranks": {
+          "srs": 29,
+          "osrs": 31,
+          "dsrs": 23,
+          "sos": 24
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 16,
+        "w": 4,
+        "l": 11,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Dallas Cowboys",
+      "abbr": "DAL",
+      "short": "Cowboys",
+      "conf": "NFC",
+      "div": "East",
+      "score": -0.23,
+      "z": {
+        "ptDiffPlayoff": -1.0,
+        "oLine": -0.1,
+        "havoc": -0.7,
+        "downs": 1.3,
+        "redZone": 1.8,
+        "sos": -1.1,
+        "turnovers": -0.8,
+        "coaches": -0.2,
+        "luck": 1.4,
+        "penalties": -2.5
+      },
+      "raw": {
+        "oLineRank": 17,
+        "oLinePre": 17,
+        "oLineEnd": false,
+        "sos": -1.4,
+        "havoc": 14.0,
+        "coachTier": 5,
+        "winsAbovePythag": -2.2,
+        "turnovers": -6,
+        "takeaways": 11,
+        "giveaways": 17,
+        "downs": 47.7,
+        "thirdConv": 85,
+        "thirdAtt": 189,
+        "fourthConv": 18,
+        "fourthAtt": 27,
+        "ptDiffPlayoff": -11.5,
+        "ptDiffPlayoffTotal": -46,
+        "ptDiffPlayoffGames": 4,
+        "redZone": 73.3,
+        "rzTds": 44,
+        "rzTrips": 60,
+        "penalties": 73.5,
+        "penCount": 121,
+        "penYards": 1102,
+        "pressures": 72,
+        "dropbacks": 514
+      },
+      "rank": {
+        "ptDiffPlayoff": 26,
+        "oLine": 17,
+        "havoc": 26,
+        "downs": 4,
+        "redZone": 2,
+        "sos": 29,
+        "turnovers": 25,
+        "coaches": 17,
+        "luck": 3,
+        "penalties": 32
+      },
+      "oline": {
+        "verdict": "Interior could be the league's best; tackles are not.",
+        "injuries": [],
+        "pros": [
+          "Interior has a case as the best in football"
+        ],
+        "cons": [
+          "Tackle play, Tyler Guyton in particular"
+        ],
+        "action": {
+          "rank": 12,
+          "prevRank": 20,
+          "tier": "Good Not Great",
+          "verdict": "A unit the scheme is doing a lot for.",
+          "notes": [
+            "Klayton Adams' system helps, and Dak Prescott handles pressure well",
+            "Tyler Smith and Tyler Booker are one of the league's better guard duos",
+            "Tackles Tyler Guyton and Terence Steele are the weak point on pass plays"
+          ]
+        }
+      },
+      "odds": {
+        "make": -108.0,
+        "miss": -108.0,
+        "division": 190.0,
+        "winTotal": 9.5,
+        "over": 107,
+        "under": -130,
+        "winBooks": [
+          "dk",
+          "fd"
+        ]
+      },
+      "pythag": {
+        "w": 5,
+        "l": 10,
+        "t": 0,
+        "pf": 432,
+        "pa": 447,
+        "pythagW": 7.2,
+        "winsAbovePythag": -2.2
+      },
+      "qb": {
+        "name": "D.Prescott",
+        "rank": 6,
+        "of": 38,
+        "epa": 0.166,
+        "dropbacks": 602
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "NYG",
+          "name": "J.Dart",
+          "rank": null
+        },
+        {
+          "week": 2,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 3,
+          "opp": "BAL",
+          "name": "L.Jackson",
+          "rank": null
+        },
+        {
+          "week": 4,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 5,
+          "opp": "TB",
+          "name": "J.Daniels",
+          "rank": null
+        },
+        {
+          "week": 6,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 7,
+          "opp": "PHI",
+          "name": "T.McKee",
+          "rank": 36
+        },
+        {
+          "week": 8,
+          "opp": "ARI",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 9,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 10,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 11,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 12,
+          "opp": "PHI",
+          "name": "J.Milton",
+          "rank": 31
+        },
+        {
+          "week": 13,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        },
+        {
+          "week": 15,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 16,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "C.Lamb",
+          "targets": 27,
+          "tds": 7
+        },
+        {
+          "name": "G.Pickens",
+          "targets": 16,
+          "tds": 5
+        },
+        {
+          "name": "R.Flournoy",
+          "targets": 16,
+          "tds": 3
+        }
+      ],
+      "srs": {
+        "sos": -1.4,
+        "srs": -2.4,
+        "osrs": 5.7,
+        "dsrs": -8.1,
+        "ranks": {
+          "srs": 20,
+          "osrs": 5,
+          "dsrs": 32,
+          "sos": 29
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 13,
+        "w": 5,
+        "l": 10,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "New York Giants",
+      "abbr": "NYG",
+      "short": "Giants",
+      "conf": "NFC",
+      "div": "East",
+      "score": -0.49,
+      "z": {
+        "ptDiffPlayoff": -0.9,
+        "oLine": -0.7,
+        "havoc": -0.4,
+        "downs": 0.4,
+        "redZone": 0.5,
+        "sos": -1.3,
+        "turnovers": -0.3,
+        "coaches": 0.3,
+        "luck": -1.2,
+        "penalties": -0.9
+      },
+      "raw": {
+        "oLineRank": 23,
+        "oLinePre": 23,
+        "oLineEnd": false,
+        "sos": -1.6,
+        "havoc": 14.7,
+        "coachTier": 4,
+        "winsAbovePythag": 1.9,
+        "turnovers": -2,
+        "takeaways": 17,
+        "giveaways": 19,
+        "downs": 43.3,
+        "thirdConv": 72,
+        "thirdAtt": 182,
+        "fourthConv": 15,
+        "fourthAtt": 19,
+        "ptDiffPlayoff": -11.0,
+        "ptDiffPlayoffTotal": -33,
+        "ptDiffPlayoffGames": 3,
+        "redZone": 62.8,
+        "rzTds": 27,
+        "rzTrips": 43,
+        "penalties": 61.2,
+        "penCount": 97,
+        "penYards": 857,
+        "pressures": 73,
+        "dropbacks": 498
+      },
+      "rank": {
+        "ptDiffPlayoff": 24,
+        "oLine": 23,
+        "havoc": 21,
+        "downs": 10,
+        "redZone": 10,
+        "sos": 30,
+        "turnovers": 19,
+        "coaches": 13,
+        "luck": 27,
+        "penalties": 29
+      },
+      "oline": {
+        "verdict": "One elite player who cannot stay on the field.",
+        "injuries": [
+          "Andrew Thomas has a concerning injury history"
+        ],
+        "pros": [
+          "Thomas is elite when available",
+          "Mauigoa drafted to fix right guard"
+        ],
+        "cons": [
+          "Thomas availability"
+        ],
+        "action": {
+          "rank": 19,
+          "prevRank": 29,
+          "tier": "Much Improved",
+          "verdict": "Can be decent, but only with Andrew Thomas on the field.",
+          "notes": [
+            "Thomas is a top-five superstar when healthy and has played 29 games in three years",
+            "No. 10 pick RG Francis Mauigoa should help",
+            "Still projects as a poor run-blocking unit",
+            "New OC Matt Nagy did not help the Chiefs' line in recent years"
+          ]
+        }
+      },
+      "odds": {
+        "make": 260.0,
+        "miss": -320.0,
+        "division": 550.0,
+        "winTotal": 7.5,
+        "over": -105,
+        "under": -115,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 8,
+        "l": 5,
+        "t": 1,
+        "pf": 314,
+        "pa": 328,
+        "pythagW": 6.6,
+        "winsAbovePythag": 1.9
+      },
+      "qb": {
+        "name": "J.McCarthy",
+        "rank": 12,
+        "of": 38,
+        "epa": 0.104,
+        "dropbacks": 279
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 2,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 3,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 4,
+          "opp": "ARI",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 5,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 6,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 7,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 9,
+          "opp": "PHI",
+          "name": "J.Milton",
+          "rank": 31
+        },
+        {
+          "week": 10,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 11,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 12,
+          "opp": "IND",
+          "name": "A.Richardson",
+          "rank": null
+        },
+        {
+          "week": 13,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 14,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        },
+        {
+          "week": 15,
+          "opp": "CLE",
+          "name": "S.Sanders",
+          "rank": 20
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "I.Likely",
+          "targets": 17,
+          "tds": 7
+        },
+        {
+          "name": "M.Nabers",
+          "targets": 14,
+          "tds": 3
+        },
+        {
+          "name": "M.Fields",
+          "targets": 6,
+          "tds": 1
+        }
+      ],
+      "srs": {
+        "sos": -1.6,
+        "srs": -2.6,
+        "osrs": -1.2,
+        "dsrs": -1.4,
+        "ranks": {
+          "srs": 21,
+          "osrs": 19,
+          "dsrs": 20,
+          "sos": 30
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 3,
+        "w": 8,
+        "l": 5,
+        "t": 1,
+        "left": 3
+      }
+    },
+    {
+      "team": "Washington Commanders",
+      "abbr": "WSH",
+      "short": "Commanders",
+      "conf": "NFC",
+      "div": "East",
+      "score": -0.25,
+      "z": {
+        "ptDiffPlayoff": 0.9,
+        "oLine": -1.7,
+        "havoc": -0.0,
+        "downs": -1.0,
+        "redZone": -0.2,
+        "sos": -1.5,
+        "turnovers": 1.7,
+        "coaches": -0.6,
+        "luck": -0.2,
+        "penalties": 1.1
+      },
+      "raw": {
+        "oLineRank": 32,
+        "oLinePre": 32,
+        "oLineEnd": false,
+        "sos": -1.9,
+        "havoc": 15.6,
+        "coachTier": 6,
+        "winsAbovePythag": 0.3,
+        "turnovers": 12,
+        "takeaways": 24,
+        "giveaways": 12,
+        "downs": 36.3,
+        "thirdConv": 67,
+        "thirdAtt": 189,
+        "fourthConv": 7,
+        "fourthAtt": 15,
+        "ptDiffPlayoff": 1.3,
+        "ptDiffPlayoffTotal": 8,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 56.4,
+        "rzTds": 22,
+        "rzTrips": 39,
+        "penalties": 45.4,
+        "penCount": 88,
+        "penYards": 681,
+        "pressures": 94,
+        "dropbacks": 604
+      },
+      "rank": {
+        "ptDiffPlayoff": 7,
+        "oLine": 32,
+        "havoc": 13,
+        "downs": 28,
+        "redZone": 19,
+        "sos": 32,
+        "turnovers": 1,
+        "coaches": 20,
+        "luck": 19,
+        "penalties": 6
+      },
+      "oline": {
+        "verdict": "A single injury sank the unit.",
+        "injuries": [
+          "Laremy Tunsil's injury is significant"
+        ],
+        "pros": [],
+        "cons": [
+          "Tunsil's loss is catastrophic for the group",
+          "Conerly Jr. unproven at right tackle"
+        ],
+        "action": {
+          "rank": 29,
+          "prevRank": 17,
+          "tier": "All Downside",
+          "verdict": "Losing Laremy Tunsil may be the biggest O-line loss of the season.",
+          "notes": [
+            "Tunsil is one of the best pass blockers in the league",
+            "Brandon Thorn dropped them 11th to 22nd; PFF dropped them from inside the top 20 to dead last",
+            "Young tackles Brandon Coleman and Josh Conerly have upside but are huge variables",
+            "A real chance the loss has doomed the season before it started"
+          ]
+        }
+      },
+      "odds": {
+        "make": 275.0,
+        "miss": -340.0,
+        "division": 600.0,
+        "winTotal": 7.5,
+        "over": -118,
+        "under": -101,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 7,
+        "l": 7,
+        "t": 1,
+        "pf": 325,
+        "pa": 338,
+        "pythagW": 7.2,
+        "winsAbovePythag": 0.3
+      },
+      "qb": {
+        "name": "J.Daniels",
+        "rank": 18,
+        "of": 38,
+        "epa": 0.051,
+        "dropbacks": 419
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "PHI",
+          "name": "J.Hurts",
+          "rank": 25
+        },
+        {
+          "week": 2,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 3,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        },
+        {
+          "week": 4,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 5,
+          "opp": "NYG",
+          "name": "J.Winston",
+          "rank": 35
+        },
+        {
+          "week": 6,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 8,
+          "opp": "PHI",
+          "name": "T.McKee",
+          "rank": 36
+        },
+        {
+          "week": 9,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 10,
+          "opp": "NYG",
+          "name": "J.McCarthy",
+          "rank": 12
+        },
+        {
+          "week": 11,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 12,
+          "opp": "ARI",
+          "name": "J.Johnson",
+          "rank": null
+        },
+        {
+          "week": 13,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 14,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 15,
+          "opp": "ATL",
+          "name": "A.Dalton",
+          "rank": null
+        },
+        {
+          "week": 16,
+          "opp": "MIN",
+          "name": "K.Cousins",
+          "rank": 14
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "S.Diggs",
+          "targets": 11,
+          "tds": 5
+        },
+        {
+          "name": "R.White",
+          "targets": 5,
+          "tds": 2
+        },
+        {
+          "name": "T.Burks",
+          "targets": 5,
+          "tds": 2
+        }
+      ],
+      "srs": {
+        "sos": -1.9,
+        "srs": -2.8,
+        "osrs": -2.0,
+        "dsrs": -0.8,
+        "ranks": {
+          "srs": 22,
+          "osrs": 22,
+          "dsrs": 18,
+          "sos": 32
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 10,
+        "w": 7,
+        "l": 7,
+        "t": 1,
+        "left": 2
+      }
+    },
+    {
+      "team": "San Francisco 49ers",
+      "abbr": "SF",
+      "short": "49ers",
+      "conf": "NFC",
+      "div": "West",
+      "score": 0.89,
+      "z": {
+        "ptDiffPlayoff": 1.7,
+        "oLine": 0.7,
+        "havoc": 0.5,
+        "downs": 2.1,
+        "redZone": 1.8,
+        "sos": -0.6,
+        "turnovers": 1.4,
+        "coaches": 1.7,
+        "luck": -1.6,
+        "penalties": -0.7
+      },
+      "raw": {
+        "oLineRank": 10,
+        "oLinePre": 10,
+        "oLineEnd": false,
+        "sos": -0.7,
+        "havoc": 16.8,
+        "coachTier": 1,
+        "winsAbovePythag": 2.4,
+        "turnovers": 10,
+        "takeaways": 25,
+        "giveaways": 15,
+        "downs": 51.4,
+        "thirdConv": 85,
+        "thirdAtt": 170,
+        "fourthConv": 9,
+        "fourthAtt": 13,
+        "ptDiffPlayoff": 6.7,
+        "ptDiffPlayoffTotal": 40,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 74.1,
+        "rzTds": 40,
+        "rzTrips": 54,
+        "penalties": 59.4,
+        "penCount": 101,
+        "penYards": 891,
+        "pressures": 101,
+        "dropbacks": 600
+      },
+      "rank": {
+        "ptDiffPlayoff": 2,
+        "oLine": 10,
+        "havoc": 9,
+        "downs": 1,
+        "redZone": 1,
+        "sos": 20,
+        "turnovers": 3,
+        "coaches": 1,
+        "luck": 29,
+        "penalties": 26
+      },
+      "oline": {
+        "verdict": "Leaning hard on a 37-year-old.",
+        "injuries": [],
+        "pros": [
+          "Trent Williams still dominant at 37"
+        ],
+        "cons": [
+          "Unit falls off sharply without him",
+          "Interior unsettled"
+        ],
+        "action": {
+          "rank": 9,
+          "prevRank": 15,
+          "tier": "Good Not Great",
+          "verdict": "Give them the benefit of the doubt until Trent Williams retires or Shanahan leaves.",
+          "notes": [
+            "Williams is 38 with injury history but has played 14-plus games in five of the last six seasons, and is still an elite run blocker",
+            "Brock Purdy is 44-10 with Williams in the lineup and 2-7 without him",
+            "Shanahan's efficient, run-first offense does real work for the unit"
+          ]
+        }
+      },
+      "odds": {
+        "make": -136.0,
+        "miss": 116.0,
+        "division": 340.0,
+        "winTotal": 9.5,
+        "over": -143,
+        "under": 120,
+        "winBooks": [
+          "dk",
+          "fd"
+        ]
+      },
+      "pythag": {
+        "w": 13,
+        "l": 2,
+        "t": 0,
+        "pf": 436,
+        "pa": 299,
+        "pythagW": 10.6,
+        "winsAbovePythag": 2.4
+      },
+      "qb": {
+        "name": "B.Purdy",
+        "rank": 1,
+        "of": 38,
+        "epa": 0.295,
+        "dropbacks": 470
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 2,
+          "opp": "MIA",
+          "name": "M.Willis",
+          "rank": 29
+        },
+        {
+          "week": 3,
+          "opp": "ARI",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 4,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 5,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        },
+        {
+          "week": 6,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 7,
+          "opp": "ATL",
+          "name": "M.Penix",
+          "rank": 33
+        },
+        {
+          "week": 9,
+          "opp": "LV",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 10,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 11,
+          "opp": "MIN",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 12,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        },
+        {
+          "week": 13,
+          "opp": "NYG",
+          "name": "J.McCarthy",
+          "rank": 12
+        },
+        {
+          "week": 14,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 15,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 16,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "G.Kittle",
+          "targets": 21,
+          "tds": 10
+        },
+        {
+          "name": "C.McCaffrey",
+          "targets": 15,
+          "tds": 3
+        },
+        {
+          "name": "M.Evans",
+          "targets": 11,
+          "tds": 3
+        }
+      ],
+      "srs": {
+        "sos": -0.7,
+        "srs": 8.4,
+        "osrs": 6.8,
+        "dsrs": 1.6,
+        "ranks": {
+          "srs": 2,
+          "osrs": 2,
+          "dsrs": 11,
+          "sos": 20
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 1,
+        "w": 13,
+        "l": 2,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Los Angeles Rams",
+      "abbr": "LAR",
+      "short": "Rams",
+      "conf": "NFC",
+      "div": "West",
+      "score": -0.01,
+      "z": {
+        "ptDiffPlayoff": -0.0,
+        "oLine": 0.6,
+        "havoc": -1.9,
+        "downs": 0.7,
+        "redZone": 0.3,
+        "sos": -0.2,
+        "turnovers": -0.3,
+        "coaches": 1.7,
+        "luck": 0.6,
+        "penalties": 0.1
+      },
+      "raw": {
+        "oLineRank": 11,
+        "oLinePre": 11,
+        "oLineEnd": false,
+        "sos": -0.3,
+        "havoc": 10.9,
+        "coachTier": 1,
+        "winsAbovePythag": -1.0,
+        "turnovers": -2,
+        "takeaways": 18,
+        "giveaways": 20,
+        "downs": 44.6,
+        "thirdConv": 75,
+        "thirdAtt": 174,
+        "fourthConv": 11,
+        "fourthAtt": 19,
+        "ptDiffPlayoff": -4.9,
+        "ptDiffPlayoffTotal": -34,
+        "ptDiffPlayoffGames": 7,
+        "redZone": 61.4,
+        "rzTds": 35,
+        "rzTrips": 57,
+        "penalties": 53.1,
+        "penCount": 93,
+        "penYards": 796,
+        "pressures": 57,
+        "dropbacks": 521
+      },
+      "rank": {
+        "ptDiffPlayoff": 16,
+        "oLine": 11,
+        "havoc": 32,
+        "downs": 7,
+        "redZone": 13,
+        "sos": 16,
+        "turnovers": 19,
+        "coaches": 1,
+        "luck": 10,
+        "penalties": 12
+      },
+      "oline": {
+        "verdict": "Solid guards, availability risk at tackle.",
+        "injuries": [],
+        "pros": [
+          "Avila and Dotson both graded above 75.0"
+        ],
+        "cons": [
+          "Alaric Jackson faces a potential suspension"
+        ],
+        "action": {
+          "rank": 10,
+          "prevRank": 18,
+          "tier": "Good Not Great",
+          "verdict": "Every starter returns off a top-10 PFF grade at his position.",
+          "notes": [
+            "Sean McVay runs one of the most line-friendly systems in the league",
+            "RG Kevin Dotson excels at run blocking",
+            "Tackle is the weak spot, especially LT Alaric Jackson on health and off-field concerns, and depth is thin"
+          ]
+        }
+      },
+      "odds": {
+        "make": -550.0,
+        "miss": 410.0,
+        "division": -115.0,
+        "winTotal": 11.5,
+        "over": -128,
+        "under": 108,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 8,
+        "l": 7,
+        "t": 0,
+        "pf": 339,
+        "pa": 287,
+        "pythagW": 9.0,
+        "winsAbovePythag": -1.0
+      },
+      "qb": {
+        "name": "M.Stafford",
+        "rank": 16,
+        "of": 38,
+        "epa": 0.068,
+        "dropbacks": 547
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 2,
+          "opp": "NYG",
+          "name": "J.Winston",
+          "rank": 35
+        },
+        {
+          "week": 3,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 4,
+          "opp": "PHI",
+          "name": "J.Hurts",
+          "rank": 25
+        },
+        {
+          "week": 5,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 6,
+          "opp": "ARI",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 7,
+          "opp": "LV",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 8,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 9,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 10,
+          "opp": "ARI",
+          "name": "C.Beck",
+          "rank": null
+        },
+        {
+          "week": 12,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 13,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 14,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 15,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 16,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "P.Nacua",
+          "targets": 12,
+          "tds": 4
+        },
+        {
+          "name": "K.Williams",
+          "targets": 12,
+          "tds": 2
+        },
+        {
+          "name": "C.Parkinson",
+          "targets": 12,
+          "tds": 1
+        }
+      ],
+      "srs": {
+        "sos": -0.3,
+        "srs": 3.2,
+        "osrs": -1.4,
+        "dsrs": 4.6,
+        "ranks": {
+          "srs": 11,
+          "osrs": 21,
+          "dsrs": 5,
+          "sos": 16
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 8,
+        "w": 8,
+        "l": 7,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Seattle Seahawks",
+      "abbr": "SEA",
+      "short": "Seahawks",
+      "conf": "NFC",
+      "div": "West",
+      "score": 0.54,
+      "z": {
+        "ptDiffPlayoff": 1.2,
+        "oLine": 0.2,
+        "havoc": 1.6,
+        "downs": 0.3,
+        "redZone": -0.0,
+        "sos": -0.7,
+        "turnovers": 0.3,
+        "coaches": 1.2,
+        "luck": 0.4,
+        "penalties": -0.5
+      },
+      "raw": {
+        "oLineRank": 15,
+        "oLinePre": 15,
+        "oLineEnd": false,
+        "sos": -0.9,
+        "havoc": 19.6,
+        "coachTier": 2,
+        "winsAbovePythag": -0.7,
+        "turnovers": 2,
+        "takeaways": 20,
+        "giveaways": 18,
+        "downs": 42.9,
+        "thirdConv": 78,
+        "thirdAtt": 182,
+        "fourthConv": 6,
+        "fourthAtt": 14,
+        "ptDiffPlayoff": 3.1,
+        "ptDiffPlayoffTotal": 22,
+        "ptDiffPlayoffGames": 7,
+        "redZone": 58.3,
+        "rzTds": 28,
+        "rzTrips": 48,
+        "penalties": 57.9,
+        "penCount": 98,
+        "penYards": 869,
+        "pressures": 106,
+        "dropbacks": 541
+      },
+      "rank": {
+        "ptDiffPlayoff": 5,
+        "oLine": 15,
+        "havoc": 3,
+        "downs": 13,
+        "redZone": 16,
+        "sos": 24,
+        "turnovers": 12,
+        "coaches": 3,
+        "luck": 11,
+        "penalties": 22
+      },
+      "oline": {
+        "verdict": "Trending up with one hole.",
+        "injuries": [],
+        "pros": [
+          "Grey Zabel improved through the back half of 2025"
+        ],
+        "cons": [
+          "Anthony Bradford remains the weak link"
+        ],
+        "action": {
+          "rank": 16,
+          "prevRank": 31,
+          "tier": "Wild Cards I'm Skeptical Of",
+          "verdict": "A big jump in the rankings, written up as a candidate to fall back.",
+          "notes": [
+            "Klint Kubiak's system lifted this line and he is gone, though all five starters return",
+            "LG Grey Zabel should improve in year two",
+            "Right guard is one of the more glaring weak spots in the league",
+            "If they trail and have to throw, the line could look significantly worse"
+          ]
+        }
+      },
+      "odds": {
+        "make": -220.0,
+        "miss": 184.0,
+        "division": 210.0,
+        "winTotal": 10.5,
+        "over": -123,
+        "under": 103,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 10,
+        "l": 5,
+        "t": 0,
+        "pf": 359,
+        "pa": 245,
+        "pythagW": 10.7,
+        "winsAbovePythag": -0.7
+      },
+      "qb": {
+        "name": "S.Darnold",
+        "rank": 17,
+        "of": 38,
+        "epa": 0.066,
+        "dropbacks": 366
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "NE",
+          "name": "D.Maye",
+          "rank": 5
+        },
+        {
+          "week": 2,
+          "opp": "ARI",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 3,
+          "opp": "WSH",
+          "name": "M.Mariota",
+          "rank": null
+        },
+        {
+          "week": 4,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 5,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 6,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 7,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 8,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 9,
+          "opp": "ARI",
+          "name": "G.Minshew",
+          "rank": null
+        },
+        {
+          "week": 10,
+          "opp": "LV",
+          "name": "F.Mendoza",
+          "rank": 26
+        },
+        {
+          "week": 12,
+          "opp": "SF",
+          "name": "M.Jones",
+          "rank": null
+        },
+        {
+          "week": 13,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 14,
+          "opp": "NYG",
+          "name": "J.McCarthy",
+          "rank": 12
+        },
+        {
+          "week": 15,
+          "opp": "PHI",
+          "name": "J.Milton",
+          "rank": 31
+        },
+        {
+          "week": 16,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "J.Smith-Njigba",
+          "targets": 19,
+          "tds": 8
+        },
+        {
+          "name": "A.Barner",
+          "targets": 11,
+          "tds": 1
+        },
+        {
+          "name": "C.Kupp",
+          "targets": 9,
+          "tds": 5
+        }
+      ],
+      "srs": {
+        "sos": -0.9,
+        "srs": 6.7,
+        "osrs": -0.2,
+        "dsrs": 6.9,
+        "ranks": {
+          "srs": 6,
+          "osrs": 15,
+          "dsrs": 2,
+          "sos": 24
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 7,
+        "w": 10,
+        "l": 5,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Arizona Cardinals",
+      "abbr": "ARI",
+      "short": "Cardinals",
+      "conf": "NFC",
+      "div": "West",
+      "score": -0.85,
+      "z": {
+        "ptDiffPlayoff": -1.9,
+        "oLine": -0.6,
+        "havoc": -0.7,
+        "downs": -0.7,
+        "redZone": -1.5,
+        "sos": 1.0,
+        "turnovers": -1.5,
+        "coaches": -1.1,
+        "luck": -0.4,
+        "penalties": -0.1
+      },
+      "raw": {
+        "oLineRank": 22,
+        "oLinePre": 22,
+        "oLineEnd": false,
+        "sos": 1.3,
+        "havoc": 13.9,
+        "coachTier": 7,
+        "winsAbovePythag": 0.6,
+        "turnovers": -11,
+        "takeaways": 14,
+        "giveaways": 25,
+        "downs": 37.8,
+        "thirdConv": 76,
+        "thirdAtt": 208,
+        "fourthConv": 12,
+        "fourthAtt": 25,
+        "ptDiffPlayoff": -17.3,
+        "ptDiffPlayoffTotal": -121,
+        "ptDiffPlayoffGames": 7,
+        "redZone": 45.7,
+        "rzTds": 21,
+        "rzTrips": 46,
+        "penalties": 55.2,
+        "penCount": 94,
+        "penYards": 828,
+        "pressures": 67,
+        "dropbacks": 482
+      },
+      "rank": {
+        "ptDiffPlayoff": 32,
+        "oLine": 22,
+        "havoc": 27,
+        "downs": 26,
+        "redZone": 30,
+        "sos": 5,
+        "turnovers": 30,
+        "coaches": 23,
+        "luck": 20,
+        "penalties": 18
+      },
+      "oline": {
+        "verdict": "Good left side, bad right side.",
+        "injuries": [],
+        "pros": [
+          "Paris Johnson Jr. and Seumalo anchor the left"
+        ],
+        "cons": [
+          "Isaiah Adams graded below 60 on the right"
+        ],
+        "action": {
+          "rank": 24,
+          "prevRank": 22,
+          "tier": "League Average Would Be a Surprise",
+          "verdict": "Five straight seasons opening 22nd or worse.",
+          "notes": [
+            "Lost OL coach Klayton Adams",
+            "LT Paris Johnson has become a real strength and the left side is pretty good",
+            "The right side is just as bad, with No. 34 pick RG Chase Bisontis out for the season",
+            "Mike LaFleur comes from the Shanahan tree, which typically helps a line"
+          ]
+        }
+      },
+      "odds": {
+        "make": 2000.0,
+        "miss": -7000.0,
+        "division": 10000.0,
+        "winTotal": 4.5,
+        "over": 128,
+        "under": -152,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 4,
+        "l": 11,
+        "t": 0,
+        "pf": 277,
+        "pa": 464,
+        "pythagW": 3.4,
+        "winsAbovePythag": 0.6
+      },
+      "qb": {
+        "name": "J.Brissett",
+        "rank": 27,
+        "of": 38,
+        "epa": -0.014,
+        "dropbacks": 561
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 2,
+          "opp": "SEA",
+          "name": "D.Lock",
+          "rank": null
+        },
+        {
+          "week": 3,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 4,
+          "opp": "NYG",
+          "name": "J.Winston",
+          "rank": 35
+        },
+        {
+          "week": 5,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 6,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 7,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 8,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 9,
+          "opp": "SEA",
+          "name": "D.Lock",
+          "rank": null
+        },
+        {
+          "week": 10,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 11,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 12,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 13,
+          "opp": "PHI",
+          "name": "J.Milton",
+          "rank": 31
+        },
+        {
+          "week": 15,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 16,
+          "opp": "NO",
+          "name": "S.Rattler",
+          "rank": null
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "T.McBride",
+          "targets": 25,
+          "tds": 6
+        },
+        {
+          "name": "Mi.Wilson",
+          "targets": 20,
+          "tds": 2
+        },
+        {
+          "name": "T.Allgeier",
+          "targets": 9,
+          "tds": 2
+        }
+      ],
+      "srs": {
+        "sos": 1.3,
+        "srs": -11.2,
+        "osrs": -3.4,
+        "dsrs": -7.8,
+        "ranks": {
+          "srs": 32,
+          "osrs": 24,
+          "dsrs": 31,
+          "sos": 5
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 15,
+        "w": 4,
+        "l": 11,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Cincinnati Bengals",
+      "abbr": "CIN",
+      "short": "Bengals",
+      "conf": "AFC",
+      "div": "North",
+      "score": 0.05,
+      "z": {
+        "ptDiffPlayoff": 0.6,
+        "oLine": -0.4,
+        "havoc": -0.6,
+        "downs": 1.4,
+        "redZone": 1.0,
+        "sos": -0.9,
+        "turnovers": 1.3,
+        "coaches": -1.5,
+        "luck": -0.5,
+        "penalties": -0.7
+      },
+      "raw": {
+        "oLineRank": 20,
+        "oLinePre": 20,
+        "oLineEnd": false,
+        "sos": -1.1,
+        "havoc": 14.2,
+        "coachTier": 8,
+        "winsAbovePythag": 0.7,
+        "turnovers": 9,
+        "takeaways": 22,
+        "giveaways": 13,
+        "downs": 47.9,
+        "thirdConv": 83,
+        "thirdAtt": 175,
+        "fourthConv": 7,
+        "fourthAtt": 13,
+        "ptDiffPlayoff": -0.6,
+        "ptDiffPlayoffTotal": -3,
+        "ptDiffPlayoffGames": 5,
+        "redZone": 66.7,
+        "rzTds": 38,
+        "rzTrips": 57,
+        "penalties": 59.9,
+        "penCount": 105,
+        "penYards": 898,
+        "pressures": 82,
+        "dropbacks": 577
+      },
+      "rank": {
+        "ptDiffPlayoff": 10,
+        "oLine": 20,
+        "havoc": 24,
+        "downs": 3,
+        "redZone": 5,
+        "sos": 26,
+        "turnovers": 4,
+        "coaches": 31,
+        "luck": 22,
+        "penalties": 27
+      },
+      "oline": {
+        "verdict": "Young pieces improving.",
+        "injuries": [],
+        "pros": [
+          "Fairchild and Mims both improved late in 2025"
+        ],
+        "cons": [
+          "Still largely unproven"
+        ],
+        "action": {
+          "rank": 20,
+          "prevRank": 30,
+          "tier": "Much Improved",
+          "verdict": "All five starters return for the first time in Burrow's career.",
+          "notes": [
+            "The unit found success late last season, especially in the run game",
+            "Playing Burrow under center more often should help",
+            "No real strength yet, but finally maybe no glaring weakness"
+          ]
+        }
+      },
+      "odds": {
+        "make": -194.0,
+        "miss": 162.0,
+        "division": 170.0,
+        "winTotal": 10.5,
+        "over": 117,
+        "under": -140,
+        "winBooks": [
+          "dk",
+          "fd"
+        ]
+      },
+      "pythag": {
+        "w": 10,
+        "l": 5,
+        "t": 0,
+        "pf": 418,
+        "pa": 339,
+        "pythagW": 9.3,
+        "winsAbovePythag": 0.7
+      },
+      "qb": {
+        "name": "J.Burrow",
+        "rank": 3,
+        "of": 38,
+        "epa": 0.186,
+        "dropbacks": 585
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 2,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 3,
+          "opp": "PIT",
+          "name": "A.Rodgers",
+          "rank": 30
+        },
+        {
+          "week": 4,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 5,
+          "opp": "MIA",
+          "name": "M.Willis",
+          "rank": 29
+        },
+        {
+          "week": 7,
+          "opp": "BAL",
+          "name": "T.Huntley",
+          "rank": null
+        },
+        {
+          "week": 8,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 9,
+          "opp": "ATL",
+          "name": "M.Penix",
+          "rank": 33
+        },
+        {
+          "week": 10,
+          "opp": "PIT",
+          "name": "A.Rodgers",
+          "rank": 30
+        },
+        {
+          "week": 11,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 12,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 13,
+          "opp": "CLE",
+          "name": "S.Sanders",
+          "rank": 20
+        },
+        {
+          "week": 14,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 15,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 16,
+          "opp": "IND",
+          "name": "A.Richardson",
+          "rank": null
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "J.Chase",
+          "targets": 23,
+          "tds": 4
+        },
+        {
+          "name": "T.Higgins",
+          "targets": 13,
+          "tds": 6
+        },
+        {
+          "name": "M.Gesicki",
+          "targets": 12,
+          "tds": 5
+        }
+      ],
+      "srs": {
+        "sos": -1.1,
+        "srs": 4.2,
+        "osrs": 5.4,
+        "dsrs": -1.3,
+        "ranks": {
+          "srs": 8,
+          "osrs": 6,
+          "dsrs": 19,
+          "sos": 26
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 4,
+        "w": 10,
+        "l": 5,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Baltimore Ravens",
+      "abbr": "BAL",
+      "short": "Ravens",
+      "conf": "AFC",
+      "div": "North",
+      "score": -0.44,
+      "z": {
+        "ptDiffPlayoff": -1.5,
+        "oLine": -0.8,
+        "havoc": 1.2,
+        "downs": -1.1,
+        "redZone": 0.2,
+        "sos": -0.5,
+        "turnovers": -1.4,
+        "coaches": -0.2,
+        "luck": 0.4,
+        "penalties": 0.1
+      },
+      "raw": {
+        "oLineRank": 24,
+        "oLinePre": 24,
+        "oLineEnd": false,
+        "sos": -0.6,
+        "havoc": 18.6,
+        "coachTier": 5,
+        "winsAbovePythag": -0.7,
+        "turnovers": -10,
+        "takeaways": 11,
+        "giveaways": 21,
+        "downs": 36.1,
+        "thirdConv": 62,
+        "thirdAtt": 179,
+        "fourthConv": 8,
+        "fourthAtt": 15,
+        "ptDiffPlayoff": -14.6,
+        "ptDiffPlayoffTotal": -73,
+        "ptDiffPlayoffGames": 5,
+        "redZone": 60.5,
+        "rzTds": 26,
+        "rzTrips": 43,
+        "penalties": 53.1,
+        "penCount": 106,
+        "penYards": 797,
+        "pressures": 109,
+        "dropbacks": 586
+      },
+      "rank": {
+        "ptDiffPlayoff": 31,
+        "oLine": 24,
+        "havoc": 4,
+        "downs": 29,
+        "redZone": 15,
+        "sos": 19,
+        "turnovers": 29,
+        "coaches": 17,
+        "luck": 11,
+        "penalties": 12
+      },
+      "oline": {
+        "verdict": "Rebuilt both guard spots out of necessity.",
+        "injuries": [],
+        "pros": [
+          "Simpson and Ioane are upgrades on paper"
+        ],
+        "cons": [
+          "2025 guard play graded 55.2 combined, sixth worst",
+          "Both replacements unproven"
+        ],
+        "action": {
+          "rank": 15,
+          "prevRank": 7,
+          "tier": "Wild Cards I Believe In",
+          "verdict": "Hard to pin down; the ranking has swung from 6th to 27th in recent years.",
+          "notes": [
+            "Entirely new interior, with C Ethan Pocic a worthy replacement for Tyler Linderbaum",
+            "Rookie LG Vega Ioane is a tone setter and a fit to bring attitude back",
+            "New OL coach Dwayne Ledford and Declan Doyle's run-friendly scheme should help"
+          ]
+        }
+      },
+      "odds": {
+        "make": -300.0,
+        "miss": 245.0,
+        "division": 100.0,
+        "winTotal": 11.5,
+        "over": 117,
+        "under": -138,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 5,
+        "l": 9,
+        "t": 1,
+        "pf": 333,
+        "pa": 386,
+        "pythagW": 6.2,
+        "winsAbovePythag": -0.7
+      },
+      "qb": {
+        "name": "J.Brissett",
+        "rank": 27,
+        "of": 38,
+        "epa": -0.014,
+        "dropbacks": 561
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 2,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 3,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 4,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 5,
+          "opp": "ATL",
+          "name": "M.Penix",
+          "rank": 33
+        },
+        {
+          "week": 6,
+          "opp": "CLE",
+          "name": "D.Watson",
+          "rank": 22
+        },
+        {
+          "week": 7,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 8,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 9,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 10,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 11,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 12,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 14,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 15,
+          "opp": "PIT",
+          "name": "M.Rudolph",
+          "rank": null
+        },
+        {
+          "week": 16,
+          "opp": "CLE",
+          "name": "S.Sanders",
+          "rank": 20
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "Z.Flowers",
+          "targets": 10,
+          "tds": 1
+        },
+        {
+          "name": "M.Andrews",
+          "targets": 9,
+          "tds": 1
+        },
+        {
+          "name": "J.Lane",
+          "targets": 8,
+          "tds": 0
+        }
+      ],
+      "srs": {
+        "sos": -0.6,
+        "srs": -4.1,
+        "osrs": -1.3,
+        "dsrs": -2.8,
+        "ranks": {
+          "srs": 24,
+          "osrs": 20,
+          "dsrs": 25,
+          "sos": 19
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 12,
+        "w": 5,
+        "l": 9,
+        "t": 1,
+        "left": 2
+      }
+    },
+    {
+      "team": "Pittsburgh Steelers",
+      "abbr": "PIT",
+      "short": "Steelers",
+      "conf": "AFC",
+      "div": "North",
+      "score": -0.45,
+      "z": {
+        "ptDiffPlayoff": -0.3,
+        "oLine": 0.3,
+        "havoc": -0.6,
+        "downs": -0.7,
+        "redZone": -2.2,
+        "sos": -0.3,
+        "turnovers": 0.7,
+        "coaches": -1.1,
+        "luck": -0.5,
+        "penalties": 0.4
+      },
+      "raw": {
+        "oLineRank": 14,
+        "oLinePre": 14,
+        "oLineEnd": false,
+        "sos": -0.4,
+        "havoc": 14.2,
+        "coachTier": 7,
+        "winsAbovePythag": 0.7,
+        "turnovers": 5,
+        "takeaways": 22,
+        "giveaways": 17,
+        "downs": 38.0,
+        "thirdConv": 73,
+        "thirdAtt": 201,
+        "fourthConv": 11,
+        "fourthAtt": 20,
+        "ptDiffPlayoff": -6.7,
+        "ptDiffPlayoffTotal": -40,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 40.0,
+        "rzTds": 16,
+        "rzTrips": 40,
+        "penalties": 50.9,
+        "penCount": 88,
+        "penYards": 764,
+        "pressures": 83,
+        "dropbacks": 584
+      },
+      "rank": {
+        "ptDiffPlayoff": 21,
+        "oLine": 14,
+        "havoc": 24,
+        "downs": 24,
+        "redZone": 32,
+        "sos": 17,
+        "turnovers": 10,
+        "coaches": 23,
+        "luck": 22,
+        "penalties": 10
+      },
+      "oline": {
+        "verdict": "Good center, two players switching sides.",
+        "injuries": [],
+        "pros": [
+          "Zach Frazier is an elite center"
+        ],
+        "cons": [
+          "Fautanu and McCormick both moving from the right side to the left"
+        ],
+        "action": {
+          "rank": 18,
+          "prevRank": 19,
+          "tier": "Wild Cards I'm Skeptical Of",
+          "verdict": "Bullish on the direction, but it will take time.",
+          "notes": [
+            "Four of five starters are in new positions",
+            "Raw first-rounder Max Iheanachor is fighting for playing time at right tackle",
+            "C Zach Frazier has a mean streak in the middle and should anchor it",
+            "Aaron Rodgers no longer lifts the line with his play"
+          ]
+        }
+      },
+      "odds": {
+        "make": 166.0,
+        "miss": -198.0,
+        "division": 550.0,
+        "winTotal": 8.5,
+        "over": 117,
+        "under": -140,
+        "winBooks": [
+          "dk",
+          "fd"
+        ]
+      },
+      "pythag": {
+        "w": 8,
+        "l": 6,
+        "t": 1,
+        "pf": 282,
+        "pa": 272,
+        "pythagW": 7.8,
+        "winsAbovePythag": 0.7
+      },
+      "qb": {
+        "name": "A.Rodgers",
+        "rank": 30,
+        "of": 38,
+        "epa": -0.049,
+        "dropbacks": 397
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "ATL",
+          "name": "C.Rush",
+          "rank": null
+        },
+        {
+          "week": 2,
+          "opp": "NE",
+          "name": "D.Maye",
+          "rank": 5
+        },
+        {
+          "week": 3,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 4,
+          "opp": "CLE",
+          "name": "D.Watson",
+          "rank": 22
+        },
+        {
+          "week": 5,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 6,
+          "opp": "TB",
+          "name": "J.Daniels",
+          "rank": null
+        },
+        {
+          "week": 7,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 8,
+          "opp": "CLE",
+          "name": "D.Watson",
+          "rank": 22
+        },
+        {
+          "week": 10,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 11,
+          "opp": "PHI",
+          "name": "J.Milton",
+          "rank": 31
+        },
+        {
+          "week": 12,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 13,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 14,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 15,
+          "opp": "BAL",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 16,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "P.Freiermuth",
+          "targets": 11,
+          "tds": 5
+        },
+        {
+          "name": "G.Bernard",
+          "targets": 11,
+          "tds": 1
+        },
+        {
+          "name": "D.Washington",
+          "targets": 9,
+          "tds": 2
+        }
+      ],
+      "srs": {
+        "sos": -0.4,
+        "srs": 0.3,
+        "osrs": -4.4,
+        "dsrs": 4.6,
+        "ranks": {
+          "srs": 17,
+          "osrs": 30,
+          "dsrs": 5,
+          "sos": 17
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 6,
+        "w": 8,
+        "l": 6,
+        "t": 1,
+        "left": 2
+      }
+    },
+    {
+      "team": "Cleveland Browns",
+      "abbr": "CLE",
+      "short": "Browns",
+      "conf": "AFC",
+      "div": "North",
+      "score": -0.45,
+      "z": {
+        "ptDiffPlayoff": -0.0,
+        "oLine": -1.5,
+        "havoc": 1.2,
+        "downs": -1.0,
+        "redZone": -1.3,
+        "sos": -0.6,
+        "turnovers": 0.0,
+        "coaches": -1.1,
+        "luck": -0.7,
+        "penalties": -0.5
+      },
+      "raw": {
+        "oLineRank": 31,
+        "oLinePre": 31,
+        "oLineEnd": false,
+        "sos": -0.8,
+        "havoc": 18.5,
+        "coachTier": 7,
+        "winsAbovePythag": 1.0,
+        "turnovers": 0,
+        "takeaways": 16,
+        "giveaways": 16,
+        "downs": 36.6,
+        "thirdConv": 71,
+        "thirdAtt": 198,
+        "fourthConv": 8,
+        "fourthAtt": 18,
+        "ptDiffPlayoff": -5.0,
+        "ptDiffPlayoffTotal": -30,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 47.5,
+        "rzTds": 19,
+        "rzTrips": 40,
+        "penalties": 58.2,
+        "penCount": 118,
+        "penYards": 873,
+        "pressures": 104,
+        "dropbacks": 561
+      },
+      "rank": {
+        "ptDiffPlayoff": 17,
+        "oLine": 31,
+        "havoc": 5,
+        "downs": 27,
+        "redZone": 28,
+        "sos": 22,
+        "turnovers": 18,
+        "coaches": 23,
+        "luck": 24,
+        "penalties": 23
+      },
+      "oline": {
+        "verdict": "Four new starters, rookie at left tackle.",
+        "injuries": [],
+        "pros": [],
+        "cons": [
+          "Four new starters in 2026",
+          "Spencer Fano needs development time at LT"
+        ],
+        "action": {
+          "rank": 32,
+          "prevRank": 23,
+          "tier": "Dregs of the League",
+          "verdict": "Returns zero starters, and that is the best thing you can say.",
+          "notes": [
+            "Last year's unit was a disaster, so a fresh start makes sense",
+            "Most of the new names are past-prime veterans with injury issues fighting for spots",
+            "No. 9 pick Spencer Fano is super athletic but could take time to develop",
+            "It is hard to have continuity when you return nothing"
+          ]
+        }
+      },
+      "odds": {
+        "make": 640.0,
+        "miss": -950.0,
+        "division": 2000.0,
+        "winTotal": 5.5,
+        "over": -114,
+        "under": -105,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 8,
+        "l": 7,
+        "t": 0,
+        "pf": 288,
+        "pa": 303,
+        "pythagW": 7.0,
+        "winsAbovePythag": 1.0
+      },
+      "qb": {
+        "name": "D.Watson",
+        "rank": 22,
+        "of": 38,
+        "epa": 0.024,
+        "dropbacks": 395
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 2,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 3,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 4,
+          "opp": "PIT",
+          "name": "A.Rodgers",
+          "rank": 30
+        },
+        {
+          "week": 5,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 6,
+          "opp": "BAL",
+          "name": "T.Huntley",
+          "rank": null
+        },
+        {
+          "week": 7,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 8,
+          "opp": "PIT",
+          "name": "A.Rodgers",
+          "rank": 30
+        },
+        {
+          "week": 9,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 10,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 12,
+          "opp": "LV",
+          "name": "F.Mendoza",
+          "rank": 26
+        },
+        {
+          "week": 13,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 14,
+          "opp": "ATL",
+          "name": "A.Dalton",
+          "rank": null
+        },
+        {
+          "week": 15,
+          "opp": "NYG",
+          "name": "J.McCarthy",
+          "rank": 12
+        },
+        {
+          "week": 16,
+          "opp": "BAL",
+          "name": "J.Brissett",
+          "rank": 27
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "D.Boston",
+          "targets": 13,
+          "tds": 1
+        },
+        {
+          "name": "H.Fannin",
+          "targets": 6,
+          "tds": 4
+        },
+        {
+          "name": "J.Jeudy",
+          "targets": 6,
+          "tds": 2
+        }
+      ],
+      "srs": {
+        "sos": -0.8,
+        "srs": -1.8,
+        "osrs": -4.1,
+        "dsrs": 2.3,
+        "ranks": {
+          "srs": 19,
+          "osrs": 26,
+          "dsrs": 7,
+          "sos": 22
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 8,
+        "w": 8,
+        "l": 7,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Indianapolis Colts",
+      "abbr": "IND",
+      "short": "Colts",
+      "conf": "AFC",
+      "div": "South",
+      "score": -0.29,
+      "z": {
+        "ptDiffPlayoff": -1.2,
+        "oLine": 1.3,
+        "havoc": -0.5,
+        "downs": -0.7,
+        "redZone": -0.3,
+        "sos": -0.9,
+        "turnovers": -2.4,
+        "coaches": 0.7,
+        "luck": 0.8,
+        "penalties": 1.2
+      },
+      "raw": {
+        "oLineRank": 4,
+        "oLinePre": 4,
+        "oLineEnd": false,
+        "sos": -1.2,
+        "havoc": 14.3,
+        "coachTier": 3,
+        "winsAbovePythag": -1.3,
+        "turnovers": -17,
+        "takeaways": 11,
+        "giveaways": 28,
+        "downs": 38.1,
+        "thirdConv": 67,
+        "thirdAtt": 190,
+        "fourthConv": 16,
+        "fourthAtt": 28,
+        "ptDiffPlayoff": -13.0,
+        "ptDiffPlayoffTotal": -78,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 56.1,
+        "rzTds": 23,
+        "rzTrips": 41,
+        "penalties": 44.6,
+        "penCount": 88,
+        "penYards": 669,
+        "pressures": 71,
+        "dropbacks": 495
+      },
+      "rank": {
+        "ptDiffPlayoff": 29,
+        "oLine": 4,
+        "havoc": 23,
+        "downs": 23,
+        "redZone": 21,
+        "sos": 27,
+        "turnovers": 32,
+        "coaches": 8,
+        "luck": 9,
+        "penalties": 5
+      },
+      "oline": {
+        "verdict": "Strong interior, unproven right tackle.",
+        "injuries": [],
+        "pros": [
+          "Nelson 84.7, his best since 2020"
+        ],
+        "cons": [
+          "Rookie RT Jalen Travis took the job late in 2025"
+        ],
+        "action": {
+          "rank": 3,
+          "prevRank": 16,
+          "tier": "Could End the Year No. 1",
+          "verdict": "Projected as the league's best run-blocking line.",
+          "notes": [
+            "Four of five starters return, and Quenton Nelson is a future Hall of Famer at left guard",
+            "Tony Sparano's coaching has elevated the unit, and the scheme fits it",
+            "The right side is not the left's equal and depth is limited"
+          ]
+        }
+      },
+      "odds": {
+        "make": 158.0,
+        "miss": -188.0,
+        "division": 360.0,
+        "winTotal": 7.5,
+        "over": -132,
+        "under": 110,
+        "winBooks": [
+          "dk",
+          "fd"
+        ]
+      },
+      "pythag": {
+        "w": 4,
+        "l": 11,
+        "t": 0,
+        "pf": 305,
+        "pa": 392,
+        "pythagW": 5.3,
+        "winsAbovePythag": -1.3
+      },
+      "qb": {
+        "name": "D.Jones",
+        "rank": 37,
+        "of": 38,
+        "epa": -0.189,
+        "dropbacks": 427
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "BAL",
+          "name": "L.Jackson",
+          "rank": null
+        },
+        {
+          "week": 2,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 3,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 4,
+          "opp": "WSH",
+          "name": "A.Kaliakmanis",
+          "rank": null
+        },
+        {
+          "week": 5,
+          "opp": "PIT",
+          "name": "A.Rodgers",
+          "rank": 30
+        },
+        {
+          "week": 6,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 7,
+          "opp": "MIN",
+          "name": "K.Murray",
+          "rank": 24
+        },
+        {
+          "week": 8,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 9,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 10,
+          "opp": "MIA",
+          "name": "K.McCord",
+          "rank": 38
+        },
+        {
+          "week": 11,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 12,
+          "opp": "NYG",
+          "name": "J.McCarthy",
+          "rank": 12
+        },
+        {
+          "week": 14,
+          "opp": "PHI",
+          "name": "J.Milton",
+          "rank": 31
+        },
+        {
+          "week": 15,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 16,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "T.Warren",
+          "targets": 8,
+          "tds": 3
+        },
+        {
+          "name": "J.Downs",
+          "targets": 6,
+          "tds": 1
+        },
+        {
+          "name": "J.Taylor",
+          "targets": 6,
+          "tds": 1
+        }
+      ],
+      "srs": {
+        "sos": -1.2,
+        "srs": -7.0,
+        "osrs": -2.4,
+        "dsrs": -4.6,
+        "ranks": {
+          "srs": 27,
+          "osrs": 23,
+          "dsrs": 29,
+          "sos": 27
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 13,
+        "w": 4,
+        "l": 11,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Houston Texans",
+      "abbr": "HOU",
+      "short": "Texans",
+      "conf": "AFC",
+      "div": "South",
+      "score": -0.23,
+      "z": {
+        "ptDiffPlayoff": -0.1,
+        "oLine": -1.1,
+        "havoc": 0.1,
+        "downs": -0.3,
+        "redZone": -0.4,
+        "sos": -1.0,
+        "turnovers": 0.1,
+        "coaches": 0.7,
+        "luck": 1.5,
+        "penalties": -0.2
+      },
+      "raw": {
+        "oLineRank": 27,
+        "oLinePre": 27,
+        "oLineEnd": false,
+        "sos": -1.3,
+        "havoc": 15.9,
+        "coachTier": 3,
+        "winsAbovePythag": -2.4,
+        "turnovers": 1,
+        "takeaways": 12,
+        "giveaways": 11,
+        "downs": 40.1,
+        "thirdConv": 83,
+        "thirdAtt": 206,
+        "fourthConv": 6,
+        "fourthAtt": 16,
+        "ptDiffPlayoff": -5.2,
+        "ptDiffPlayoffTotal": -31,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 55.3,
+        "rzTds": 26,
+        "rzTrips": 47,
+        "penalties": 55.9,
+        "penCount": 101,
+        "penYards": 838,
+        "pressures": 84,
+        "dropbacks": 528
+      },
+      "rank": {
+        "ptDiffPlayoff": 19,
+        "oLine": 27,
+        "havoc": 12,
+        "downs": 18,
+        "redZone": 24,
+        "sos": 28,
+        "turnovers": 14,
+        "coaches": 8,
+        "luck": 1,
+        "penalties": 19
+      },
+      "oline": {
+        "verdict": "Rookie tackle with an unfinished interior.",
+        "injuries": [],
+        "pros": [
+          "Ersery shows real potential at left tackle"
+        ],
+        "cons": [
+          "Interior needs development"
+        ],
+        "action": {
+          "rank": 25,
+          "prevRank": 32,
+          "tier": "League Average Would Be a Surprise",
+          "verdict": "Reaching 25th would honestly be an accomplishment.",
+          "notes": [
+            "Rookie C Keylan Rutledge has culture-changing potential",
+            "RT Braden Smith can be top 10 at the position if he plays more than the 35 games he managed in three years",
+            "Guards Ed Ingram and Wyatt Teller have had peak moments",
+            "A piecemeal unit that will take time to find itself"
+          ]
+        }
+      },
+      "odds": {
+        "make": -190.0,
+        "miss": 158.0,
+        "division": 115.0,
+        "winTotal": 9.5,
+        "over": -132,
+        "under": 111,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 6,
+        "l": 9,
+        "t": 0,
+        "pf": 341,
+        "pa": 309,
+        "pythagW": 8.4,
+        "winsAbovePythag": -2.4
+      },
+      "qb": {
+        "name": "C.Stroud",
+        "rank": 13,
+        "of": 38,
+        "epa": 0.085,
+        "dropbacks": 604
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 2,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 3,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 4,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 5,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 6,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 7,
+          "opp": "NYG",
+          "name": "J.McCarthy",
+          "rank": 12
+        },
+        {
+          "week": 9,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 10,
+          "opp": "CLE",
+          "name": "D.Watson",
+          "rank": 22
+        },
+        {
+          "week": 11,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 12,
+          "opp": "BAL",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 13,
+          "opp": "PIT",
+          "name": "M.Rudolph",
+          "rank": null
+        },
+        {
+          "week": 14,
+          "opp": "WSH",
+          "name": "J.Daniels",
+          "rank": 18
+        },
+        {
+          "week": 15,
+          "opp": "JAX",
+          "name": "Q.Ewers",
+          "rank": null
+        },
+        {
+          "week": 16,
+          "opp": "PHI",
+          "name": "T.McKee",
+          "rank": 36
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "N.Collins",
+          "targets": 11,
+          "tds": 4
+        },
+        {
+          "name": "D.Schultz",
+          "targets": 9,
+          "tds": 2
+        },
+        {
+          "name": "X.Hutchinson",
+          "targets": 8,
+          "tds": 4
+        }
+      ],
+      "srs": {
+        "sos": -1.3,
+        "srs": 0.8,
+        "osrs": -1.1,
+        "dsrs": 1.9,
+        "ranks": {
+          "srs": 15,
+          "osrs": 18,
+          "dsrs": 9,
+          "sos": 28
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "manual",
+        "seed": 11,
+        "w": 6,
+        "l": 9,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Jacksonville Jaguars",
+      "abbr": "JAX",
+      "short": "Jaguars",
+      "conf": "AFC",
+      "div": "South",
+      "score": 0.09,
+      "z": {
+        "ptDiffPlayoff": 1.3,
+        "oLine": -1.4,
+        "havoc": -0.2,
+        "downs": 0.5,
+        "redZone": 0.4,
+        "sos": -1.3,
+        "turnovers": 0.8,
+        "coaches": 1.2,
+        "luck": 0.1,
+        "penalties": 0.0
+      },
+      "raw": {
+        "oLineRank": 30,
+        "oLinePre": 30,
+        "oLineEnd": false,
+        "sos": -1.6,
+        "havoc": 15.1,
+        "coachTier": 2,
+        "winsAbovePythag": -0.2,
+        "turnovers": 6,
+        "takeaways": 22,
+        "giveaways": 16,
+        "downs": 43.8,
+        "thirdConv": 80,
+        "thirdAtt": 192,
+        "fourthConv": 12,
+        "fourthAtt": 18,
+        "ptDiffPlayoff": 3.7,
+        "ptDiffPlayoffTotal": 22,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 62.0,
+        "rzTds": 31,
+        "rzTrips": 50,
+        "penalties": 53.9,
+        "penCount": 103,
+        "penYards": 808,
+        "pressures": 88,
+        "dropbacks": 582
+      },
+      "rank": {
+        "ptDiffPlayoff": 4,
+        "oLine": 30,
+        "havoc": 16,
+        "downs": 9,
+        "redZone": 12,
+        "sos": 30,
+        "turnovers": 8,
+        "coaches": 3,
+        "luck": 16,
+        "penalties": 16
+      },
+      "oline": {
+        "verdict": "Declining and banged up.",
+        "injuries": [
+          "Cole Van Lanen injured"
+        ],
+        "pros": [],
+        "cons": [
+          "Mekari declining",
+          "Hainsey unreliable at center"
+        ],
+        "action": {
+          "rank": 30,
+          "prevRank": 27,
+          "tier": "Dregs of the League",
+          "verdict": "The whole is far less than the sum of its parts.",
+          "notes": [
+            "Plenty of known names, none of it adding up",
+            "T Cole Van Lanen is the relative strength but opens on PUP returning from a late-season injury",
+            "Liam Coen's scheme and Trevor Lawrence's quick release help",
+            "The offense has to succeed in spite of its line, not because of it"
+          ]
+        }
+      },
+      "odds": {
+        "make": -102.0,
+        "miss": -116.0,
+        "division": 220.0,
+        "winTotal": 9.5,
+        "over": 117,
+        "under": -138,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 11,
+        "l": 4,
+        "t": 0,
+        "pf": 406,
+        "pa": 257,
+        "pythagW": 11.2,
+        "winsAbovePythag": -0.2
+      },
+      "qb": {
+        "name": "T.Lawrence",
+        "rank": 9,
+        "of": 38,
+        "epa": 0.143,
+        "dropbacks": 467
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "CLE",
+          "name": "D.Watson",
+          "rank": 22
+        },
+        {
+          "week": 2,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 3,
+          "opp": "NE",
+          "name": "D.Maye",
+          "rank": 5
+        },
+        {
+          "week": 4,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 5,
+          "opp": "PHI",
+          "name": "J.Hurts",
+          "rank": 25
+        },
+        {
+          "week": 6,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 8,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 9,
+          "opp": "BAL",
+          "name": "J.Fagnano",
+          "rank": null
+        },
+        {
+          "week": 10,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 11,
+          "opp": "NYG",
+          "name": "J.McCarthy",
+          "rank": 12
+        },
+        {
+          "week": 12,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 13,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 14,
+          "opp": "PIT",
+          "name": "M.Rudolph",
+          "rank": null
+        },
+        {
+          "week": 15,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 16,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "J.Meyers",
+          "targets": 22,
+          "tds": 3
+        },
+        {
+          "name": "P.Washington",
+          "targets": 16,
+          "tds": 2
+        },
+        {
+          "name": "Bri.Thomas",
+          "targets": 8,
+          "tds": 3
+        }
+      ],
+      "srs": {
+        "sos": -1.6,
+        "srs": 8.4,
+        "osrs": 3.4,
+        "dsrs": 5.0,
+        "ranks": {
+          "srs": 2,
+          "osrs": 8,
+          "dsrs": 4,
+          "sos": 30
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 3,
+        "w": 11,
+        "l": 4,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Tennessee Titans",
+      "abbr": "TEN",
+      "short": "Titans",
+      "conf": "AFC",
+      "div": "South",
+      "score": -0.61,
+      "z": {
+        "ptDiffPlayoff": -0.9,
+        "oLine": -1.3,
+        "havoc": -1.3,
+        "downs": -0.3,
+        "redZone": -0.3,
+        "sos": -0.6,
+        "turnovers": 0.1,
+        "coaches": -1.1,
+        "luck": 1.2,
+        "penalties": 1.4
+      },
+      "raw": {
+        "oLineRank": 29,
+        "oLinePre": 29,
+        "oLineEnd": false,
+        "sos": -0.8,
+        "havoc": 12.5,
+        "coachTier": 7,
+        "winsAbovePythag": -1.8,
+        "turnovers": 1,
+        "takeaways": 15,
+        "giveaways": 14,
+        "downs": 40.1,
+        "thirdConv": 75,
+        "thirdAtt": 191,
+        "fourthConv": 12,
+        "fourthAtt": 26,
+        "ptDiffPlayoff": -10.6,
+        "ptDiffPlayoffTotal": -53,
+        "ptDiffPlayoffGames": 5,
+        "redZone": 55.6,
+        "rzTds": 25,
+        "rzTrips": 45,
+        "penalties": 43.2,
+        "penCount": 79,
+        "penYards": 648,
+        "pressures": 70,
+        "dropbacks": 559
+      },
+      "rank": {
+        "ptDiffPlayoff": 23,
+        "oLine": 29,
+        "havoc": 30,
+        "downs": 18,
+        "redZone": 23,
+        "sos": 22,
+        "turnovers": 14,
+        "coaches": 23,
+        "luck": 4,
+        "penalties": 3
+      },
+      "oline": {
+        "verdict": "One good player, four question marks.",
+        "injuries": [],
+        "pros": [
+          "Skoronski posted a career-high 79.0"
+        ],
+        "cons": [
+          "Every other spot is questionable"
+        ],
+        "action": {
+          "rank": 31,
+          "prevRank": 12,
+          "tier": "Dregs of the League",
+          "verdict": "One genuine strength and then the list of positives ends.",
+          "notes": [
+            "LG Peter Skoronski is a real strength, especially in pass protection",
+            "Kevin Zeitler's departure leaves a hole at guard",
+            "LT Dan Moore has not paid off the investment and RT J.C. Latham has not progressed",
+            "OL coach Bill Callahan departed, and Cam Ward is not getting much help"
+          ]
+        }
+      },
+      "odds": {
+        "make": 430.0,
+        "miss": -590.0,
+        "division": 950.0,
+        "winTotal": 6.5,
+        "over": -100,
+        "under": -120,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 3,
+        "l": 12,
+        "t": 0,
+        "pf": 298,
+        "pa": 408,
+        "pythagW": 4.8,
+        "winsAbovePythag": -1.8
+      },
+      "qb": {
+        "name": "C.Ward",
+        "rank": 23,
+        "of": 38,
+        "epa": 0.023,
+        "dropbacks": 560
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 2,
+          "opp": "PHI",
+          "name": "J.Hurts",
+          "rank": 25
+        },
+        {
+          "week": 3,
+          "opp": "NYG",
+          "name": "J.Winston",
+          "rank": 35
+        },
+        {
+          "week": 4,
+          "opp": "BAL",
+          "name": "L.Jackson",
+          "rank": null
+        },
+        {
+          "week": 5,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 6,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 7,
+          "opp": "CLE",
+          "name": "D.Watson",
+          "rank": 22
+        },
+        {
+          "week": 8,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 10,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 11,
+          "opp": "DAL",
+          "name": "D.Prescott",
+          "rank": 6
+        },
+        {
+          "week": 12,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 13,
+          "opp": "WSH",
+          "name": "M.Mariota",
+          "rank": null
+        },
+        {
+          "week": 14,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 15,
+          "opp": "IND",
+          "name": "A.Richardson",
+          "rank": null
+        },
+        {
+          "week": 16,
+          "opp": "LV",
+          "name": "F.Mendoza",
+          "rank": 26
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "E.Ayomanor",
+          "targets": 13,
+          "tds": 4
+        },
+        {
+          "name": "W.Robinson",
+          "targets": 10,
+          "tds": 3
+        },
+        {
+          "name": "G.Helm",
+          "targets": 8,
+          "tds": 1
+        }
+      ],
+      "srs": {
+        "sos": -0.8,
+        "srs": -8.1,
+        "osrs": -4.1,
+        "dsrs": -4.0,
+        "ranks": {
+          "srs": 29,
+          "osrs": 26,
+          "dsrs": 28,
+          "sos": 22
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 15,
+        "w": 3,
+        "l": 12,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Buffalo Bills",
+      "abbr": "BUF",
+      "short": "Bills",
+      "conf": "AFC",
+      "div": "East",
+      "score": 0.74,
+      "z": {
+        "ptDiffPlayoff": 1.5,
+        "oLine": 1.1,
+        "havoc": 0.9,
+        "downs": 2.0,
+        "redZone": 1.0,
+        "sos": 0.7,
+        "turnovers": -0.7,
+        "coaches": -1.1,
+        "luck": -1.9,
+        "penalties": -0.9
+      },
+      "raw": {
+        "oLineRank": 6,
+        "oLinePre": 6,
+        "oLineEnd": false,
+        "sos": 0.9,
+        "havoc": 17.9,
+        "coachTier": 7,
+        "winsAbovePythag": 2.9,
+        "turnovers": -5,
+        "takeaways": 17,
+        "giveaways": 22,
+        "downs": 50.8,
+        "thirdConv": 85,
+        "thirdAtt": 178,
+        "fourthConv": 15,
+        "fourthAtt": 19,
+        "ptDiffPlayoff": 5.0,
+        "ptDiffPlayoffTotal": 35,
+        "ptDiffPlayoffGames": 7,
+        "redZone": 66.7,
+        "rzTds": 38,
+        "rzTrips": 57,
+        "penalties": 61.1,
+        "penCount": 110,
+        "penYards": 917,
+        "pressures": 108,
+        "dropbacks": 603
+      },
+      "rank": {
+        "ptDiffPlayoff": 3,
+        "oLine": 6,
+        "havoc": 6,
+        "downs": 2,
+        "redZone": 5,
+        "sos": 9,
+        "turnovers": 23,
+        "coaches": 23,
+        "luck": 32,
+        "penalties": 28
+      },
+      "oline": {
+        "verdict": "Tackles elite, guards thin.",
+        "injuries": [],
+        "pros": [
+          "Dawkins and Spencer Brown are an elite tackle pairing"
+        ],
+        "cons": [
+          "Minimal experience at both guard spots"
+        ],
+        "action": {
+          "rank": 6,
+          "prevRank": 6,
+          "tier": "The Ol' Stalwarts",
+          "verdict": "Continuity was the edge, and some of it just walked out.",
+          "notes": [
+            "Lost OL coach Aaron Kromer and one starting guard",
+            "Joe Brady's run-heavy attack suits them",
+            "Good blocking receivers and tight ends give the line plenty of help"
+          ]
+        }
+      },
+      "odds": {
+        "make": -320.0,
+        "miss": 260.0,
+        "division": -130.0,
+        "winTotal": 10.5,
+        "over": -122,
+        "under": 102,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 13,
+        "l": 2,
+        "t": 0,
+        "pf": 448,
+        "pa": 329,
+        "pythagW": 10.1,
+        "winsAbovePythag": 2.9
+      },
+      "qb": {
+        "name": "J.Allen",
+        "rank": 2,
+        "of": 38,
+        "epa": 0.218,
+        "dropbacks": 530
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 2,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 3,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 4,
+          "opp": "NE",
+          "name": "D.Maye",
+          "rank": 5
+        },
+        {
+          "week": 5,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 6,
+          "opp": "LV",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 8,
+          "opp": "BAL",
+          "name": "J.Fagnano",
+          "rank": null
+        },
+        {
+          "week": 9,
+          "opp": "MIN",
+          "name": "C.Wentz",
+          "rank": null
+        },
+        {
+          "week": 10,
+          "opp": "NYJ",
+          "name": "C.Klubnik",
+          "rank": null
+        },
+        {
+          "week": 11,
+          "opp": "MIA",
+          "name": "K.McCord",
+          "rank": 38
+        },
+        {
+          "week": 12,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 13,
+          "opp": "NE",
+          "name": "T.DeVito",
+          "rank": 34
+        },
+        {
+          "week": 14,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 15,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 16,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "D.Moore",
+          "targets": 14,
+          "tds": 4
+        },
+        {
+          "name": "D.Kincaid",
+          "targets": 14,
+          "tds": 3
+        },
+        {
+          "name": "K.Shakir",
+          "targets": 12,
+          "tds": 3
+        }
+      ],
+      "srs": {
+        "sos": 0.9,
+        "srs": 8.9,
+        "osrs": 8.1,
+        "dsrs": 0.8,
+        "ranks": {
+          "srs": 1,
+          "osrs": 1,
+          "dsrs": 15,
+          "sos": 9
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 1,
+        "w": 13,
+        "l": 2,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "New England Patriots",
+      "abbr": "NE",
+      "short": "Patriots",
+      "conf": "AFC",
+      "div": "East",
+      "score": 0.26,
+      "z": {
+        "ptDiffPlayoff": 0.1,
+        "oLine": 0.4,
+        "havoc": -0.1,
+        "downs": 0.4,
+        "redZone": -0.2,
+        "sos": 2.3,
+        "turnovers": -0.8,
+        "coaches": 0.3,
+        "luck": -0.8,
+        "penalties": 0.1
+      },
+      "raw": {
+        "oLineRank": 13,
+        "oLinePre": 13,
+        "oLineEnd": false,
+        "sos": 2.9,
+        "havoc": 15.3,
+        "coachTier": 4,
+        "winsAbovePythag": 1.2,
+        "turnovers": -6,
+        "takeaways": 18,
+        "giveaways": 24,
+        "downs": 43.2,
+        "thirdConv": 72,
+        "thirdAtt": 181,
+        "fourthConv": 14,
+        "fourthAtt": 18,
+        "ptDiffPlayoff": -4.3,
+        "ptDiffPlayoffTotal": -39,
+        "ptDiffPlayoffGames": 9,
+        "redZone": 56.4,
+        "rzTds": 22,
+        "rzTrips": 39,
+        "penalties": 53.4,
+        "penCount": 99,
+        "penYards": 801,
+        "pressures": 82,
+        "dropbacks": 535
+      },
+      "rank": {
+        "ptDiffPlayoff": 14,
+        "oLine": 13,
+        "havoc": 14,
+        "downs": 11,
+        "redZone": 19,
+        "sos": 1,
+        "turnovers": 25,
+        "coaches": 13,
+        "luck": 26,
+        "penalties": 14
+      },
+      "oline": {
+        "verdict": "Rookie tackle needs a step forward.",
+        "injuries": [
+          "Vera-Tucker's health is a question"
+        ],
+        "pros": [
+          "Vera-Tucker is real veteran support if healthy"
+        ],
+        "cons": [
+          "Will Campbell faded badly late in his rookie year"
+        ],
+        "action": {
+          "rank": 21,
+          "prevRank": 24,
+          "tier": "Much Improved",
+          "verdict": "No line made a bigger leap last season.",
+          "notes": [
+            "Jumped from dead last in PFF's rankings to 11th",
+            "Rookie LT Will Campbell was up and down all year and dreadful in the playoffs",
+            "New LG Alijah Vera-Tucker is a top-10 guard when healthy but has played 29 games in four years",
+            "Better at run than pass blocking, so Drake Maye has to keep playing at an MVP level"
+          ]
+        }
+      },
+      "odds": {
+        "make": -210.0,
+        "miss": 176.0,
+        "division": 130.0,
+        "winTotal": 10.5,
+        "over": 115,
+        "under": -137,
+        "winBooks": [
+          "dk",
+          "fd"
+        ]
+      },
+      "pythag": {
+        "w": 8,
+        "l": 7,
+        "t": 0,
+        "pf": 314,
+        "pa": 340,
+        "pythagW": 6.8,
+        "winsAbovePythag": 1.2
+      },
+      "qb": {
+        "name": "D.Maye",
+        "rank": 5,
+        "of": 38,
+        "epa": 0.176,
+        "dropbacks": 324
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "SEA",
+          "name": "D.Lock",
+          "rank": null
+        },
+        {
+          "week": 2,
+          "opp": "PIT",
+          "name": "A.Rodgers",
+          "rank": 30
+        },
+        {
+          "week": 3,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 4,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 5,
+          "opp": "LV",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 6,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 7,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 8,
+          "opp": "MIA",
+          "name": "M.Willis",
+          "rank": 29
+        },
+        {
+          "week": 9,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 10,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 12,
+          "opp": "LAC",
+          "name": "D.Uiagalelei",
+          "rank": null
+        },
+        {
+          "week": 13,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 14,
+          "opp": "MIN",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 15,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 16,
+          "opp": "NYJ",
+          "name": "C.Klubnik",
+          "rank": null
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "H.Henry",
+          "targets": 10,
+          "tds": 3
+        },
+        {
+          "name": "M.Hollins",
+          "targets": 10,
+          "tds": 1
+        },
+        {
+          "name": "E.Raridon",
+          "targets": 7,
+          "tds": 2
+        }
+      ],
+      "srs": {
+        "sos": 2.9,
+        "srs": 1.1,
+        "osrs": 0.0,
+        "dsrs": 1.2,
+        "ranks": {
+          "srs": 14,
+          "osrs": 14,
+          "dsrs": 14,
+          "sos": 1
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 7,
+        "w": 8,
+        "l": 7,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "New York Jets",
+      "abbr": "NYJ",
+      "short": "Jets",
+      "conf": "AFC",
+      "div": "East",
+      "score": -0.29,
+      "z": {
+        "ptDiffPlayoff": -0.0,
+        "oLine": -0.5,
+        "havoc": 0.5,
+        "downs": -0.4,
+        "redZone": -1.6,
+        "sos": -0.6,
+        "turnovers": 0.1,
+        "coaches": -1.5,
+        "luck": 1.1,
+        "penalties": -0.2
+      },
+      "raw": {
+        "oLineRank": 21,
+        "oLinePre": 21,
+        "oLineEnd": false,
+        "sos": -0.7,
+        "havoc": 16.9,
+        "coachTier": 8,
+        "winsAbovePythag": -1.7,
+        "turnovers": 1,
+        "takeaways": 16,
+        "giveaways": 15,
+        "downs": 39.3,
+        "thirdConv": 69,
+        "thirdAtt": 188,
+        "fourthConv": 12,
+        "fourthAtt": 18,
+        "ptDiffPlayoff": -5.0,
+        "ptDiffPlayoffTotal": -35,
+        "ptDiffPlayoffGames": 7,
+        "redZone": 45.1,
+        "rzTds": 23,
+        "rzTrips": 51,
+        "penalties": 56.1,
+        "penCount": 104,
+        "penYards": 842,
+        "pressures": 87,
+        "dropbacks": 515
+      },
+      "rank": {
+        "ptDiffPlayoff": 17,
+        "oLine": 21,
+        "havoc": 8,
+        "downs": 20,
+        "redZone": 31,
+        "sos": 20,
+        "turnovers": 14,
+        "coaches": 31,
+        "luck": 6,
+        "penalties": 21
+      },
+      "oline": {
+        "verdict": "Promising bookends, hollow middle.",
+        "injuries": [],
+        "pros": [
+          "Fashanu and Membou are a promising young tackle duo"
+        ],
+        "cons": [
+          "Interior depth is questionable"
+        ],
+        "action": {
+          "rank": 23,
+          "prevRank": 11,
+          "tier": "League Average Would Be a Surprise",
+          "verdict": "Two first-round tackles and not much behind them.",
+          "notes": [
+            "Olu Fashanu and Armand Membou are a young duo with upside, still improving",
+            "The interior is weaker, C Josh Myers especially",
+            "New OC Frank Reich's lines were terrible at his last two stops and jumped right after he left"
+          ]
+        }
+      },
+      "odds": {
+        "make": 750.0,
+        "miss": -1200.0,
+        "division": 1800.0,
+        "winTotal": 5.5,
+        "over": -103,
+        "under": -116,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 6,
+        "l": 9,
+        "t": 0,
+        "pf": 335,
+        "pa": 328,
+        "pythagW": 7.7,
+        "winsAbovePythag": -1.7
+      },
+      "qb": {
+        "name": "G.Smith",
+        "rank": 15,
+        "of": 38,
+        "epa": 0.078,
+        "dropbacks": 451
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        },
+        {
+          "week": 2,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 3,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 4,
+          "opp": "CHI",
+          "name": "T.Bagent",
+          "rank": null
+        },
+        {
+          "week": 5,
+          "opp": "CLE",
+          "name": "D.Watson",
+          "rank": 22
+        },
+        {
+          "week": 6,
+          "opp": "NE",
+          "name": "D.Maye",
+          "rank": 5
+        },
+        {
+          "week": 7,
+          "opp": "MIA",
+          "name": "M.Willis",
+          "rank": 29
+        },
+        {
+          "week": 8,
+          "opp": "LV",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 9,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 10,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 11,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 12,
+          "opp": "MIA",
+          "name": "K.McCord",
+          "rank": 38
+        },
+        {
+          "week": 14,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 15,
+          "opp": "ARI",
+          "name": "C.Beck",
+          "rank": null
+        },
+        {
+          "week": 16,
+          "opp": "NE",
+          "name": "T.DeVito",
+          "rank": 34
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "G.Wilson",
+          "targets": 13,
+          "tds": 3
+        },
+        {
+          "name": "M.Taylor",
+          "targets": 7,
+          "tds": 3
+        },
+        {
+          "name": "B.Allen",
+          "targets": 7,
+          "tds": 0
+        }
+      ],
+      "srs": {
+        "sos": -0.7,
+        "srs": -0.3,
+        "osrs": -1.0,
+        "dsrs": 0.7,
+        "ranks": {
+          "srs": 18,
+          "osrs": 17,
+          "dsrs": 16,
+          "sos": 20
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "manual",
+        "seed": 9,
+        "w": 6,
+        "l": 9,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Miami Dolphins",
+      "abbr": "MIA",
+      "short": "Dolphins",
+      "conf": "AFC",
+      "div": "East",
+      "score": -0.5,
+      "z": {
+        "ptDiffPlayoff": -1.2,
+        "oLine": -0.9,
+        "havoc": -0.5,
+        "downs": -1.7,
+        "redZone": -1.0,
+        "sos": 1.9,
+        "turnovers": -0.4,
+        "coaches": -1.1,
+        "luck": 1.5,
+        "penalties": 0.6
+      },
+      "raw": {
+        "oLineRank": 25,
+        "oLinePre": 25,
+        "oLineEnd": false,
+        "sos": 2.4,
+        "havoc": 14.5,
+        "coachTier": 7,
+        "winsAbovePythag": -2.3,
+        "turnovers": -3,
+        "takeaways": 13,
+        "giveaways": 16,
+        "downs": 33.0,
+        "thirdConv": 60,
+        "thirdAtt": 188,
+        "fourthConv": 12,
+        "fourthAtt": 30,
+        "ptDiffPlayoff": -13.0,
+        "ptDiffPlayoffTotal": -117,
+        "ptDiffPlayoffGames": 9,
+        "redZone": 50.0,
+        "rzTds": 16,
+        "rzTrips": 32,
+        "penalties": 49.8,
+        "penCount": 92,
+        "penYards": 747,
+        "pressures": 69,
+        "dropbacks": 475
+      },
+      "rank": {
+        "ptDiffPlayoff": 29,
+        "oLine": 25,
+        "havoc": 22,
+        "downs": 31,
+        "redZone": 26,
+        "sos": 2,
+        "turnovers": 21,
+        "coaches": 23,
+        "luck": 2,
+        "penalties": 9
+      },
+      "oline": {
+        "verdict": "Elite center, unplayable guards.",
+        "injuries": [],
+        "pros": [
+          "Aaron Brewer emerged as an elite center"
+        ],
+        "cons": [
+          "Savaiinaea graded 28.4, the worst of any starting lineman"
+        ],
+        "action": {
+          "rank": 26,
+          "prevRank": 28,
+          "tier": "All Downside",
+          "verdict": "Has to prove it was not just system and scheme.",
+          "notes": [
+            "First-round G Kadyn Proctor could build a serious strength on the left with Patrick Paul and C Aaron Brewer",
+            "The right side is in rough shape, RG Jonah Savaiinaea especially",
+            "Loses both McDaniel's system and Tua Tagovailoa's hyper-quick release"
+          ]
+        }
+      },
+      "odds": {
+        "make": 1500.0,
+        "miss": -4000.0,
+        "division": 4000.0,
+        "winTotal": 4.5,
+        "over": 116,
+        "under": -136,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 1,
+        "l": 14,
+        "t": 0,
+        "pf": 229,
+        "pa": 393,
+        "pythagW": 3.3,
+        "winsAbovePythag": -2.3
+      },
+      "qb": {
+        "name": "M.Willis",
+        "rank": 29,
+        "of": 38,
+        "epa": -0.03,
+        "dropbacks": 314
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "LV",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 2,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 3,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 4,
+          "opp": "MIN",
+          "name": "K.Murray",
+          "rank": 24
+        },
+        {
+          "week": 5,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 7,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 8,
+          "opp": "NE",
+          "name": "D.Maye",
+          "rank": 5
+        },
+        {
+          "week": 9,
+          "opp": "DET",
+          "name": "J.Goff",
+          "rank": 4
+        },
+        {
+          "week": 10,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 11,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 12,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 13,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 14,
+          "opp": "CHI",
+          "name": "C.Williams",
+          "rank": 8
+        },
+        {
+          "week": 15,
+          "opp": "GB",
+          "name": "J.Love",
+          "rank": 7
+        },
+        {
+          "week": 16,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "G.Dulcich",
+          "targets": 9,
+          "tds": 1
+        },
+        {
+          "name": "C.Douglas",
+          "targets": 8,
+          "tds": 2
+        },
+        {
+          "name": "K.Coleman",
+          "targets": 5,
+          "tds": 1
+        }
+      ],
+      "srs": {
+        "sos": 2.4,
+        "srs": -8.6,
+        "osrs": -6.9,
+        "dsrs": -1.7,
+        "ranks": {
+          "srs": 31,
+          "osrs": 32,
+          "dsrs": 22,
+          "sos": 2
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 16,
+        "w": 1,
+        "l": 14,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Denver Broncos",
+      "abbr": "DEN",
+      "short": "Broncos",
+      "conf": "AFC",
+      "div": "West",
+      "score": 0.64,
+      "z": {
+        "ptDiffPlayoff": 0.0,
+        "oLine": 1.7,
+        "havoc": 1.8,
+        "downs": -0.7,
+        "redZone": 1.0,
+        "sos": 1.0,
+        "turnovers": 0.3,
+        "coaches": 0.7,
+        "luck": -1.7,
+        "penalties": 0.4
+      },
+      "raw": {
+        "oLineRank": 1,
+        "oLinePre": 1,
+        "oLineEnd": false,
+        "sos": 1.3,
+        "havoc": 20.0,
+        "coachTier": 3,
+        "winsAbovePythag": 2.6,
+        "turnovers": 2,
+        "takeaways": 16,
+        "giveaways": 14,
+        "downs": 37.9,
+        "thirdConv": 68,
+        "thirdAtt": 188,
+        "fourthConv": 9,
+        "fourthAtt": 15,
+        "ptDiffPlayoff": -4.8,
+        "ptDiffPlayoffTotal": -38,
+        "ptDiffPlayoffGames": 8,
+        "redZone": 66.7,
+        "rzTds": 32,
+        "rzTrips": 48,
+        "penalties": 51.4,
+        "penCount": 99,
+        "penYards": 771,
+        "pressures": 118,
+        "dropbacks": 591
+      },
+      "rank": {
+        "ptDiffPlayoff": 15,
+        "oLine": 1,
+        "havoc": 2,
+        "downs": 25,
+        "redZone": 5,
+        "sos": 5,
+        "turnovers": 12,
+        "coaches": 8,
+        "luck": 31,
+        "penalties": 11
+      },
+      "oline": {
+        "verdict": "All five 2025 starters return.",
+        "injuries": [],
+        "pros": [
+          "Bolles led all tackles in pass blocking (91.0), no sacks on 802 snaps",
+          "Meinerz 91.0 run blocking",
+          "Total continuity"
+        ],
+        "cons": [],
+        "action": {
+          "rank": 1,
+          "prevRank": 2,
+          "tier": "Consensus No. 1",
+          "verdict": "The one line every board agrees on.",
+          "notes": [
+            "All five starters return for a third straight season",
+            "LT Garett Bolles and RG Quinn Meinerz are the standouts",
+            "A quick-game scheme helps, and the unit pass blocks better than it run blocks"
+          ]
+        }
+      },
+      "odds": {
+        "make": -146.0,
+        "miss": 124.0,
+        "division": 220.0,
+        "winTotal": 9.5,
+        "over": -113,
+        "under": -107,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 11,
+        "l": 4,
+        "t": 0,
+        "pf": 357,
+        "pa": 323,
+        "pythagW": 8.4,
+        "winsAbovePythag": 2.6
+      },
+      "qb": {
+        "name": "B.Nix",
+        "rank": 19,
+        "of": 38,
+        "epa": 0.039,
+        "dropbacks": 549
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 2,
+          "opp": "JAX",
+          "name": "T.Lawrence",
+          "rank": 9
+        },
+        {
+          "week": 3,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 4,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 5,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 6,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        },
+        {
+          "week": 7,
+          "opp": "ARI",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 8,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 9,
+          "opp": "CAR",
+          "name": "B.Young",
+          "rank": 11
+        },
+        {
+          "week": 11,
+          "opp": "LV",
+          "name": "F.Mendoza",
+          "rank": 26
+        },
+        {
+          "week": 12,
+          "opp": "PIT",
+          "name": "M.Rudolph",
+          "rank": null
+        },
+        {
+          "week": 13,
+          "opp": "MIA",
+          "name": "K.McCord",
+          "rank": 38
+        },
+        {
+          "week": 14,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 15,
+          "opp": "LV",
+          "name": "F.Mendoza",
+          "rank": 26
+        },
+        {
+          "week": 16,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "C.Sutton",
+          "targets": 11,
+          "tds": 2
+        },
+        {
+          "name": "P.Bryant",
+          "targets": 9,
+          "tds": 5
+        },
+        {
+          "name": "J.Waddle",
+          "targets": 8,
+          "tds": 3
+        }
+      ],
+      "srs": {
+        "sos": 1.3,
+        "srs": 3.5,
+        "osrs": 1.7,
+        "dsrs": 1.9,
+        "ranks": {
+          "srs": 10,
+          "osrs": 9,
+          "dsrs": 9,
+          "sos": 5
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 2,
+        "w": 11,
+        "l": 4,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Kansas City Chiefs",
+      "abbr": "KC",
+      "short": "Chiefs",
+      "conf": "AFC",
+      "div": "West",
+      "score": 0.4,
+      "z": {
+        "ptDiffPlayoff": 0.6,
+        "oLine": 0.9,
+        "havoc": -0.2,
+        "downs": 0.6,
+        "redZone": 0.3,
+        "sos": -0.2,
+        "turnovers": 1.0,
+        "coaches": 1.2,
+        "luck": 0.4,
+        "penalties": -0.6
+      },
+      "raw": {
+        "oLineRank": 8,
+        "oLinePre": 8,
+        "oLineEnd": false,
+        "sos": -0.2,
+        "havoc": 15.0,
+        "coachTier": 2,
+        "winsAbovePythag": -0.6,
+        "turnovers": 7,
+        "takeaways": 19,
+        "giveaways": 12,
+        "downs": 44.2,
+        "thirdConv": 78,
+        "thirdAtt": 184,
+        "fourthConv": 13,
+        "fourthAtt": 22,
+        "ptDiffPlayoff": -0.7,
+        "ptDiffPlayoffTotal": -5,
+        "ptDiffPlayoffGames": 7,
+        "redZone": 60.8,
+        "rzTds": 31,
+        "rzTrips": 51,
+        "penalties": 58.7,
+        "penCount": 97,
+        "penYards": 880,
+        "pressures": 83,
+        "dropbacks": 555
+      },
+      "rank": {
+        "ptDiffPlayoff": 11,
+        "oLine": 8,
+        "havoc": 18,
+        "downs": 8,
+        "redZone": 14,
+        "sos": 15,
+        "turnovers": 6,
+        "coaches": 3,
+        "luck": 14,
+        "penalties": 24
+      },
+      "oline": {
+        "verdict": "Best center in football, shuffling around him.",
+        "injuries": [],
+        "pros": [
+          "Creed Humphrey is the league's best center"
+        ],
+        "cons": [
+          "Josh Simmons adjusting to left tackle",
+          "Suamataia moved inside"
+        ],
+        "action": {
+          "rank": 8,
+          "prevRank": 14,
+          "tier": "Good Not Great",
+          "verdict": "Losing the right tackle counts as addition by subtraction.",
+          "notes": [
+            "Jawaan Taylor's departure removes his mistakes from the equation",
+            "C Creed Humphrey is the league's best center",
+            "LT Josh Simmons settled in as a rookie and RG Trey Smith should benefit with Taylor gone"
+          ]
+        }
+      },
+      "odds": {
+        "make": -184.0,
+        "miss": 154.0,
+        "division": 175.0,
+        "winTotal": 9.5,
+        "over": -144,
+        "under": 121,
+        "winBooks": [
+          "dk",
+          "fd"
+        ]
+      },
+      "pythag": {
+        "w": 10,
+        "l": 5,
+        "t": 0,
+        "pf": 358,
+        "pa": 248,
+        "pythagW": 10.6,
+        "winsAbovePythag": -0.6
+      },
+      "qb": {
+        "name": "P.Mahomes",
+        "rank": 10,
+        "of": 38,
+        "epa": 0.122,
+        "dropbacks": 551
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 2,
+          "opp": "IND",
+          "name": "D.Jones",
+          "rank": 37
+        },
+        {
+          "week": 3,
+          "opp": "MIA",
+          "name": "M.Willis",
+          "rank": 29
+        },
+        {
+          "week": 4,
+          "opp": "LV",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 6,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 7,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        },
+        {
+          "week": 8,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 9,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 10,
+          "opp": "ATL",
+          "name": "M.Penix",
+          "rank": 33
+        },
+        {
+          "week": 11,
+          "opp": "ARI",
+          "name": "J.Johnson",
+          "rank": null
+        },
+        {
+          "week": 12,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 13,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 14,
+          "opp": "CIN",
+          "name": "J.Burrow",
+          "rank": 3
+        },
+        {
+          "week": 15,
+          "opp": "NE",
+          "name": "T.DeVito",
+          "rank": 34
+        },
+        {
+          "week": 16,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "K.Walker",
+          "targets": 12,
+          "tds": 4
+        },
+        {
+          "name": "R.Rice",
+          "targets": 12,
+          "tds": 3
+        },
+        {
+          "name": "T.Kelce",
+          "targets": 12,
+          "tds": 3
+        }
+      ],
+      "srs": {
+        "sos": -0.2,
+        "srs": 7.1,
+        "osrs": 0.6,
+        "dsrs": 6.5,
+        "ranks": {
+          "srs": 5,
+          "osrs": 12,
+          "dsrs": 3,
+          "sos": 15
+        }
+      },
+      "status": {
+        "alive": true,
+        "out": null,
+        "seed": 5,
+        "w": 10,
+        "l": 5,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Los Angeles Chargers",
+      "abbr": "LAC",
+      "short": "Chargers",
+      "conf": "AFC",
+      "div": "West",
+      "score": -0.08,
+      "z": {
+        "ptDiffPlayoff": -1.1,
+        "oLine": 1.0,
+        "havoc": -0.1,
+        "downs": -0.6,
+        "redZone": -0.4,
+        "sos": 0.5,
+        "turnovers": -0.8,
+        "coaches": 1.2,
+        "luck": 1.0,
+        "penalties": -0.2
+      },
+      "raw": {
+        "oLineRank": 7,
+        "oLinePre": 7,
+        "oLineEnd": false,
+        "sos": 0.6,
+        "havoc": 15.3,
+        "coachTier": 2,
+        "winsAbovePythag": -1.5,
+        "turnovers": -6,
+        "takeaways": 20,
+        "giveaways": 26,
+        "downs": 38.3,
+        "thirdConv": 78,
+        "thirdAtt": 207,
+        "fourthConv": 12,
+        "fourthAtt": 28,
+        "ptDiffPlayoff": -12.0,
+        "ptDiffPlayoffTotal": -72,
+        "ptDiffPlayoffGames": 6,
+        "redZone": 55.0,
+        "rzTds": 22,
+        "rzTrips": 40,
+        "penalties": 55.9,
+        "penCount": 107,
+        "penYards": 838,
+        "pressures": 78,
+        "dropbacks": 509
+      },
+      "rank": {
+        "ptDiffPlayoff": 27,
+        "oLine": 7,
+        "havoc": 14,
+        "downs": 22,
+        "redZone": 25,
+        "sos": 10,
+        "turnovers": 25,
+        "coaches": 3,
+        "luck": 7,
+        "penalties": 19
+      },
+      "oline": {
+        "verdict": "Ceiling is high but entirely health-dependent.",
+        "injuries": [
+          "Slater and Alt both carry injury concerns"
+        ],
+        "pros": [
+          "Slater and Alt are a top-tier tackle duo when healthy"
+        ],
+        "cons": [
+          "No margin if either tackle misses time"
+        ],
+        "action": {
+          "rank": 4,
+          "prevRank": 26,
+          "tier": "Could End the Year No. 1",
+          "verdict": "Potentially the biggest single-unit improvement in the NFL, if it holds together.",
+          "notes": [
+            "Rashawn Slater missed all of last season and Joe Alt missed half; healthy, they could be the best tackle duo in the league",
+            "C Tyler Biadasz is out indefinitely with a knee injury, leaving rookie Jake Slaughter to snap",
+            "The Biadasz news is flagged in-article as reason enough to drop them toward the back of the top 10",
+            "New OC Mike McDaniel lifted under-talented lines in Miami"
+          ]
+        }
+      },
+      "odds": {
+        "make": -166.0,
+        "miss": 140.0,
+        "division": 190.0,
+        "winTotal": 9.5,
+        "over": -135,
+        "under": 113,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 3,
+        "l": 12,
+        "t": 0,
+        "pf": 274,
+        "pa": 390,
+        "pythagW": 4.5,
+        "winsAbovePythag": -1.5
+      },
+      "qb": {
+        "name": "J.Herbert",
+        "rank": 32,
+        "of": 38,
+        "epa": -0.059,
+        "dropbacks": 502
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "ARI",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 2,
+          "opp": "LV",
+          "name": "K.Cousins",
+          "rank": 14
+        },
+        {
+          "week": 3,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 4,
+          "opp": "SEA",
+          "name": "S.Darnold",
+          "rank": 17
+        },
+        {
+          "week": 5,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 6,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 8,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 9,
+          "opp": "HOU",
+          "name": "C.Stroud",
+          "rank": 13
+        },
+        {
+          "week": 10,
+          "opp": "BAL",
+          "name": "J.Brissett",
+          "rank": 27
+        },
+        {
+          "week": 11,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 12,
+          "opp": "NE",
+          "name": "T.DeVito",
+          "rank": 34
+        },
+        {
+          "week": 13,
+          "opp": "TB",
+          "name": "B.Mayfield",
+          "rank": 28
+        },
+        {
+          "week": 14,
+          "opp": "LV",
+          "name": "F.Mendoza",
+          "rank": 26
+        },
+        {
+          "week": 15,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 16,
+          "opp": "MIA",
+          "name": "M.Willis",
+          "rank": 29
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "L.McConkey",
+          "targets": 8,
+          "tds": 4
+        },
+        {
+          "name": "O.Gadsden",
+          "targets": 8,
+          "tds": 2
+        },
+        {
+          "name": "D.Njoku",
+          "targets": 7,
+          "tds": 0
+        }
+      ],
+      "srs": {
+        "sos": 0.6,
+        "srs": -7.1,
+        "osrs": -4.3,
+        "dsrs": -2.8,
+        "ranks": {
+          "srs": 28,
+          "osrs": 29,
+          "dsrs": 25,
+          "sos": 10
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "regular",
+        "seed": 14,
+        "w": 3,
+        "l": 12,
+        "t": 0,
+        "left": 2
+      }
+    },
+    {
+      "team": "Las Vegas Raiders",
+      "abbr": "LV",
+      "short": "Raiders",
+      "conf": "AFC",
+      "div": "West",
+      "score": -0.25,
+      "z": {
+        "ptDiffPlayoff": -0.9,
+        "oLine": -0.2,
+        "havoc": -0.2,
+        "downs": 0.1,
+        "redZone": -1.3,
+        "sos": 0.3,
+        "turnovers": 1.1,
+        "coaches": -1.1,
+        "luck": -0.0,
+        "penalties": 1.5
+      },
+      "raw": {
+        "oLineRank": 18,
+        "oLinePre": 18,
+        "oLineEnd": false,
+        "sos": 0.4,
+        "havoc": 15.1,
+        "coachTier": 7,
+        "winsAbovePythag": 0.0,
+        "turnovers": 8,
+        "takeaways": 22,
+        "giveaways": 14,
+        "downs": 41.9,
+        "thirdConv": 86,
+        "thirdAtt": 205,
+        "fourthConv": 10,
+        "fourthAtt": 24,
+        "ptDiffPlayoff": -11.1,
+        "ptDiffPlayoffTotal": -78,
+        "ptDiffPlayoffGames": 7,
+        "redZone": 47.2,
+        "rzTds": 25,
+        "rzTrips": 53,
+        "penalties": 42.3,
+        "penCount": 80,
+        "penYards": 634,
+        "pressures": 81,
+        "dropbacks": 537
+      },
+      "rank": {
+        "ptDiffPlayoff": 25,
+        "oLine": 18,
+        "havoc": 16,
+        "downs": 16,
+        "redZone": 29,
+        "sos": 11,
+        "turnovers": 5,
+        "coaches": 23,
+        "luck": 17,
+        "penalties": 2
+      },
+      "oline": {
+        "verdict": "Paid the center, lost the tackle.",
+        "injuries": [
+          "Kolton Miller's season ended after four games"
+        ],
+        "pros": [
+          "Linderbaum is the highest-paid center in the NFL"
+        ],
+        "cons": [
+          "No proven replacement for Miller"
+        ],
+        "action": {
+          "rank": 22,
+          "prevRank": 21,
+          "tier": "League Average Would Be a Surprise",
+          "verdict": "Escaping the 20s by season's end would be a win.",
+          "notes": [
+            "Invested in C Tyler Linderbaum, a good run grader",
+            "LT Kolton Miller can be a top-10 tackle and is especially good in pass protection, but played four games last season",
+            "The other three starters are subpar, RT DJ Glaze especially",
+            "Rick Dennison and Klint Kubiak should help"
+          ]
+        }
+      },
+      "odds": {
+        "make": 530.0,
+        "miss": -750.0,
+        "division": 1500.0,
+        "winTotal": 5.5,
+        "over": -138,
+        "under": 117,
+        "winBooks": [
+          "dk",
+          "fd",
+          "score"
+        ]
+      },
+      "pythag": {
+        "w": 6,
+        "l": 9,
+        "t": 0,
+        "pf": 355,
+        "pa": 422,
+        "pythagW": 6.0,
+        "winsAbovePythag": 0.0
+      },
+      "qb": {
+        "name": "K.Cousins",
+        "rank": 14,
+        "of": 38,
+        "epa": 0.082,
+        "dropbacks": 610
+      },
+      "qbsFaced": [
+        {
+          "week": 1,
+          "opp": "MIA",
+          "name": "M.Willis",
+          "rank": 29
+        },
+        {
+          "week": 2,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 3,
+          "opp": "NO",
+          "name": "T.Shough",
+          "rank": 21
+        },
+        {
+          "week": 4,
+          "opp": "KC",
+          "name": "P.Mahomes",
+          "rank": 10
+        },
+        {
+          "week": 5,
+          "opp": "NE",
+          "name": "D.Maye",
+          "rank": 5
+        },
+        {
+          "week": 6,
+          "opp": "BUF",
+          "name": "J.Allen",
+          "rank": 2
+        },
+        {
+          "week": 7,
+          "opp": "LAR",
+          "name": "M.Stafford",
+          "rank": 16
+        },
+        {
+          "week": 8,
+          "opp": "NYJ",
+          "name": "G.Smith",
+          "rank": 15
+        },
+        {
+          "week": 9,
+          "opp": "SF",
+          "name": "B.Purdy",
+          "rank": 1
+        },
+        {
+          "week": 10,
+          "opp": "SEA",
+          "name": "D.Lock",
+          "rank": null
+        },
+        {
+          "week": 11,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 12,
+          "opp": "CLE",
+          "name": "D.Watson",
+          "rank": 22
+        },
+        {
+          "week": 14,
+          "opp": "LAC",
+          "name": "J.Herbert",
+          "rank": 32
+        },
+        {
+          "week": 15,
+          "opp": "DEN",
+          "name": "B.Nix",
+          "rank": 19
+        },
+        {
+          "week": 16,
+          "opp": "TEN",
+          "name": "C.Ward",
+          "rank": 23
+        }
+      ],
+      "rzTargets": [
+        {
+          "name": "A.Jeanty",
+          "targets": 14,
+          "tds": 4
+        },
+        {
+          "name": "B.Bowers",
+          "targets": 13,
+          "tds": 5
+        },
+        {
+          "name": "T.Tucker",
+          "targets": 8,
+          "tds": 2
+        }
+      ],
+      "srs": {
+        "sos": 0.4,
+        "srs": -4.1,
+        "osrs": 1.7,
+        "dsrs": -5.8,
+        "ranks": {
+          "srs": 24,
+          "osrs": 9,
+          "dsrs": 30,
+          "sos": 11
+        }
+      },
+      "status": {
+        "alive": false,
+        "out": "manual",
+        "seed": 10,
+        "w": 6,
+        "l": 9,
+        "t": 0,
+        "left": 2
+      }
+    }
+  ]
+}

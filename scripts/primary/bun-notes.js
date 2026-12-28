@@ -23,6 +23,30 @@
 
   var API = '/api/bun-notes';
 
+  /* ---------- which notebook ----------
+   * One store, more than one page reading it, so a page says which slice is
+   * its own before it loads. Set by bunNotesConfigure(), and every field is
+   * optional — a page that never calls it gets the whole live store, which is
+   * what the game page wants.
+   *
+   *   snapshot  a committed JSON file ({ notes: [...] }) read instead of the
+   *             API. An archived page reads one of these, so nothing written
+   *             to the live store afterwards can reach it. Implies readOnly.
+   *   readOnly  no add, no edit, no pencil, whoever is signed in.
+   *   book      stamped on every new note this page files, so the notes a
+   *             page wrote can be told from the rest of the store. An edit
+   *             keeps whatever book its note already had.
+   *   scope     function (note) -> bool: which notes this page shows. */
+  var config = { snapshot: null, readOnly: false, book: '', scope: null };
+
+  function bunNotesConfigure(opts) {
+    opts = opts || {};
+    config.snapshot = opts.snapshot || null;
+    config.readOnly = !!(opts.readOnly || opts.snapshot);
+    config.book = opts.book || '';
+    config.scope = typeof opts.scope === 'function' ? opts.scope : null;
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -40,10 +64,12 @@
    * of the seeded doc imports — nobody claims those, so they are admin-only. */
 
   function canAddNote() {
+    if (config.readOnly) return false;
     return typeof isLoggedIn === 'function' && isLoggedIn();
   }
 
   function canEditNote(note) {
+    if (config.readOnly) return false;
     if (admin()) return true;
     var user = typeof getUser === 'function' ? getUser() : null;
     return !!(user && note && note.authorId && note.authorId === user.user_id);
@@ -113,13 +139,16 @@
   }
 
   function bunNotesLoad() {
-    return fetch(API, { cache: 'no-store' })
+    return fetch(config.snapshot || API, { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       })
       .then(function (rows) {
+        // The API answers with the array; a snapshot file wraps it.
+        if (rows && !Array.isArray(rows)) rows = rows.notes;
         notes = Array.isArray(rows) ? rows : [];
+        if (config.scope) notes = notes.filter(config.scope);
         loaded = true;
         return true;
       })
@@ -456,6 +485,10 @@
       };
       if (editing && editing.createdAt) note.createdAt = editing.createdAt;
       if (editing && typeof editing.order === 'number') note.order = editing.order;
+      // The notebook a note was filed in stays its notebook, whichever page
+      // edits it; only a new note takes this page's.
+      var book = editing ? editing.book : config.book;
+      if (book) note.book = book;
       if (source) note.source = source;
       return note;
     });
@@ -543,6 +576,7 @@
   }
 
   global.BUN_WEEKS = WEEKS;
+  global.bunNotesConfigure = bunNotesConfigure;
   global.parseXLink = parseXLink;
   global.bunNotesLoad = bunNotesLoad;
   global.bunNotesLoaded = bunNotesLoaded;

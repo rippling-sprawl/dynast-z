@@ -217,10 +217,12 @@
     });
   }
 
-  function load() {
+  // `url` is for a page that must not follow the live feed: the archived
+  // Baker's Buns 2026 reads the copy frozen alongside it.
+  function load(url) {
     // `reload`: Vercel stamps every static file with one fixed Last-Modified
     // and no ETag, so a revalidating fetch gets a 304 and keeps a stale body.
-    return fetch('/data/outrights.json', { cache: 'reload' })
+    return fetch(url || '/data/outrights.json', { cache: 'reload' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });   // the page still has win total and playoffs
   }

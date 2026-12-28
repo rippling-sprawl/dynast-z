@@ -910,11 +910,12 @@
       '<p class="ps-check">' + check(fc) + '</p>';
   }
 
-  function load() {
+  // `season` lets a caller pin the file it plays rather than follow SEASON.
+  function load(season) {
     // The same cached loader the team card's schedule tab uses, so the file is
     // fetched once whichever of the two asks first.
     if (typeof global.schedLoad !== 'function') return Promise.resolve(null);
-    return global.schedLoad(SEASON).catch(function () { return null; });
+    return global.schedLoad(season || SEASON).catch(function () { return null; });
   }
 
   global.bunStandings = {

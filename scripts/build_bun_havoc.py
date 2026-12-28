@@ -73,6 +73,9 @@ import os
 import statistics
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from archive_guard import refuse_if_archived  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REG_PATH = os.path.join(ROOT, "data", "nfl_regression_2026.json")
 PROJ_PATH = os.path.join(ROOT, "data", "nfl_projections_2026.json")
@@ -250,6 +253,7 @@ def main():
     # This one is hand-maintained between builds, so a script that minified it
     # would make the next diff against it unreadable — the opposite of the
     # regression file, which is generated whole and never edited by hand.
+    refuse_if_archived(PROJ_PATH)
     with open(PROJ_PATH, "w") as f:
         json.dump(proj, f, indent=2)
     print(f"\nWrote {os.path.abspath(PROJ_PATH)} "

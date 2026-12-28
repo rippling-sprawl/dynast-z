@@ -51,6 +51,9 @@ const NAV_SECTIONS = [
     // them: betting, playing a pool, or running a fantasy roster.
     label: 'NFL',
     items: [
+      // The postseason notebook: Baker's Buns' template, cut to the teams
+      // still alive. Leads the section from Week 17 through the Super Bowl.
+      { label: 'Playoff Manifesto', href: '/football/playoff-manifesto', emoji: '📜' },
       // Points by quarter, scored and allowed, one team's games stacked.
       { label: 'Quarter Splits', href: '/football/team-stats/quarter-splits', emoji: '⏱️' },
       // The week's matchups set side against side on Quarter Splits' Net:
@@ -94,7 +97,6 @@ const NAV_SECTIONS = [
       // matchups, and the DraftKings yards lines the projection model
       // disagrees with most.
       { label: 'Weekly Edges', href: '/football/weekly-edges', emoji: '⚡', beta: true },
-      { label: "Baker's Buns", href: '/football/bakers-buns', emoji: '🍞' },
       // The week's longest-reception prices against a likelihood built from
       // play-by-play rather than from the ladder being priced.
       { label: 'Longest Reception', href: '/football/long-reception', emoji: '📏', hidden: true },
@@ -127,6 +129,9 @@ const NAV_SECTIONS = [
     // The items below are the cards on that page.
     items: [
       { label: 'Golf', href: '/golf', emoji: '🏌️' },
+      // Archived 2026-12-28: the 2026 preseason model, read-only. Reference
+      // now rather than a board to work from; 2027 gets its own page.
+      { label: "Baker's Buns 2026", href: '/football/bakers-buns', emoji: '🍞' },
       // Reference rather than a football destination: it is not a slate to bet
       // or a board to play, it is what has been captured off /football/schedule
       // and how current each capture is. Filed here with the Grading System.

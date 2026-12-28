@@ -117,6 +117,9 @@ import sys
 import time
 from datetime import datetime, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from archive_guard import refuse_if_archived  # noqa: E402
+
 PBP_URL = ("https://github.com/nflverse/nflverse-data/releases/download/pbp/"
            "play_by_play_{season}.csv.gz")
 PLAYERS_URL = ("https://github.com/nflverse/nflverse-data/releases/download/"
@@ -690,6 +693,11 @@ def main():
                     help="leave the play-by-play and players CSVs in /cache "
                          "for the next run")
     args = ap.parse_args()
+
+    # Before the downloads rather than at the write: a refusal after ten
+    # minutes of play-by-play is a refusal nobody needed to wait for.
+    refuse_if_archived(repo_path("data", f"nfl_regression_{args.cap_season}.json"))
+    refuse_if_archived(repo_path("data", f"nfl_regression_{args.cap_season}_meta.json"))
 
     print("Ball carriers: nflverse players release")
     players_path = repo_path("cache", "players.csv")

@@ -15,7 +15,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Dynast-Z">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <title>Baker&rsquo;s Buns | Dynast-Z</title>
+  <title>Baker&rsquo;s Buns 2026 | Dynast-Z</title>
   <!-- Theme first: theme.js sets <html data-theme> before the first paint,
        theme.css holds every colour token the sheets below spend. -->
   <script src="/scripts/base/theme.js"></script>
@@ -35,7 +35,18 @@
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <!--
-  Baker's Buns — football notes, organised around teams.
+  Baker's Buns 2026 — football notes, organised around teams.
+
+  ARCHIVED 2026-12-28. This page is a read-only record of the 2026 preseason
+  model as it was published, and it must not move again:
+    - the notes come from data/archive/bakers-buns-2026/notes.json, a snapshot
+      of the live store, and nobody can add or edit one here;
+    - the futures come from the outrights.json frozen beside it, not the
+      shared feed;
+    - the season files it plays (schedule 2026/2025) are named, not "current";
+    - scripts/archive_guard.py stops the build scripts writing its JSON.
+  The 2027 edition gets its own files and its own page. The postseason
+  equivalent is /football/playoff-manifesto.
 
   Seeded from the "NFL 2026-27" Google Doc. The doc filed the same team under
   several tabs at once — the Bears turned up in six places — so nothing here is
@@ -92,7 +103,13 @@
   <script>initPage();</script>
 
   <div class="masters-content">
-    <h2>🍞 Baker&rsquo;s Buns</h2>
+    <h2>🍞 Baker&rsquo;s Buns 2026</h2>
+
+    <!-- The archive notice. Says what is frozen and when, and where the live
+         notebook went, before a reader tries to find the add-note button. -->
+    <p class="bun-section-note bun-archived"><strong>Archived</strong> &mdash; the 2026
+      preseason model as published. Read-only; notes frozen 28 Dec 2026.
+      For the postseason, see the <a href="/football/playoff-manifesto">Playoff Manifesto</a>.</p>
 
     <!-- The one line under the page heading is the way into how the Rank column
          was built. Methodology is not a section here any more and not a nav
@@ -616,6 +633,10 @@
     // carries, not the season its on-field numbers come from, because it is
     // filed beside the 2026 projections it exists to argue with.
     var REG_URL = '/data/nfl_regression_2026.json';
+    // The archive's frozen copies of the two inputs that used to be live. See
+    // scripts/archive_bakers_buns_2026.py.
+    var OUTRIGHTS_URL = '/data/archive/bakers-buns-2026/outrights.json';
+    bunNotesConfigure({ snapshot: '/data/archive/bakers-buns-2026/notes.json' });
 
     var tbody = document.getElementById('proj-body');
     var table = document.getElementById('proj-table');
@@ -1974,8 +1995,9 @@
         '<span class="tc-tab-sep" aria-hidden="true">|</span>' +
         '<span class="tc-sched-label">Schedule:</span>' +
         // This season and last: the archive back to 2002 is Standings' and
-        // SRS's, not a team card's.
-        SCHED_SEASONS.slice(0, 2).map(function (season, i) {
+        // SRS's, not a team card's. Named rather than read off SCHED_SEASONS,
+        // whose head moves to 2027 next year — this page is the 2026 season.
+        [2026, 2025].map(function (season, i) {
           return (i ? '<span class="tc-tab-sep" aria-hidden="true">|</span>' : '') +
             '<button type="button" class="tc-tab" data-sched-season="' + season +
             '" aria-pressed="false">' + season + '</button>';
@@ -2373,11 +2395,10 @@
       if (typeof isAdmin === 'function' && isAdmin() && !bunNotesLoaded()) {
         el.hidden = false;
         el.innerHTML = '<h3>Notes</h3>' +
-          '<p class="bun-section-note">The note store is not responding, so the ' +
-          'notes below are the copy in <code>data/nfl_projections_2026.json</code> ' +
-          'and nothing can be added or edited. Check <code>/api/bun-notes</code> — ' +
-          'if it reports a 404 from PostgREST, the <code>bun_notes</code> table has ' +
-          'not been created yet (see <code>scripts/sql/bun_notes.sql</code>).</p>';
+          '<p class="bun-section-note">The archived notes did not load, so the ' +
+          'notes below are the preseason copy in ' +
+          '<code>data/nfl_projections_2026.json</code>. Check that ' +
+          '<code>data/archive/bakers-buns-2026/notes.json</code> was deployed.</p>';
         return;
       }
 
@@ -2781,7 +2802,7 @@
       // Joins the same wait rather than chaining after it: the outright prices
       // are needed at the same moment the projections are, and a second round
       // trip would leave The Board holding two of its five markets.
-      bunMarkets.load(),
+      bunMarkets.load(OUTRIGHTS_URL),
       // Same swallow-your-own-failure contract as the coaching staffs: one
       // block of a card, so a file that never arrives costs that block and
       // nothing else.
@@ -2791,7 +2812,7 @@
       // The 2026 schedule, through the same cached loader the card's schedule
       // tab uses — so whichever asks first pays for it. Resolves to null rather
       // than rejecting: no schedule means no standings section, not no page.
-      bunStandings.load()
+      bunStandings.load(2026)
     ])
       .then(function (res) {
         var d = res[0];

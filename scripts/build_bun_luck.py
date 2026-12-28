@@ -69,6 +69,9 @@ import os
 import statistics
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from archive_guard import refuse_if_archived  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJ_PATH = os.path.join(ROOT, "data", "nfl_projections_2026.json")
 
@@ -225,6 +228,7 @@ def main():
     print(f"  weights: {order}")
 
     # indent=2, matching the other build_bun_* scripts and the file on disk.
+    refuse_if_archived(PROJ_PATH)
     with open(PROJ_PATH, "w") as f:
         json.dump(proj, f, indent=2)
     print(f"\nWrote {os.path.abspath(PROJ_PATH)} "

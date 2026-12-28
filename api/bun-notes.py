@@ -41,6 +41,10 @@ MAX_BATCH = 50
 # safe to interpolate into the `id=in.(...)` filter the ownership pre-read uses.
 NOTE_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
+# The notebook a note was filed in — 'playoffs-2026' for the Playoff Manifesto.
+# Optional: the notes filed from Baker's Buns and the game page carry none.
+BOOK = re.compile(r"^[a-z0-9-]{1,40}$")
+
 
 def supabase_request(path, method="GET", body=None, headers=None):
     url = f"{SUPABASE_URL}/rest/v1/{path}"
@@ -200,6 +204,11 @@ def normalize(note, author_id):
         "createdAt": note.get("createdAt") or now_iso(),
         "updatedAt": now_iso(),
     }
+    book = note.get("book")
+    if book is not None and book != "":
+        if not isinstance(book, str) or not BOOK.match(book):
+            return None, f"invalid book {book!r}"
+        data["book"] = book
     source = clean_source(note.get("source"))
     if source:
         data["source"] = source

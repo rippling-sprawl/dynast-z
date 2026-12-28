@@ -43,6 +43,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from archive_guard import refuse_if_archived  # noqa: E402
 from outright_common import team_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -248,6 +249,7 @@ def main():
         print("  %-4s %5.1f  %+5d / %+5d  %s" % (key, line, over, under, ",".join(at)))
 
     proj["winTotalSource"] = SOURCE_NOTE
+    refuse_if_archived(PROJ_PATH)
     with open(PROJ_PATH, "w") as fh:
         # ensure_ascii matches how the file is already written, so a rebuild
         # shows only the lines that actually changed.
