@@ -51,7 +51,7 @@
 /* A rate: tinted toward green above 50%, red below. */
 .ol-rate { font-weight: 650; color: var(--text-hi); min-width: 42px; }
 .ol-rate.is-pos { background-color: color-mix(in srgb, var(--heat-good-fill) calc(var(--h, 0) * 30%), transparent); }
-.ol-rate.is-neg { background-color: color-mix(in srgb, var(--heat-bad-fill) calc(var(--h, 0) * 30%), transparent); }
+.ol-rate.is-neg { background-color: color-mix(in srgb, var(--bad) calc(var(--h, 0) * 30%), transparent); }
 .ol-grid td.ol-rate { border-left: 1px solid var(--border-soft); vertical-align: middle; }
 .ol-grid th.ol-rate-h { border-left: 1px solid var(--border-soft); }
 

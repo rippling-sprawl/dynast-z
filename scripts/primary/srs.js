@@ -37,6 +37,21 @@
   COLS.forEach(function (c) { COL[c.key] = c; });
 
   var DEFAULT_SORT = { key: 'season', dir: 'desc' };
+
+  /* The finish filter's codes are the stored finishes plus UNKNOWN, a
+   * team-season with no finish yet: the season in progress, for every team
+   * an admin has not marked Missed. PLAYOFFS_PLUS is the preset that reads
+   * "who made it, and who still might": every playoff finish, and Unknown. */
+  var UNKNOWN = 'unknown';
+  var PRESET = 'playoffs+';
+  var PLAYOFFS_PLUS = D.FINISHES.filter(function (f) { return D.madePlayoffs(f.code); })
+    .map(function (f) { return f.code; }).concat([UNKNOWN]);
+
+  function finishCode(r) { return r.finish == null ? UNKNOWN : r.finish; }
+
+  function sameSet(a, b) {
+    return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; });
+  }
   var SEASON_PRESETS = [
     { value: 'all', label: 'All seasons' },
     { value: 'last5', label: 'Last 5', n: 5 },
@@ -105,7 +120,7 @@
       if (keep && keep.indexOf(r.season) < 0) return false;
       if (state.team && r.team !== state.team) return false;
       if (state.conf !== 'all' && r.conf !== state.conf) return false;
-      if (fin.length && fin.indexOf(r.finish) < 0) return false;
+      if (fin.length && fin.indexOf(finishCode(r)) < 0) return false;
       return true;
     });
   }
@@ -142,6 +157,8 @@
         '<span class="srs-full">' + esc(r.name) + '</span><span class="srs-abbr" title="' + esc(r.name) + '">' + esc(r.team) + '</span></span>';
     } else if (c.key === 'finish') {
       inner = finishBadge(v);
+    } else if (c.key === 'conf') {
+      inner = v ? '<span class="srs-conf-badge is-' + esc(v.toLowerCase()) + '">' + esc(v) + '</span>' : '';
     } else if (c.heat) {
       inner = num1(v);
       if (v != null) cls += v > 0 ? ' is-pos' : v < 0 ? ' is-neg' : '';
@@ -241,7 +258,10 @@
     });
     Array.prototype.forEach.call(els.finish.querySelectorAll('button'), function (b) {
       var code = b.getAttribute('data-finish');
-      b.setAttribute('aria-pressed', String(code === '' ? !state.finish.length : state.finish.indexOf(code) >= 0));
+      var on = code === '' ? !state.finish.length
+        : code === PRESET ? sameSet(state.finish, PLAYOFFS_PLUS)
+        : state.finish.indexOf(code) >= 0;
+      b.setAttribute('aria-pressed', String(on));
     });
     if (els.edit) {
       els.edit.hidden = !D.canEdit();
@@ -278,7 +298,8 @@
     var c = q.get('conf');
     if (c === 'AFC' || c === 'NFC') state.conf = c;
     var f = q.get('finish');
-    if (f) state.finish = f.split(',').filter(function (x) { return D.FINISH_RANK[x] != null; });
+    if (f === PRESET) state.finish = PLAYOFFS_PLUS.slice();
+    else if (f) state.finish = f.split(',').filter(function (x) { return x === UNKNOWN || D.FINISH_RANK[x] != null; });
     var k = q.get('sort');
     if (k && COL[k]) state.sort = { key: k, dir: q.get('dir') === 'asc' ? 'asc' : 'desc' };
   }
@@ -289,7 +310,9 @@
     if (state.season !== 'all') q.set('season', state.season);
     if (state.team) q.set('team', state.team);
     if (state.conf !== 'all') q.set('conf', state.conf);
-    if (state.finish.length) q.set('finish', state.finish.join(','));
+    if (state.finish.length) {
+      q.set('finish', sameSet(state.finish, PLAYOFFS_PLUS) ? PRESET : state.finish.join(','));
+    }
     if (state.sort.key !== DEFAULT_SORT.key || state.sort.dir !== DEFAULT_SORT.dir) {
       q.set('sort', state.sort.key);
       q.set('dir', state.sort.dir);
@@ -382,6 +405,12 @@
       if (!b) return;
       var code = b.getAttribute('data-finish');
       if (code === '') { update({ finish: [] }); return; }
+      // The preset toggles as a whole: on replaces the selection, and a
+      // second tap clears it.
+      if (code === PRESET) {
+        update({ finish: sameSet(state.finish, PLAYOFFS_PLUS) ? [] : PLAYOFFS_PLUS.slice() });
+        return;
+      }
       var next = state.finish.slice();
       var i = next.indexOf(code);
       if (i >= 0) next.splice(i, 1); else next.push(code);

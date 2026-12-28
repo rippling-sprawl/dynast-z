@@ -34,6 +34,9 @@
 }
 .srs-chips button:hover { color: var(--text-hi); }
 .srs-chips button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+/* The preset sits apart from the single finishes it selects. */
+.srs-chips button.is-preset { border-style: dashed; }
+.srs-chips button.is-preset[aria-pressed="true"] { border-style: solid; }
 
 .srs-meta { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 12px; color: var(--text-4); }
 .srs-reset { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; }
@@ -51,6 +54,14 @@
 .srs-fin.is-conf { color: var(--warn-ink); background: var(--warn-tint); }
 .srs-fin.is-sb2 { color: var(--text-hi); background: var(--warn-soft); }
 .srs-fin.is-sb1 { color: var(--on-solid); background: var(--good-solid); }
+
+/* ---- conference badge: AFC red, NFC blue, as the league colours them ---- */
+.srs-conf-badge {
+  display: inline-block; padding: 1px 6px; border-radius: 4px; border: 1px solid transparent;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+}
+.srs-conf-badge.is-afc { color: var(--bad); background: var(--bad-tint); border-color: var(--bad-line); }
+.srs-conf-badge.is-nfc { color: var(--info-ink); background: var(--info-tint); border-color: var(--info-line); }
 
 /* ---- the table ---- */
 .srs-wrap {
@@ -81,7 +92,7 @@ th[aria-sort] .srs-sort { color: var(--accent); font-weight: 750; }
 .srs-table .c-season, .srs-table .c-team, .srs-table .c-conf, .srs-table .c-finish { text-align: left; }
 .srs-table th.c-season, .srs-table th.c-team, .srs-table th.c-conf, .srs-table th.c-finish { text-align: left; }
 .srs-table td.c-season { color: var(--text-3); }
-.srs-table td.c-conf { color: var(--text-4); font-size: 12px; }
+.srs-table td.c-conf { font-size: 12px; }
 .srs-table td.c-rank { color: var(--text-3); }
 .srs-table td.c-srs { font-weight: 700; color: var(--text-hi); }
 .srs-table td.is-live { color: var(--accent); }
@@ -101,7 +112,7 @@ th[aria-sort] .srs-sort { color: var(--accent); font-weight: 750; }
  * `heat` (srs.js) and nothing at zero. The strength rides in --h, so a theme
  * change re-colours the table without rebuilding it. */
 .srs-table td.c-rate.is-pos { background-color: color-mix(in srgb, var(--heat-good-fill) calc(var(--h, 0) * 32%), transparent); }
-.srs-table td.c-rate.is-neg { background-color: color-mix(in srgb, var(--heat-bad-fill) calc(var(--h, 0) * 32%), transparent); }
+.srs-table td.c-rate.is-neg { background-color: color-mix(in srgb, var(--bad) calc(var(--h, 0) * 32%), transparent); }
 
 /* Edit mode: the inputs fill the cell; a save flashes it. */
 .srs-table td.is-edit { padding: 2px 3px; }
