@@ -2,7 +2,7 @@
   "title": "Playoff Manifesto",
   "season": 2026,
   "phase": "regular",
-  "asOf": "2026-12-28T19:14:10+00:00",
+  "asOf": "2026-12-28T23:42:18+00:00",
   "statsThroughWeek": 16,
   "weights": {
     "ptDiffPlayoff": 0.2,
@@ -148,91 +148,151 @@
           "week": 1,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 59,
+          "pa": 37,
+          "diff": 22,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "MIN",
           "name": "C.Wentz",
-          "rank": null
+          "rank": null,
+          "pf": 3,
+          "pa": 9,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "PHI",
           "name": "J.Hurts",
-          "rank": 25
+          "rank": 25,
+          "pf": 27,
+          "pa": 7,
+          "diff": 20,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 23,
+          "pa": 12,
+          "diff": 11,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 7,
+          "pa": 31,
+          "diff": -24,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "ATL",
           "name": "M.Penix",
-          "rank": 33
+          "rank": 33,
+          "pf": 31,
+          "pa": 23,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "NE",
           "name": "D.Maye",
-          "rank": 5
+          "rank": 5,
+          "pf": 30,
+          "pa": 24,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 34,
+          "pa": 17,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 27,
+          "pa": 24,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 21,
+          "pa": 13,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 39,
+          "pa": 35,
+          "diff": 4,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 27,
+          "pa": 9,
+          "diff": 18,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "MIA",
           "name": "K.McCord",
-          "rank": 38
+          "rank": 38,
+          "pf": 29,
+          "pa": 23,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 28,
+          "pa": 34,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 21,
+          "pa": 19,
+          "diff": 2,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -252,6 +312,48 @@
           "tds": 3
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 33,
+            "att": 53,
+            "pct": 62.3,
+            "rank": 11
+          },
+          "third": {
+            "conv": 90,
+            "att": 204,
+            "pct": 44.1,
+            "rank": 6
+          },
+          "fourth": {
+            "conv": 17,
+            "att": 28,
+            "pct": 60.7,
+            "rank": 11
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 24,
+            "att": 44,
+            "pct": 54.5,
+            "rank": 8
+          },
+          "third": {
+            "conv": 53,
+            "att": 175,
+            "pct": 30.3,
+            "rank": 1
+          },
+          "fourth": {
+            "conv": 11,
+            "att": 27,
+            "pct": 40.7,
+            "rank": 7
+          }
+        }
+      },
       "srs": {
         "sos": 1.3,
         "srs": 7.2,
@@ -392,85 +494,141 @@
           "week": 1,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 31,
+          "pa": 30,
+          "diff": 1,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 31,
+          "pa": 41,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 31,
+          "pa": 24,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 26,
+          "pa": 32,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "ARI",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 45,
+          "pa": 21,
+          "diff": 24,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 20,
+          "pa": 17,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "MIN",
           "name": "K.Murray",
-          "rank": 24
+          "rank": 24,
+          "pf": 19,
+          "pa": 15,
+          "diff": 4,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "MIA",
           "name": "M.Willis",
-          "rank": 29
+          "rank": 29,
+          "pf": 19,
+          "pa": 9,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "NE",
           "name": "T.DeVito",
-          "rank": 34
+          "rank": 34,
+          "pf": 35,
+          "pa": 10,
+          "diff": 25,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 31,
+          "pa": 21,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 35,
+          "pa": 39,
+          "diff": -4,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "ATL",
           "name": "A.Dalton",
-          "rank": null
+          "rank": null,
+          "pf": 20,
+          "pa": 12,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 31,
+          "pa": 24,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "MIN",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 27,
+          "pa": 24,
+          "diff": 3,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -490,6 +648,48 @@
           "tds": 5
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 35,
+            "att": 53,
+            "pct": 66.0,
+            "rank": 8
+          },
+          "third": {
+            "conv": 67,
+            "att": 167,
+            "pct": 40.1,
+            "rank": 14
+          },
+          "fourth": {
+            "conv": 14,
+            "att": 21,
+            "pct": 66.7,
+            "rank": 6
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 32,
+            "att": 46,
+            "pct": 69.6,
+            "rank": 31
+          },
+          "third": {
+            "conv": 82,
+            "att": 189,
+            "pct": 43.4,
+            "rank": 24
+          },
+          "fourth": {
+            "conv": 16,
+            "att": 25,
+            "pct": 64.0,
+            "rank": 24
+          }
+        }
+      },
       "srs": {
         "sos": -0.4,
         "srs": 5.5,
@@ -630,91 +830,151 @@
           "week": 1,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 39,
+          "pa": 22,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 9,
+          "pa": 3,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 23,
+          "pa": 16,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "MIA",
           "name": "M.Willis",
-          "rank": 29
+          "rank": 29,
+          "pf": 15,
+          "pa": 10,
+          "diff": 5,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 23,
+          "pa": 13,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 16,
+          "pa": 10,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 15,
+          "pa": 19,
+          "diff": -4,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 6,
+          "pa": 23,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 30,
+          "pa": 10,
+          "diff": 20,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 10,
+          "pa": 35,
+          "diff": -25,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "ATL",
           "name": "M.Penix",
-          "rank": 33
+          "rank": 33,
+          "pf": 28,
+          "pa": 14,
+          "diff": 14,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 30,
+          "pa": 17,
+          "diff": 13,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "NE",
           "name": "T.DeVito",
-          "rank": 34
+          "rank": 34,
+          "pf": 10,
+          "pa": 9,
+          "diff": 1,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 24,
+          "pa": 27,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 10,
+          "pa": 17,
+          "diff": -7,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -734,6 +994,48 @@
           "tds": 0
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 20,
+            "att": 41,
+            "pct": 48.8,
+            "rank": 27
+          },
+          "third": {
+            "conv": 72,
+            "att": 193,
+            "pct": 37.3,
+            "rank": 21
+          },
+          "fourth": {
+            "conv": 10,
+            "att": 18,
+            "pct": 55.6,
+            "rank": 17
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 15,
+            "att": 33,
+            "pct": 45.5,
+            "rank": 3
+          },
+          "third": {
+            "conv": 63,
+            "att": 189,
+            "pct": 33.3,
+            "rank": 4
+          },
+          "fourth": {
+            "conv": 10,
+            "att": 19,
+            "pct": 52.6,
+            "rank": 13
+          }
+        }
+      },
       "srs": {
         "sos": 1.3,
         "srs": 4.2,
@@ -869,91 +1171,151 @@
           "week": 1,
           "opp": "MIN",
           "name": "C.Wentz",
-          "rank": null
+          "rank": null,
+          "pf": 22,
+          "pa": 39,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 20,
+          "pa": 17,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "ATL",
           "name": "M.Penix",
-          "rank": 33
+          "rank": 33,
+          "pf": 14,
+          "pa": 35,
+          "diff": -21,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "TB",
           "name": "J.Daniels",
-          "rank": null
+          "rank": null,
+          "pf": 17,
+          "pa": 14,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "CHI",
           "name": "T.Bagent",
-          "rank": null
+          "rank": null,
+          "pf": 31,
+          "pa": 7,
+          "diff": 24,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 23,
+          "pa": 13,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 17,
+          "pa": 20,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 27,
+          "pa": 19,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "NE",
           "name": "D.Maye",
-          "rank": 5
+          "rank": 5,
+          "pf": 45,
+          "pa": 27,
+          "diff": 18,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "MIN",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 10,
+          "pa": 30,
+          "diff": -20,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 13,
+          "pa": 26,
+          "diff": -13,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "NO",
           "name": "S.Rattler",
-          "rank": null
+          "rank": null,
+          "pf": 33,
+          "pa": 20,
+          "diff": 13,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 37,
+          "pa": 40,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "MIA",
           "name": "M.Willis",
-          "rank": 29
+          "rank": 29,
+          "pf": 28,
+          "pa": 7,
+          "diff": 21,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 19,
+          "pa": 21,
+          "diff": -2,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -973,6 +1335,48 @@
           "tds": 3
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 30,
+            "att": 53,
+            "pct": 56.6,
+            "rank": 18
+          },
+          "third": {
+            "conv": 72,
+            "att": 183,
+            "pct": 39.3,
+            "rank": 17
+          },
+          "fourth": {
+            "conv": 15,
+            "att": 22,
+            "pct": 68.2,
+            "rank": 5
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 34,
+            "att": 53,
+            "pct": 64.2,
+            "rank": 24
+          },
+          "third": {
+            "conv": 87,
+            "att": 199,
+            "pct": 43.7,
+            "rank": 25
+          },
+          "fourth": {
+            "conv": 14,
+            "att": 26,
+            "pct": 53.8,
+            "rank": 15
+          }
+        }
+      },
       "srs": {
         "sos": 1.8,
         "srs": 3.2,
@@ -1108,91 +1512,151 @@
           "week": 1,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 27,
+          "pa": 33,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "CLE",
           "name": "D.Watson",
-          "rank": 22
+          "rank": 22,
+          "pf": 19,
+          "pa": 23,
+          "diff": -4,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "MIN",
           "name": "K.Murray",
-          "rank": 24
+          "rank": 24,
+          "pf": 16,
+          "pa": 23,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 14,
+          "pa": 17,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 24,
+          "pa": 16,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "PIT",
           "name": "A.Rodgers",
-          "rank": 30
+          "rank": 30,
+          "pf": 19,
+          "pa": 26,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 43,
+          "pa": 13,
+          "diff": 30,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "ATL",
           "name": "M.Penix",
-          "rank": 33
+          "rank": 33,
+          "pf": 16,
+          "pa": 0,
+          "diff": 16,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 24,
+          "pa": 27,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 21,
+          "pa": 31,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 20,
+          "pa": 38,
+          "diff": -18,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 20,
+          "pa": 12,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "BAL",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 33,
+          "pa": 32,
+          "diff": 1,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "NO",
           "name": "S.Rattler",
-          "rank": null
+          "rank": null,
+          "pf": 20,
+          "pa": 32,
+          "diff": -12,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "ATL",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 26,
+          "pa": 9,
+          "diff": 17,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -1212,6 +1676,48 @@
           "tds": 2
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 29,
+            "att": 52,
+            "pct": 55.8,
+            "rank": 22
+          },
+          "third": {
+            "conv": 89,
+            "att": 213,
+            "pct": 41.8,
+            "rank": 11
+          },
+          "fourth": {
+            "conv": 13,
+            "att": 25,
+            "pct": 52.0,
+            "rank": 21
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 24,
+            "att": 43,
+            "pct": 55.8,
+            "rank": 11
+          },
+          "third": {
+            "conv": 68,
+            "att": 179,
+            "pct": 38.0,
+            "rank": 14
+          },
+          "fourth": {
+            "conv": 9,
+            "att": 17,
+            "pct": 52.9,
+            "rank": 14
+          }
+        }
+      },
       "srs": {
         "sos": 0.1,
         "srs": 0.7,
@@ -1347,91 +1853,151 @@
           "week": 1,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 30,
+          "pa": 31,
+          "diff": -1,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "BAL",
           "name": "L.Jackson",
-          "rank": null
+          "rank": null,
+          "pf": 24,
+          "pa": 17,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "LV",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 27,
+          "pa": 35,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "ATL",
           "name": "M.Penix",
-          "rank": 33
+          "rank": 33,
+          "pf": 24,
+          "pa": 45,
+          "diff": -21,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "MIN",
           "name": "K.Murray",
-          "rank": 24
+          "rank": 24,
+          "pf": 13,
+          "pa": 23,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "NYG",
           "name": "J.Winston",
-          "rank": 35
+          "rank": 35,
+          "pf": 34,
+          "pa": 27,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "PIT",
           "name": "A.Rodgers",
-          "rank": 30
+          "rank": 30,
+          "pf": 10,
+          "pa": 16,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "CLE",
           "name": "S.Sanders",
-          "rank": 20
+          "rank": 20,
+          "pf": 23,
+          "pa": 22,
+          "diff": 1,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 17,
+          "pa": 20,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 13,
+          "pa": 21,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 9,
+          "pa": 19,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 20,
+          "pa": 33,
+          "diff": -13,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 35,
+          "pa": 52,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 32,
+          "pa": 20,
+          "diff": 12,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "ARI",
           "name": "C.Beck",
-          "rank": null
+          "rank": null,
+          "pf": 41,
+          "pa": 16,
+          "diff": 25,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -1451,6 +2017,48 @@
           "tds": 2
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 35,
+            "att": 52,
+            "pct": 67.3,
+            "rank": 4
+          },
+          "third": {
+            "conv": 96,
+            "att": 214,
+            "pct": 44.9,
+            "rank": 5
+          },
+          "fourth": {
+            "conv": 16,
+            "att": 27,
+            "pct": 59.3,
+            "rank": 13
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 34,
+            "att": 60,
+            "pct": 56.7,
+            "rank": 13
+          },
+          "third": {
+            "conv": 87,
+            "att": 194,
+            "pct": 44.8,
+            "rank": 26
+          },
+          "fourth": {
+            "conv": 6,
+            "att": 16,
+            "pct": 37.5,
+            "rank": 2
+          }
+        }
+      },
       "srs": {
         "sos": 0.1,
         "srs": -2.9,
@@ -1587,91 +2195,151 @@
           "week": 1,
           "opp": "PIT",
           "name": "A.Rodgers",
-          "rank": 30
+          "rank": 30,
+          "pf": 13,
+          "pa": 20,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 3,
+          "pa": 34,
+          "diff": -31,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 35,
+          "pa": 14,
+          "diff": 21,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 45,
+          "pa": 24,
+          "diff": 21,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "BAL",
           "name": "T.Huntley",
-          "rank": null
+          "rank": null,
+          "pf": 23,
+          "pa": 30,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 23,
+          "pa": 31,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 29,
+          "pa": 20,
+          "diff": 9,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 0,
+          "pa": 16,
+          "diff": -16,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 17,
+          "pa": 34,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 13,
+          "pa": 35,
+          "diff": -22,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "MIN",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 14,
+          "pa": 28,
+          "diff": -14,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 12,
+          "pa": 20,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "CLE",
           "name": "S.Sanders",
-          "rank": 20
+          "rank": 20,
+          "pf": 13,
+          "pa": 27,
+          "diff": -14,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 22,
+          "pa": 21,
+          "diff": 1,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 9,
+          "pa": 26,
+          "diff": -17,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -1691,6 +2359,48 @@
           "tds": 2
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 24,
+            "att": 42,
+            "pct": 57.1,
+            "rank": 17
+          },
+          "third": {
+            "conv": 61,
+            "att": 185,
+            "pct": 33.0,
+            "rank": 31
+          },
+          "fourth": {
+            "conv": 12,
+            "att": 29,
+            "pct": 41.4,
+            "rank": 29
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 34,
+            "att": 51,
+            "pct": 66.7,
+            "rank": 26
+          },
+          "third": {
+            "conv": 84,
+            "att": 195,
+            "pct": 43.1,
+            "rank": 23
+          },
+          "fourth": {
+            "conv": 12,
+            "att": 20,
+            "pct": 60.0,
+            "rank": 23
+          }
+        }
+      },
       "srs": {
         "sos": 2.1,
         "srs": -5.1,
@@ -1828,91 +2538,151 @@
           "week": 1,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 37,
+          "pa": 59,
+          "diff": -22,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "ATL",
           "name": "C.Rush",
-          "rank": null
+          "rank": null,
+          "pf": 34,
+          "pa": 3,
+          "diff": 31,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "CLE",
           "name": "D.Watson",
-          "rank": 22
+          "rank": 22,
+          "pf": 18,
+          "pa": 21,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 32,
+          "pa": 26,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "PHI",
           "name": "T.McKee",
-          "rank": 36
+          "rank": 36,
+          "pf": 25,
+          "pa": 14,
+          "diff": 11,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 13,
+          "pa": 43,
+          "diff": -30,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 19,
+          "pa": 27,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 21,
+          "pa": 26,
+          "diff": -5,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 20,
+          "pa": 17,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "BAL",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 35,
+          "pa": 33,
+          "diff": 2,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 38,
+          "pa": 20,
+          "diff": 18,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "MIN",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 17,
+          "pa": 30,
+          "diff": -13,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "NO",
           "name": "S.Rattler",
-          "rank": null
+          "rank": null,
+          "pf": 52,
+          "pa": 35,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 45,
+          "pa": 20,
+          "diff": 25,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "PIT",
           "name": "W.Howard",
-          "rank": null
+          "rank": null,
+          "pf": 16,
+          "pa": 6,
+          "diff": 10,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -1932,6 +2702,48 @@
           "tds": 5
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 42,
+            "att": 59,
+            "pct": 71.2,
+            "rank": 3
+          },
+          "third": {
+            "conv": 75,
+            "att": 197,
+            "pct": 38.1,
+            "rank": 19
+          },
+          "fourth": {
+            "conv": 19,
+            "att": 30,
+            "pct": 63.3,
+            "rank": 10
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 30,
+            "att": 46,
+            "pct": 65.2,
+            "rank": 25
+          },
+          "third": {
+            "conv": 88,
+            "att": 195,
+            "pct": 45.1,
+            "rank": 28
+          },
+          "fourth": {
+            "conv": 13,
+            "att": 24,
+            "pct": 54.2,
+            "rank": 16
+          }
+        }
+      },
       "srs": {
         "sos": 0.4,
         "srs": 3.2,
@@ -2070,91 +2882,151 @@
           "week": 1,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 24,
+          "pa": 22,
+          "diff": 2,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 24,
+          "pa": 20,
+          "diff": 4,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "CHI",
           "name": "C.Keenum",
-          "rank": null
+          "rank": null,
+          "pf": 7,
+          "pa": 27,
+          "diff": -20,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 20,
+          "pa": 24,
+          "diff": -4,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 17,
+          "pa": 19,
+          "diff": -2,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 14,
+          "pa": 25,
+          "diff": -11,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 21,
+          "pa": 38,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 10,
+          "pa": 27,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "NYG",
           "name": "J.McCarthy",
-          "rank": 12
+          "rank": 12,
+          "pf": 11,
+          "pa": 19,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "PIT",
           "name": "A.Rodgers",
-          "rank": 30
+          "rank": 30,
+          "pf": 19,
+          "pa": 16,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 39,
+          "pa": 38,
+          "diff": 1,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "ARI",
           "name": "K.Slovis",
-          "rank": null
+          "rank": null,
+          "pf": 38,
+          "pa": 39,
+          "diff": -1,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "IND",
           "name": "A.Richardson",
-          "rank": null
+          "rank": null,
+          "pf": 0,
+          "pa": 27,
+          "diff": -27,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 17,
+          "pa": 25,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 13,
+          "pa": 17,
+          "diff": -4,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -2174,6 +3046,48 @@
           "tds": 1
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 21,
+            "att": 33,
+            "pct": 63.6,
+            "rank": 9
+          },
+          "third": {
+            "conv": 64,
+            "att": 192,
+            "pct": 33.3,
+            "rank": 30
+          },
+          "fourth": {
+            "conv": 8,
+            "att": 28,
+            "pct": 28.6,
+            "rank": 32
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 30,
+            "att": 52,
+            "pct": 57.7,
+            "rank": 15
+          },
+          "third": {
+            "conv": 90,
+            "att": 220,
+            "pct": 40.9,
+            "rank": 18
+          },
+          "fourth": {
+            "conv": 17,
+            "att": 23,
+            "pct": 73.9,
+            "rank": 30
+          }
+        }
+      },
       "srs": {
         "sos": -0.9,
         "srs": -8.1,
@@ -2309,91 +3223,151 @@
           "week": 1,
           "opp": "NYG",
           "name": "J.Dart",
-          "rank": null
+          "rank": null,
+          "pf": 20,
+          "pa": 28,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 37,
+          "pa": 20,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "BAL",
           "name": "L.Jackson",
-          "rank": null
+          "rank": null,
+          "pf": 31,
+          "pa": 34,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 34,
+          "pa": 30,
+          "diff": 4,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "TB",
           "name": "J.Daniels",
-          "rank": null
+          "rank": null,
+          "pf": 16,
+          "pa": 24,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 13,
+          "pa": 23,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "PHI",
           "name": "T.McKee",
-          "rank": 36
+          "rank": 36,
+          "pf": 38,
+          "pa": 21,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "ARI",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 30,
+          "pa": 33,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 27,
+          "pa": 23,
+          "diff": 4,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 40,
+          "pa": 46,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 51,
+          "pa": 30,
+          "diff": 21,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "PHI",
           "name": "J.Milton",
-          "rank": 31
+          "rank": 31,
+          "pf": 38,
+          "pa": 39,
+          "diff": -1,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 10,
+          "pa": 36,
+          "diff": -26,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 23,
+          "pa": 30,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 24,
+          "pa": 30,
+          "diff": -6,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -2413,6 +3387,48 @@
           "tds": 3
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 44,
+            "att": 60,
+            "pct": 73.3,
+            "rank": 2
+          },
+          "third": {
+            "conv": 85,
+            "att": 189,
+            "pct": 45.0,
+            "rank": 4
+          },
+          "fourth": {
+            "conv": 18,
+            "att": 27,
+            "pct": 66.7,
+            "rank": 6
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 40,
+            "att": 58,
+            "pct": 69.0,
+            "rank": 29
+          },
+          "third": {
+            "conv": 81,
+            "att": 173,
+            "pct": 46.8,
+            "rank": 30
+          },
+          "fourth": {
+            "conv": 9,
+            "att": 16,
+            "pct": 56.2,
+            "rank": 20
+          }
+        }
+      },
       "srs": {
         "sos": -1.4,
         "srs": -2.4,
@@ -2553,85 +3569,141 @@
           "week": 1,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 28,
+          "pa": 20,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 6,
+          "pa": 28,
+          "diff": -22,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 12,
+          "pa": 7,
+          "diff": 5,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "ARI",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 36,
+          "pa": 24,
+          "diff": 12,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 27,
+          "pa": 27,
+          "diff": 0,
+          "result": "T"
         },
         {
           "week": 6,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 27,
+          "pa": 34,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 27,
+          "pa": 21,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "PHI",
           "name": "J.Milton",
-          "rank": 31
+          "rank": 31,
+          "pf": 19,
+          "pa": 11,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 21,
+          "pa": 24,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 23,
+          "pa": 18,
+          "diff": 5,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "IND",
           "name": "A.Richardson",
-          "rank": null
+          "rank": null,
+          "pf": 34,
+          "pa": 30,
+          "diff": 4,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 23,
+          "pa": 33,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 10,
+          "pa": 38,
+          "diff": -28,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "CLE",
           "name": "S.Sanders",
-          "rank": 20
+          "rank": 20,
+          "pf": 21,
+          "pa": 13,
+          "diff": 8,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -2651,6 +3723,48 @@
           "tds": 1
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 27,
+            "att": 43,
+            "pct": 62.8,
+            "rank": 10
+          },
+          "third": {
+            "conv": 72,
+            "att": 182,
+            "pct": 39.6,
+            "rank": 16
+          },
+          "fourth": {
+            "conv": 15,
+            "att": 19,
+            "pct": 78.9,
+            "rank": 1
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 27,
+            "att": 43,
+            "pct": 62.8,
+            "rank": 23
+          },
+          "third": {
+            "conv": 69,
+            "att": 168,
+            "pct": 41.1,
+            "rank": 19
+          },
+          "fourth": {
+            "conv": 5,
+            "att": 14,
+            "pct": 35.7,
+            "rank": 1
+          }
+        }
+      },
       "srs": {
         "sos": -1.6,
         "srs": -2.6,
@@ -2789,91 +3903,151 @@
           "week": 1,
           "opp": "PHI",
           "name": "J.Hurts",
-          "rank": 25
+          "rank": 25,
+          "pf": 22,
+          "pa": 24,
+          "diff": -2,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 20,
+          "pa": 37,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 33,
+          "pa": 31,
+          "diff": 2,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 13,
+          "pa": 30,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "NYG",
           "name": "J.Winston",
-          "rank": 35
+          "rank": 35,
+          "pf": 27,
+          "pa": 27,
+          "diff": 0,
+          "result": "T"
         },
         {
           "week": 6,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 17,
+          "pa": 23,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "PHI",
           "name": "T.McKee",
-          "rank": 36
+          "rank": 36,
+          "pf": 27,
+          "pa": 10,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 13,
+          "pa": 20,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "NYG",
           "name": "J.McCarthy",
-          "rank": 12
+          "rank": 12,
+          "pf": 24,
+          "pa": 21,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 22,
+          "pa": 20,
+          "diff": 2,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "ARI",
           "name": "J.Johnson",
-          "rank": null
+          "rank": null,
+          "pf": 27,
+          "pa": 17,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 20,
+          "pa": 27,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 22,
+          "pa": 19,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "ATL",
           "name": "A.Dalton",
-          "rank": null
+          "rank": null,
+          "pf": 21,
+          "pa": 22,
+          "diff": -1,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "MIN",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 17,
+          "pa": 10,
+          "diff": 7,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -2893,6 +4067,48 @@
           "tds": 2
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 22,
+            "att": 39,
+            "pct": 56.4,
+            "rank": 19
+          },
+          "third": {
+            "conv": 67,
+            "att": 189,
+            "pct": 35.4,
+            "rank": 27
+          },
+          "fourth": {
+            "conv": 7,
+            "att": 15,
+            "pct": 46.7,
+            "rank": 23
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 32,
+            "att": 51,
+            "pct": 62.7,
+            "rank": 21
+          },
+          "third": {
+            "conv": 90,
+            "att": 214,
+            "pct": 42.1,
+            "rank": 21
+          },
+          "fourth": {
+            "conv": 19,
+            "att": 25,
+            "pct": 76.0,
+            "rank": 31
+          }
+        }
+      },
       "srs": {
         "sos": -1.9,
         "srs": -2.8,
@@ -3029,91 +4245,151 @@
           "week": 1,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 27,
+          "pa": 7,
+          "diff": 20,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "MIA",
           "name": "M.Willis",
-          "rank": 29
+          "rank": 29,
+          "pf": 35,
+          "pa": 13,
+          "diff": 22,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "ARI",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 36,
+          "pa": 30,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 24,
+          "pa": 14,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 32,
+          "pa": 29,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 23,
+          "pa": 17,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "ATL",
           "name": "M.Penix",
-          "rank": 33
+          "rank": 33,
+          "pf": 20,
+          "pa": 29,
+          "diff": -9,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "LV",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 38,
+          "pa": 17,
+          "diff": 21,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 46,
+          "pa": 40,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "MIN",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 35,
+          "pa": 10,
+          "diff": 25,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 20,
+          "pa": 17,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "NYG",
           "name": "J.McCarthy",
-          "rank": 12
+          "rank": 12,
+          "pf": 33,
+          "pa": 23,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 27,
+          "pa": 12,
+          "diff": 15,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 31,
+          "pa": 21,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 9,
+          "pa": 20,
+          "diff": -11,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -3133,6 +4409,48 @@
           "tds": 3
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 40,
+            "att": 54,
+            "pct": 74.1,
+            "rank": 1
+          },
+          "third": {
+            "conv": 85,
+            "att": 170,
+            "pct": 50.0,
+            "rank": 1
+          },
+          "fourth": {
+            "conv": 9,
+            "att": 13,
+            "pct": 69.2,
+            "rank": 4
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 24,
+            "att": 45,
+            "pct": 53.3,
+            "rank": 7
+          },
+          "third": {
+            "conv": 76,
+            "att": 191,
+            "pct": 39.8,
+            "rank": 15
+          },
+          "fourth": {
+            "conv": 14,
+            "att": 29,
+            "pct": 48.3,
+            "rank": 11
+          }
+        }
+      },
       "srs": {
         "sos": -0.7,
         "srs": 8.4,
@@ -3269,91 +4587,151 @@
           "week": 1,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 7,
+          "pa": 27,
+          "diff": -20,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "NYG",
           "name": "J.Winston",
-          "rank": 35
+          "rank": 35,
+          "pf": 28,
+          "pa": 6,
+          "diff": 22,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 26,
+          "pa": 30,
+          "diff": -4,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "PHI",
           "name": "J.Hurts",
-          "rank": 25
+          "rank": 25,
+          "pf": 24,
+          "pa": 20,
+          "diff": 4,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 34,
+          "pa": 37,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "ARI",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 16,
+          "pa": 18,
+          "diff": -2,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "LV",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 35,
+          "pa": 21,
+          "diff": 14,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 24,
+          "pa": 9,
+          "diff": 15,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 20,
+          "pa": 13,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "ARI",
           "name": "C.Beck",
-          "rank": null
+          "rank": null,
+          "pf": 34,
+          "pa": 6,
+          "diff": 28,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 26,
+          "pa": 13,
+          "diff": 13,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 10,
+          "pa": 17,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 12,
+          "pa": 27,
+          "diff": -15,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 30,
+          "pa": 23,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 13,
+          "pa": 20,
+          "diff": -7,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -3373,6 +4751,48 @@
           "tds": 1
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 35,
+            "att": 57,
+            "pct": 61.4,
+            "rank": 13
+          },
+          "third": {
+            "conv": 75,
+            "att": 174,
+            "pct": 43.1,
+            "rank": 7
+          },
+          "fourth": {
+            "conv": 11,
+            "att": 19,
+            "pct": 57.9,
+            "rank": 15
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 21,
+            "att": 38,
+            "pct": 55.3,
+            "rank": 10
+          },
+          "third": {
+            "conv": 65,
+            "att": 181,
+            "pct": 35.9,
+            "rank": 8
+          },
+          "fourth": {
+            "conv": 7,
+            "att": 18,
+            "pct": 38.9,
+            "rank": 4
+          }
+        }
+      },
       "srs": {
         "sos": -0.3,
         "srs": 3.2,
@@ -3510,91 +4930,151 @@
           "week": 1,
           "opp": "NE",
           "name": "D.Maye",
-          "rank": 5
+          "rank": 5,
+          "pf": 13,
+          "pa": 10,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "ARI",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 31,
+          "pa": 7,
+          "diff": 24,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "WSH",
           "name": "M.Mariota",
-          "rank": null
+          "rank": null,
+          "pf": 31,
+          "pa": 33,
+          "diff": -2,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 30,
+          "pa": 23,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 29,
+          "pa": 32,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 14,
+          "pa": 17,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 20,
+          "pa": 3,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 17,
+          "pa": 34,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "ARI",
           "name": "G.Minshew",
-          "rank": null
+          "rank": null,
+          "pf": 17,
+          "pa": 3,
+          "diff": 14,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "LV",
           "name": "F.Mendoza",
-          "rank": 26
+          "rank": 26,
+          "pf": 21,
+          "pa": 13,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "SF",
           "name": "M.Jones",
-          "rank": null
+          "rank": null,
+          "pf": 17,
+          "pa": 20,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 36,
+          "pa": 10,
+          "diff": 26,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "NYG",
           "name": "J.McCarthy",
-          "rank": 12
+          "rank": 12,
+          "pf": 38,
+          "pa": 10,
+          "diff": 28,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "PHI",
           "name": "J.Milton",
-          "rank": 31
+          "rank": 31,
+          "pf": 25,
+          "pa": 17,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 20,
+          "pa": 13,
+          "diff": 7,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -3614,6 +5094,48 @@
           "tds": 5
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 28,
+            "att": 48,
+            "pct": 58.3,
+            "rank": 16
+          },
+          "third": {
+            "conv": 78,
+            "att": 182,
+            "pct": 42.9,
+            "rank": 8
+          },
+          "fourth": {
+            "conv": 6,
+            "att": 14,
+            "pct": 42.9,
+            "rank": 26
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 21,
+            "att": 36,
+            "pct": 58.3,
+            "rank": 16
+          },
+          "third": {
+            "conv": 69,
+            "att": 199,
+            "pct": 34.7,
+            "rank": 7
+          },
+          "fourth": {
+            "conv": 17,
+            "att": 24,
+            "pct": 70.8,
+            "rank": 28
+          }
+        }
+      },
       "srs": {
         "sos": -0.9,
         "srs": 6.7,
@@ -3751,91 +5273,151 @@
           "week": 1,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 26,
+          "pa": 14,
+          "diff": 12,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "SEA",
           "name": "D.Lock",
-          "rank": null
+          "rank": null,
+          "pf": 7,
+          "pa": 31,
+          "diff": -24,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 30,
+          "pa": 36,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "NYG",
           "name": "J.Winston",
-          "rank": 35
+          "rank": 35,
+          "pf": 24,
+          "pa": 36,
+          "diff": -12,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 21,
+          "pa": 45,
+          "diff": -24,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 18,
+          "pa": 16,
+          "diff": 2,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 16,
+          "pa": 30,
+          "diff": -14,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 33,
+          "pa": 30,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "SEA",
           "name": "D.Lock",
-          "rank": null
+          "rank": null,
+          "pf": 3,
+          "pa": 17,
+          "diff": -14,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 6,
+          "pa": 34,
+          "diff": -28,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 7,
+          "pa": 34,
+          "diff": -27,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 17,
+          "pa": 27,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "PHI",
           "name": "J.Milton",
-          "rank": 31
+          "rank": 31,
+          "pf": 39,
+          "pa": 38,
+          "diff": 1,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 14,
+          "pa": 35,
+          "diff": -21,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "NO",
           "name": "S.Rattler",
-          "rank": null
+          "rank": null,
+          "pf": 16,
+          "pa": 41,
+          "diff": -25,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -3855,6 +5437,48 @@
           "tds": 2
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 21,
+            "att": 46,
+            "pct": 45.7,
+            "rank": 30
+          },
+          "third": {
+            "conv": 76,
+            "att": 208,
+            "pct": 36.5,
+            "rank": 23
+          },
+          "fourth": {
+            "conv": 12,
+            "att": 25,
+            "pct": 48.0,
+            "rank": 22
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 40,
+            "att": 59,
+            "pct": 67.8,
+            "rank": 27
+          },
+          "third": {
+            "conv": 82,
+            "att": 183,
+            "pct": 44.8,
+            "rank": 26
+          },
+          "fourth": {
+            "conv": 10,
+            "att": 18,
+            "pct": 55.6,
+            "rank": 18
+          }
+        }
+      },
       "srs": {
         "sos": 1.3,
         "srs": -11.2,
@@ -3990,91 +5614,151 @@
           "week": 1,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 33,
+          "pa": 27,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 20,
+          "pa": 6,
+          "diff": 14,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "PIT",
           "name": "A.Rodgers",
-          "rank": 30
+          "rank": 30,
+          "pf": 27,
+          "pa": 30,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 17,
+          "pa": 22,
+          "diff": -5,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "MIA",
           "name": "M.Willis",
-          "rank": 29
+          "rank": 29,
+          "pf": 31,
+          "pa": 24,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "BAL",
           "name": "T.Huntley",
-          "rank": null
+          "rank": null,
+          "pf": 35,
+          "pa": 13,
+          "diff": 22,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 43,
+          "pa": 36,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "ATL",
           "name": "M.Penix",
-          "rank": 33
+          "rank": 33,
+          "pf": 34,
+          "pa": 17,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "PIT",
           "name": "A.Rodgers",
-          "rank": 30
+          "rank": 30,
+          "pf": 38,
+          "pa": 18,
+          "diff": 20,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 20,
+          "pa": 22,
+          "diff": -2,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 19,
+          "pa": 9,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "CLE",
           "name": "S.Sanders",
-          "rank": 20
+          "rank": 20,
+          "pf": 10,
+          "pa": 27,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 30,
+          "pa": 20,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 20,
+          "pa": 45,
+          "diff": -25,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "IND",
           "name": "A.Richardson",
-          "rank": null
+          "rank": null,
+          "pf": 41,
+          "pa": 23,
+          "diff": 18,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -4094,6 +5778,48 @@
           "tds": 5
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 38,
+            "att": 57,
+            "pct": 66.7,
+            "rank": 5
+          },
+          "third": {
+            "conv": 83,
+            "att": 175,
+            "pct": 47.4,
+            "rank": 3
+          },
+          "fourth": {
+            "conv": 7,
+            "att": 13,
+            "pct": 53.8,
+            "rank": 19
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 22,
+            "att": 52,
+            "pct": 42.3,
+            "rank": 2
+          },
+          "third": {
+            "conv": 84,
+            "att": 183,
+            "pct": 45.9,
+            "rank": 29
+          },
+          "fourth": {
+            "conv": 8,
+            "att": 20,
+            "pct": 40.0,
+            "rank": 6
+          }
+        }
+      },
       "srs": {
         "sos": -1.1,
         "srs": 4.2,
@@ -4231,91 +5957,151 @@
           "week": 1,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 41,
+          "pa": 23,
+          "diff": 18,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 17,
+          "pa": 24,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 34,
+          "pa": 31,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 24,
+          "pa": 18,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "ATL",
           "name": "M.Penix",
-          "rank": 33
+          "rank": 33,
+          "pf": 30,
+          "pa": 23,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "CLE",
           "name": "D.Watson",
-          "rank": 22
+          "rank": 22,
+          "pf": 10,
+          "pa": 13,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 13,
+          "pa": 35,
+          "diff": -22,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 10,
+          "pa": 36,
+          "diff": -26,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 10,
+          "pa": 33,
+          "diff": -23,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 20,
+          "pa": 23,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 33,
+          "pa": 35,
+          "diff": -2,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 23,
+          "pa": 26,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 32,
+          "pa": 33,
+          "diff": -1,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "PIT",
           "name": "M.Rudolph",
-          "rank": null
+          "rank": null,
+          "pf": 13,
+          "pa": 13,
+          "diff": 0,
+          "result": "T"
         },
         {
           "week": 16,
           "opp": "CLE",
           "name": "S.Sanders",
-          "rank": 20
+          "rank": 20,
+          "pf": 23,
+          "pa": 20,
+          "diff": 3,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -4335,6 +6121,48 @@
           "tds": 0
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 26,
+            "att": 43,
+            "pct": 60.5,
+            "rank": 15
+          },
+          "third": {
+            "conv": 62,
+            "att": 179,
+            "pct": 34.6,
+            "rank": 29
+          },
+          "fourth": {
+            "conv": 8,
+            "att": 15,
+            "pct": 53.3,
+            "rank": 20
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 32,
+            "att": 51,
+            "pct": 62.7,
+            "rank": 21
+          },
+          "third": {
+            "conv": 72,
+            "att": 210,
+            "pct": 34.3,
+            "rank": 6
+          },
+          "fourth": {
+            "conv": 19,
+            "att": 27,
+            "pct": 70.4,
+            "rank": 27
+          }
+        }
+      },
       "srs": {
         "sos": -0.6,
         "srs": -4.1,
@@ -4471,91 +6299,151 @@
           "week": 1,
           "opp": "ATL",
           "name": "C.Rush",
-          "rank": null
+          "rank": null,
+          "pf": 20,
+          "pa": 13,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "NE",
           "name": "D.Maye",
-          "rank": 5
+          "rank": 5,
+          "pf": 3,
+          "pa": 20,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 30,
+          "pa": 27,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "CLE",
           "name": "D.Watson",
-          "rank": 22
+          "rank": 22,
+          "pf": 24,
+          "pa": 27,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 34,
+          "pa": 22,
+          "diff": 12,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "TB",
           "name": "J.Daniels",
-          "rank": null
+          "rank": null,
+          "pf": 26,
+          "pa": 19,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 16,
+          "pa": 10,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "CLE",
           "name": "D.Watson",
-          "rank": 22
+          "rank": 22,
+          "pf": 27,
+          "pa": 6,
+          "diff": 21,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 18,
+          "pa": 38,
+          "diff": -20,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "PHI",
           "name": "J.Milton",
-          "rank": 31
+          "rank": 31,
+          "pf": 16,
+          "pa": 19,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 27,
+          "pa": 5,
+          "diff": 22,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 13,
+          "pa": 10,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 9,
+          "pa": 27,
+          "diff": -18,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "BAL",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 13,
+          "pa": 13,
+          "diff": 0,
+          "result": "T"
         },
         {
           "week": 16,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 6,
+          "pa": 16,
+          "diff": -10,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -4575,6 +6463,48 @@
           "tds": 2
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 16,
+            "att": 40,
+            "pct": 40.0,
+            "rank": 32
+          },
+          "third": {
+            "conv": 73,
+            "att": 201,
+            "pct": 36.3,
+            "rank": 24
+          },
+          "fourth": {
+            "conv": 11,
+            "att": 20,
+            "pct": 55.0,
+            "rank": 18
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 18,
+            "att": 37,
+            "pct": 48.6,
+            "rank": 5
+          },
+          "third": {
+            "conv": 61,
+            "att": 193,
+            "pct": 31.6,
+            "rank": 3
+          },
+          "fourth": {
+            "conv": 14,
+            "att": 20,
+            "pct": 70.0,
+            "rank": 26
+          }
+        }
+      },
       "srs": {
         "sos": -0.4,
         "srs": 0.3,
@@ -4711,91 +6641,151 @@
           "week": 1,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 10,
+          "pa": 34,
+          "diff": -24,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 23,
+          "pa": 19,
+          "diff": 4,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 21,
+          "pa": 18,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "PIT",
           "name": "A.Rodgers",
-          "rank": 30
+          "rank": 30,
+          "pf": 27,
+          "pa": 24,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 12,
+          "pa": 17,
+          "diff": -5,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "BAL",
           "name": "T.Huntley",
-          "rank": null
+          "rank": null,
+          "pf": 13,
+          "pa": 10,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 27,
+          "pa": 24,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "PIT",
           "name": "A.Rodgers",
-          "rank": 30
+          "rank": 30,
+          "pf": 6,
+          "pa": 27,
+          "diff": -21,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 22,
+          "pa": 23,
+          "diff": -1,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 27,
+          "pa": 24,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "LV",
           "name": "F.Mendoza",
-          "rank": 26
+          "rank": 26,
+          "pf": 13,
+          "pa": 16,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 27,
+          "pa": 10,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "ATL",
           "name": "A.Dalton",
-          "rank": null
+          "rank": null,
+          "pf": 27,
+          "pa": 13,
+          "diff": 14,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "NYG",
           "name": "J.McCarthy",
-          "rank": 12
+          "rank": 12,
+          "pf": 13,
+          "pa": 21,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "BAL",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 20,
+          "pa": 23,
+          "diff": -3,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -4815,6 +6805,48 @@
           "tds": 2
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 19,
+            "att": 40,
+            "pct": 47.5,
+            "rank": 28
+          },
+          "third": {
+            "conv": 71,
+            "att": 198,
+            "pct": 35.9,
+            "rank": 26
+          },
+          "fourth": {
+            "conv": 8,
+            "att": 18,
+            "pct": 44.4,
+            "rank": 25
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 24,
+            "att": 41,
+            "pct": 58.5,
+            "rank": 17
+          },
+          "third": {
+            "conv": 74,
+            "att": 202,
+            "pct": 36.6,
+            "rank": 10
+          },
+          "fourth": {
+            "conv": 7,
+            "att": 14,
+            "pct": 50.0,
+            "rank": 12
+          }
+        }
+      },
       "srs": {
         "sos": -0.8,
         "srs": -1.8,
@@ -4950,91 +6982,151 @@
           "week": 1,
           "opp": "BAL",
           "name": "L.Jackson",
-          "rank": null
+          "rank": null,
+          "pf": 23,
+          "pa": 41,
+          "diff": -18,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 30,
+          "pa": 33,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 19,
+          "pa": 17,
+          "diff": 2,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "WSH",
           "name": "A.Kaliakmanis",
-          "rank": null
+          "rank": null,
+          "pf": 30,
+          "pa": 13,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "PIT",
           "name": "A.Rodgers",
-          "rank": 30
+          "rank": 30,
+          "pf": 22,
+          "pa": 34,
+          "diff": -12,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 20,
+          "pa": 26,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "MIN",
           "name": "K.Murray",
-          "rank": 24
+          "rank": 24,
+          "pf": 10,
+          "pa": 16,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 7,
+          "pa": 42,
+          "diff": -35,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 23,
+          "pa": 27,
+          "diff": -4,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "MIA",
           "name": "K.McCord",
-          "rank": 38
+          "rank": 38,
+          "pf": 24,
+          "pa": 22,
+          "diff": 2,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 3,
+          "pa": 26,
+          "diff": -23,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "NYG",
           "name": "J.McCarthy",
-          "rank": 12
+          "rank": 12,
+          "pf": 30,
+          "pa": 34,
+          "diff": -4,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "PHI",
           "name": "J.Milton",
-          "rank": 31
+          "rank": 31,
+          "pf": 27,
+          "pa": 0,
+          "diff": 27,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 14,
+          "pa": 20,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 23,
+          "pa": 41,
+          "diff": -18,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -5054,6 +7146,48 @@
           "tds": 1
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 23,
+            "att": 41,
+            "pct": 56.1,
+            "rank": 21
+          },
+          "third": {
+            "conv": 67,
+            "att": 190,
+            "pct": 35.3,
+            "rank": 28
+          },
+          "fourth": {
+            "conv": 16,
+            "att": 28,
+            "pct": 57.1,
+            "rank": 16
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 25,
+            "att": 42,
+            "pct": 59.5,
+            "rank": 19
+          },
+          "third": {
+            "conv": 58,
+            "att": 173,
+            "pct": 33.5,
+            "rank": 5
+          },
+          "fourth": {
+            "conv": 9,
+            "att": 21,
+            "pct": 42.9,
+            "rank": 8
+          }
+        }
+      },
       "srs": {
         "sos": -1.2,
         "srs": -7.0,
@@ -5191,91 +7325,151 @@
           "week": 1,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 31,
+          "pa": 36,
+          "diff": -5,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 6,
+          "pa": 20,
+          "diff": -14,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 17,
+          "pa": 19,
+          "diff": -2,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 30,
+          "pa": 34,
+          "diff": -4,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 26,
+          "pa": 3,
+          "diff": 23,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 34,
+          "pa": 31,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "NYG",
           "name": "J.McCarthy",
-          "rank": 12
+          "rank": 12,
+          "pf": 21,
+          "pa": 27,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 44,
+          "pa": 22,
+          "diff": 22,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "CLE",
           "name": "D.Watson",
-          "rank": 22
+          "rank": 22,
+          "pf": 24,
+          "pa": 27,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 26,
+          "pa": 3,
+          "diff": 23,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "BAL",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 26,
+          "pa": 23,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "PIT",
           "name": "M.Rudolph",
-          "rank": null
+          "rank": null,
+          "pf": 10,
+          "pa": 13,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "WSH",
           "name": "J.Daniels",
-          "rank": 18
+          "rank": 18,
+          "pf": 19,
+          "pa": 22,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "JAX",
           "name": "Q.Ewers",
-          "rank": null
+          "rank": null,
+          "pf": 10,
+          "pa": 16,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "PHI",
           "name": "T.McKee",
-          "rank": 36
+          "rank": 36,
+          "pf": 17,
+          "pa": 13,
+          "diff": 4,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -5295,6 +7489,48 @@
           "tds": 4
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 26,
+            "att": 47,
+            "pct": 55.3,
+            "rank": 24
+          },
+          "third": {
+            "conv": 83,
+            "att": 206,
+            "pct": 40.3,
+            "rank": 13
+          },
+          "fourth": {
+            "conv": 6,
+            "att": 16,
+            "pct": 37.5,
+            "rank": 31
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 23,
+            "att": 42,
+            "pct": 54.8,
+            "rank": 9
+          },
+          "third": {
+            "conv": 74,
+            "att": 202,
+            "pct": 36.6,
+            "rank": 10
+          },
+          "fourth": {
+            "conv": 11,
+            "att": 20,
+            "pct": 55.0,
+            "rank": 17
+          }
+        }
+      },
       "srs": {
         "sos": -1.3,
         "srs": 0.8,
@@ -5433,91 +7669,151 @@
           "week": 1,
           "opp": "CLE",
           "name": "D.Watson",
-          "rank": 22
+          "rank": 22,
+          "pf": 34,
+          "pa": 10,
+          "diff": 24,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 13,
+          "pa": 20,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "NE",
           "name": "D.Maye",
-          "rank": 5
+          "rank": 5,
+          "pf": 35,
+          "pa": 6,
+          "diff": 29,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 22,
+          "pa": 17,
+          "diff": 5,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "PHI",
           "name": "J.Hurts",
-          "rank": 25
+          "rank": 25,
+          "pf": 19,
+          "pa": 17,
+          "diff": 2,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 31,
+          "pa": 34,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 42,
+          "pa": 7,
+          "diff": 35,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "BAL",
           "name": "J.Fagnano",
-          "rank": null
+          "rank": null,
+          "pf": 33,
+          "pa": 10,
+          "diff": 23,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 40,
+          "pa": 23,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "NYG",
           "name": "J.McCarthy",
-          "rank": 12
+          "rank": 12,
+          "pf": 18,
+          "pa": 23,
+          "diff": -5,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 37,
+          "pa": 20,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 9,
+          "pa": 27,
+          "diff": -18,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "PIT",
           "name": "M.Rudolph",
-          "rank": null
+          "rank": null,
+          "pf": 27,
+          "pa": 9,
+          "diff": 18,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 16,
+          "pa": 10,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 30,
+          "pa": 24,
+          "diff": 6,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -5537,6 +7833,48 @@
           "tds": 3
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 31,
+            "att": 50,
+            "pct": 62.0,
+            "rank": 12
+          },
+          "third": {
+            "conv": 80,
+            "att": 192,
+            "pct": 41.7,
+            "rank": 12
+          },
+          "fourth": {
+            "conv": 12,
+            "att": 18,
+            "pct": 66.7,
+            "rank": 6
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 17,
+            "att": 37,
+            "pct": 45.9,
+            "rank": 4
+          },
+          "third": {
+            "conv": 57,
+            "att": 186,
+            "pct": 30.6,
+            "rank": 2
+          },
+          "fourth": {
+            "conv": 13,
+            "att": 33,
+            "pct": 39.4,
+            "rank": 5
+          }
+        }
+      },
       "srs": {
         "sos": -1.6,
         "srs": 8.4,
@@ -5674,91 +8012,151 @@
           "week": 1,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 10,
+          "pa": 23,
+          "diff": -13,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "PHI",
           "name": "J.Hurts",
-          "rank": 25
+          "rank": 25,
+          "pf": 20,
+          "pa": 24,
+          "diff": -4,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "NYG",
           "name": "J.Winston",
-          "rank": 35
+          "rank": 35,
+          "pf": 7,
+          "pa": 12,
+          "diff": -5,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "BAL",
           "name": "L.Jackson",
-          "rank": null
+          "rank": null,
+          "pf": 18,
+          "pa": 24,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 3,
+          "pa": 26,
+          "diff": -23,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 26,
+          "pa": 20,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "CLE",
           "name": "D.Watson",
-          "rank": 22
+          "rank": 22,
+          "pf": 24,
+          "pa": 27,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 36,
+          "pa": 43,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 23,
+          "pa": 40,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "DAL",
           "name": "D.Prescott",
-          "rank": 6
+          "rank": 6,
+          "pf": 30,
+          "pa": 51,
+          "diff": -21,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 20,
+          "pa": 37,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "WSH",
           "name": "M.Mariota",
-          "rank": null
+          "rank": null,
+          "pf": 27,
+          "pa": 20,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 24,
+          "pa": 31,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "IND",
           "name": "A.Richardson",
-          "rank": null
+          "rank": null,
+          "pf": 20,
+          "pa": 14,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "LV",
           "name": "F.Mendoza",
-          "rank": 26
+          "rank": 26,
+          "pf": 10,
+          "pa": 16,
+          "diff": -6,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -5778,6 +8176,48 @@
           "tds": 1
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 25,
+            "att": 45,
+            "pct": 55.6,
+            "rank": 23
+          },
+          "third": {
+            "conv": 75,
+            "att": 191,
+            "pct": 39.3,
+            "rank": 17
+          },
+          "fourth": {
+            "conv": 12,
+            "att": 26,
+            "pct": 46.2,
+            "rank": 24
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 41,
+            "att": 59,
+            "pct": 69.5,
+            "rank": 30
+          },
+          "third": {
+            "conv": 75,
+            "att": 178,
+            "pct": 42.1,
+            "rank": 21
+          },
+          "fourth": {
+            "conv": 14,
+            "att": 19,
+            "pct": 73.7,
+            "rank": 29
+          }
+        }
+      },
       "srs": {
         "sos": -0.8,
         "srs": -8.1,
@@ -5914,91 +8354,151 @@
           "week": 1,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 36,
+          "pa": 31,
+          "diff": 5,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 41,
+          "pa": 31,
+          "diff": 10,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 24,
+          "pa": 16,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "NE",
           "name": "D.Maye",
-          "rank": 5
+          "rank": 5,
+          "pf": 26,
+          "pa": 29,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 37,
+          "pa": 34,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "LV",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 33,
+          "pa": 30,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "BAL",
           "name": "J.Fagnano",
-          "rank": null
+          "rank": null,
+          "pf": 36,
+          "pa": 10,
+          "diff": 26,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "MIN",
           "name": "C.Wentz",
-          "rank": null
+          "rank": null,
+          "pf": 23,
+          "pa": 6,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "NYJ",
           "name": "C.Klubnik",
-          "rank": null
+          "rank": null,
+          "pf": 31,
+          "pa": 12,
+          "diff": 19,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "MIA",
           "name": "K.McCord",
-          "rank": 38
+          "rank": 38,
+          "pf": 26,
+          "pa": 9,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 13,
+          "pa": 10,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "NE",
           "name": "T.DeVito",
-          "rank": 34
+          "rank": 34,
+          "pf": 24,
+          "pa": 26,
+          "diff": -2,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 40,
+          "pa": 37,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 34,
+          "pa": 28,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 24,
+          "pa": 20,
+          "diff": 4,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -6018,6 +8518,48 @@
           "tds": 3
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 38,
+            "att": 57,
+            "pct": 66.7,
+            "rank": 5
+          },
+          "third": {
+            "conv": 85,
+            "att": 178,
+            "pct": 47.8,
+            "rank": 2
+          },
+          "fourth": {
+            "conv": 15,
+            "att": 19,
+            "pct": 78.9,
+            "rank": 1
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 28,
+            "att": 50,
+            "pct": 56.0,
+            "rank": 12
+          },
+          "third": {
+            "conv": 67,
+            "att": 186,
+            "pct": 36.0,
+            "rank": 9
+          },
+          "fourth": {
+            "conv": 16,
+            "att": 24,
+            "pct": 66.7,
+            "rank": 25
+          }
+        }
+      },
       "srs": {
         "sos": 0.9,
         "srs": 8.9,
@@ -6156,91 +8698,151 @@
           "week": 1,
           "opp": "SEA",
           "name": "D.Lock",
-          "rank": null
+          "rank": null,
+          "pf": 10,
+          "pa": 13,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "PIT",
           "name": "A.Rodgers",
-          "rank": 30
+          "rank": 30,
+          "pf": 20,
+          "pa": 3,
+          "diff": 17,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 6,
+          "pa": 35,
+          "diff": -29,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 29,
+          "pa": 26,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 5,
           "opp": "LV",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 45,
+          "pa": 17,
+          "diff": 28,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 26,
+          "pa": 19,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 24,
+          "pa": 30,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "MIA",
           "name": "M.Willis",
-          "rank": 29
+          "rank": 29,
+          "pf": 24,
+          "pa": 19,
+          "diff": 5,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 27,
+          "pa": 45,
+          "diff": -18,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 10,
+          "pa": 35,
+          "diff": -25,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "LAC",
           "name": "D.Uiagalelei",
-          "rank": null
+          "rank": null,
+          "pf": 35,
+          "pa": 10,
+          "diff": 25,
+          "result": "W"
         },
         {
           "week": 13,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 26,
+          "pa": 24,
+          "diff": 2,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "MIN",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 9,
+          "pa": 10,
+          "diff": -1,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 23,
+          "pa": 20,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "NYJ",
           "name": "C.Klubnik",
-          "rank": null
+          "rank": null,
+          "pf": 0,
+          "pa": 34,
+          "diff": -34,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -6260,6 +8862,48 @@
           "tds": 2
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 22,
+            "att": 39,
+            "pct": 56.4,
+            "rank": 19
+          },
+          "third": {
+            "conv": 72,
+            "att": 181,
+            "pct": 39.8,
+            "rank": 15
+          },
+          "fourth": {
+            "conv": 14,
+            "att": 18,
+            "pct": 77.8,
+            "rank": 3
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 28,
+            "att": 49,
+            "pct": 57.1,
+            "rank": 14
+          },
+          "third": {
+            "conv": 69,
+            "att": 182,
+            "pct": 37.9,
+            "rank": 13
+          },
+          "fourth": {
+            "conv": 10,
+            "att": 22,
+            "pct": 45.5,
+            "rank": 10
+          }
+        }
+      },
       "srs": {
         "sos": 2.9,
         "srs": 1.1,
@@ -6396,91 +9040,151 @@
           "week": 1,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 23,
+          "pa": 10,
+          "diff": 13,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 17,
+          "pa": 20,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 24,
+          "pa": 31,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "CHI",
           "name": "T.Bagent",
-          "rank": null
+          "rank": null,
+          "pf": 12,
+          "pa": 23,
+          "diff": -11,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "CLE",
           "name": "D.Watson",
-          "rank": 22
+          "rank": 22,
+          "pf": 17,
+          "pa": 12,
+          "diff": 5,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "NE",
           "name": "D.Maye",
-          "rank": 5
+          "rank": 5,
+          "pf": 19,
+          "pa": 26,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "MIA",
           "name": "M.Willis",
-          "rank": 29
+          "rank": 29,
+          "pf": 25,
+          "pa": 28,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "LV",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 33,
+          "pa": 38,
+          "diff": -5,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 12,
+          "pa": 35,
+          "diff": -23,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 12,
+          "pa": 31,
+          "diff": -19,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 27,
+          "pa": 24,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "MIA",
           "name": "K.McCord",
-          "rank": 38
+          "rank": 38,
+          "pf": 23,
+          "pa": 12,
+          "diff": 11,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 22,
+          "pa": 24,
+          "diff": -2,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "ARI",
           "name": "C.Beck",
-          "rank": null
+          "rank": null,
+          "pf": 35,
+          "pa": 14,
+          "diff": 21,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "NE",
           "name": "T.DeVito",
-          "rank": 34
+          "rank": 34,
+          "pf": 34,
+          "pa": 0,
+          "diff": 34,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -6500,6 +9204,48 @@
           "tds": 0
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 23,
+            "att": 51,
+            "pct": 45.1,
+            "rank": 31
+          },
+          "third": {
+            "conv": 69,
+            "att": 188,
+            "pct": 36.7,
+            "rank": 22
+          },
+          "fourth": {
+            "conv": 12,
+            "att": 18,
+            "pct": 66.7,
+            "rank": 6
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 31,
+            "att": 45,
+            "pct": 68.9,
+            "rank": 28
+          },
+          "third": {
+            "conv": 66,
+            "att": 178,
+            "pct": 37.1,
+            "rank": 12
+          },
+          "fourth": {
+            "conv": 14,
+            "att": 25,
+            "pct": 56.0,
+            "rank": 19
+          }
+        }
+      },
       "srs": {
         "sos": -0.7,
         "srs": -0.3,
@@ -6636,91 +9382,151 @@
           "week": 1,
           "opp": "LV",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 13,
+          "pa": 27,
+          "diff": -14,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 13,
+          "pa": 35,
+          "diff": -22,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 10,
+          "pa": 24,
+          "diff": -14,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "MIN",
           "name": "K.Murray",
-          "rank": 24
+          "rank": 24,
+          "pf": 10,
+          "pa": 15,
+          "diff": -5,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 24,
+          "pa": 31,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 28,
+          "pa": 25,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "NE",
           "name": "D.Maye",
-          "rank": 5
+          "rank": 5,
+          "pf": 19,
+          "pa": 24,
+          "diff": -5,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "DET",
           "name": "J.Goff",
-          "rank": 4
+          "rank": 4,
+          "pf": 9,
+          "pa": 19,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 22,
+          "pa": 24,
+          "diff": -2,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 9,
+          "pa": 26,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 12,
+          "pa": 23,
+          "diff": -11,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 10,
+          "pa": 41,
+          "diff": -31,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "CHI",
           "name": "C.Williams",
-          "rank": 8
+          "rank": 8,
+          "pf": 23,
+          "pa": 29,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "GB",
           "name": "J.Love",
-          "rank": 7
+          "rank": 7,
+          "pf": 7,
+          "pa": 28,
+          "diff": -21,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 20,
+          "pa": 22,
+          "diff": -2,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -6740,6 +9546,48 @@
           "tds": 1
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 16,
+            "att": 32,
+            "pct": 50.0,
+            "rank": 26
+          },
+          "third": {
+            "conv": 60,
+            "att": 188,
+            "pct": 31.9,
+            "rank": 32
+          },
+          "fourth": {
+            "conv": 12,
+            "att": 30,
+            "pct": 40.0,
+            "rank": 30
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 36,
+            "att": 58,
+            "pct": 62.1,
+            "rank": 20
+          },
+          "third": {
+            "conv": 91,
+            "att": 189,
+            "pct": 48.1,
+            "rank": 31
+          },
+          "fourth": {
+            "conv": 15,
+            "att": 19,
+            "pct": 78.9,
+            "rank": 32
+          }
+        }
+      },
       "srs": {
         "sos": 2.4,
         "srs": -8.6,
@@ -6876,91 +9724,151 @@
           "week": 1,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 10,
+          "pa": 31,
+          "diff": -21,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "JAX",
           "name": "T.Lawrence",
-          "rank": 9
+          "rank": 9,
+          "pf": 20,
+          "pa": 13,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 30,
+          "pa": 26,
+          "diff": 4,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 14,
+          "pa": 24,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 23,
+          "pa": 17,
+          "diff": 6,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 17,
+          "pa": 14,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "ARI",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 30,
+          "pa": 16,
+          "diff": 14,
+          "result": "W"
         },
         {
           "week": 8,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 28,
+          "pa": 24,
+          "diff": 4,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "CAR",
           "name": "B.Young",
-          "rank": 11
+          "rank": 11,
+          "pf": 26,
+          "pa": 21,
+          "diff": 5,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "LV",
           "name": "F.Mendoza",
-          "rank": 26
+          "rank": 26,
+          "pf": 38,
+          "pa": 24,
+          "diff": 14,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "PIT",
           "name": "M.Rudolph",
-          "rank": null
+          "rank": null,
+          "pf": 5,
+          "pa": 27,
+          "diff": -22,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "MIA",
           "name": "K.McCord",
-          "rank": 38
+          "rank": 38,
+          "pf": 41,
+          "pa": 10,
+          "diff": 31,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 24,
+          "pa": 22,
+          "diff": 2,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "LV",
           "name": "F.Mendoza",
-          "rank": 26
+          "rank": 26,
+          "pf": 31,
+          "pa": 30,
+          "diff": 1,
+          "result": "W"
         },
         {
           "week": 16,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 20,
+          "pa": 24,
+          "diff": -4,
+          "result": "L"
         }
       ],
       "rzTargets": [
@@ -6980,6 +9888,48 @@
           "tds": 3
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 32,
+            "att": 48,
+            "pct": 66.7,
+            "rank": 5
+          },
+          "third": {
+            "conv": 68,
+            "att": 188,
+            "pct": 36.2,
+            "rank": 25
+          },
+          "fourth": {
+            "conv": 9,
+            "att": 15,
+            "pct": 60.0,
+            "rank": 12
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 22,
+            "att": 44,
+            "pct": 50.0,
+            "rank": 6
+          },
+          "third": {
+            "conv": 86,
+            "att": 214,
+            "pct": 40.2,
+            "rank": 17
+          },
+          "fourth": {
+            "conv": 13,
+            "att": 22,
+            "pct": 59.1,
+            "rank": 22
+          }
+        }
+      },
       "srs": {
         "sos": 1.3,
         "srs": 3.5,
@@ -7116,91 +10066,151 @@
           "week": 1,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 31,
+          "pa": 10,
+          "diff": 21,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "IND",
           "name": "D.Jones",
-          "rank": 37
+          "rank": 37,
+          "pf": 33,
+          "pa": 30,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "MIA",
           "name": "M.Willis",
-          "rank": 29
+          "rank": 29,
+          "pf": 24,
+          "pa": 10,
+          "diff": 14,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "LV",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 30,
+          "pa": 27,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 6,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 22,
+          "pa": 6,
+          "diff": 16,
+          "result": "W"
         },
         {
           "week": 7,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 3,
+          "pa": 20,
+          "diff": -17,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 24,
+          "pa": 28,
+          "diff": -4,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 35,
+          "pa": 12,
+          "diff": 23,
+          "result": "W"
         },
         {
           "week": 10,
           "opp": "ATL",
           "name": "M.Penix",
-          "rank": 33
+          "rank": 33,
+          "pf": 35,
+          "pa": 13,
+          "diff": 22,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "ARI",
           "name": "J.Johnson",
-          "rank": null
+          "rank": null,
+          "pf": 34,
+          "pa": 7,
+          "diff": 27,
+          "result": "W"
         },
         {
           "week": 12,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 10,
+          "pa": 13,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 17,
+          "pa": 10,
+          "diff": 7,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "CIN",
           "name": "J.Burrow",
-          "rank": 3
+          "rank": 3,
+          "pf": 20,
+          "pa": 30,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "NE",
           "name": "T.DeVito",
-          "rank": 34
+          "rank": 34,
+          "pf": 20,
+          "pa": 23,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 20,
+          "pa": 9,
+          "diff": 11,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -7220,6 +10230,48 @@
           "tds": 3
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 31,
+            "att": 51,
+            "pct": 60.8,
+            "rank": 14
+          },
+          "third": {
+            "conv": 78,
+            "att": 184,
+            "pct": 42.4,
+            "rank": 9
+          },
+          "fourth": {
+            "conv": 13,
+            "att": 22,
+            "pct": 59.1,
+            "rank": 14
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 15,
+            "att": 39,
+            "pct": 38.5,
+            "rank": 1
+          },
+          "third": {
+            "conv": 82,
+            "att": 206,
+            "pct": 39.8,
+            "rank": 15
+          },
+          "fourth": {
+            "conv": 11,
+            "att": 29,
+            "pct": 37.9,
+            "rank": 3
+          }
+        }
+      },
       "srs": {
         "sos": -0.2,
         "srs": 7.1,
@@ -7359,91 +10411,151 @@
           "week": 1,
           "opp": "ARI",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 14,
+          "pa": 26,
+          "diff": -12,
+          "result": "L"
         },
         {
           "week": 2,
           "opp": "LV",
           "name": "K.Cousins",
-          "rank": 14
+          "rank": 14,
+          "pf": 14,
+          "pa": 26,
+          "diff": -12,
+          "result": "L"
         },
         {
           "week": 3,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 16,
+          "pa": 24,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 4,
           "opp": "SEA",
           "name": "S.Darnold",
-          "rank": 17
+          "rank": 17,
+          "pf": 23,
+          "pa": 30,
+          "diff": -7,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 17,
+          "pa": 23,
+          "diff": -6,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 6,
+          "pa": 22,
+          "diff": -16,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 9,
+          "pa": 24,
+          "diff": -15,
+          "result": "L"
         },
         {
           "week": 9,
           "opp": "HOU",
           "name": "C.Stroud",
-          "rank": 13
+          "rank": 13,
+          "pf": 22,
+          "pa": 44,
+          "diff": -22,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "BAL",
           "name": "J.Brissett",
-          "rank": 27
+          "rank": 27,
+          "pf": 23,
+          "pa": 20,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 11,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 24,
+          "pa": 27,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "NE",
           "name": "T.DeVito",
-          "rank": 34
+          "rank": 34,
+          "pf": 10,
+          "pa": 35,
+          "diff": -25,
+          "result": "L"
         },
         {
           "week": 13,
           "opp": "TB",
           "name": "B.Mayfield",
-          "rank": 28
+          "rank": 28,
+          "pf": 12,
+          "pa": 20,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 14,
           "opp": "LV",
           "name": "F.Mendoza",
-          "rank": 26
+          "rank": 26,
+          "pf": 41,
+          "pa": 18,
+          "diff": 23,
+          "result": "W"
         },
         {
           "week": 15,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 21,
+          "pa": 31,
+          "diff": -10,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "MIA",
           "name": "M.Willis",
-          "rank": 29
+          "rank": 29,
+          "pf": 22,
+          "pa": 20,
+          "diff": 2,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -7463,6 +10575,48 @@
           "tds": 0
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 22,
+            "att": 40,
+            "pct": 55.0,
+            "rank": 25
+          },
+          "third": {
+            "conv": 78,
+            "att": 207,
+            "pct": 37.7,
+            "rank": 20
+          },
+          "fourth": {
+            "conv": 12,
+            "att": 28,
+            "pct": 42.9,
+            "rank": 26
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 34,
+            "att": 58,
+            "pct": 58.6,
+            "rank": 18
+          },
+          "third": {
+            "conv": 77,
+            "att": 187,
+            "pct": 41.2,
+            "rank": 20
+          },
+          "fourth": {
+            "conv": 9,
+            "att": 16,
+            "pct": 56.2,
+            "rank": 20
+          }
+        }
+      },
       "srs": {
         "sos": 0.6,
         "srs": -7.1,
@@ -7602,91 +10756,151 @@
           "week": 1,
           "opp": "MIA",
           "name": "M.Willis",
-          "rank": 29
+          "rank": 29,
+          "pf": 27,
+          "pa": 13,
+          "diff": 14,
+          "result": "W"
         },
         {
           "week": 2,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 26,
+          "pa": 14,
+          "diff": 12,
+          "result": "W"
         },
         {
           "week": 3,
           "opp": "NO",
           "name": "T.Shough",
-          "rank": 21
+          "rank": 21,
+          "pf": 35,
+          "pa": 27,
+          "diff": 8,
+          "result": "W"
         },
         {
           "week": 4,
           "opp": "KC",
           "name": "P.Mahomes",
-          "rank": 10
+          "rank": 10,
+          "pf": 27,
+          "pa": 30,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 5,
           "opp": "NE",
           "name": "D.Maye",
-          "rank": 5
+          "rank": 5,
+          "pf": 17,
+          "pa": 45,
+          "diff": -28,
+          "result": "L"
         },
         {
           "week": 6,
           "opp": "BUF",
           "name": "J.Allen",
-          "rank": 2
+          "rank": 2,
+          "pf": 30,
+          "pa": 33,
+          "diff": -3,
+          "result": "L"
         },
         {
           "week": 7,
           "opp": "LAR",
           "name": "M.Stafford",
-          "rank": 16
+          "rank": 16,
+          "pf": 21,
+          "pa": 35,
+          "diff": -14,
+          "result": "L"
         },
         {
           "week": 8,
           "opp": "NYJ",
           "name": "G.Smith",
-          "rank": 15
+          "rank": 15,
+          "pf": 38,
+          "pa": 33,
+          "diff": 5,
+          "result": "W"
         },
         {
           "week": 9,
           "opp": "SF",
           "name": "B.Purdy",
-          "rank": 1
+          "rank": 1,
+          "pf": 17,
+          "pa": 38,
+          "diff": -21,
+          "result": "L"
         },
         {
           "week": 10,
           "opp": "SEA",
           "name": "D.Lock",
-          "rank": null
+          "rank": null,
+          "pf": 13,
+          "pa": 21,
+          "diff": -8,
+          "result": "L"
         },
         {
           "week": 11,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 24,
+          "pa": 38,
+          "diff": -14,
+          "result": "L"
         },
         {
           "week": 12,
           "opp": "CLE",
           "name": "D.Watson",
-          "rank": 22
+          "rank": 22,
+          "pf": 16,
+          "pa": 13,
+          "diff": 3,
+          "result": "W"
         },
         {
           "week": 14,
           "opp": "LAC",
           "name": "J.Herbert",
-          "rank": 32
+          "rank": 32,
+          "pf": 18,
+          "pa": 41,
+          "diff": -23,
+          "result": "L"
         },
         {
           "week": 15,
           "opp": "DEN",
           "name": "B.Nix",
-          "rank": 19
+          "rank": 19,
+          "pf": 30,
+          "pa": 31,
+          "diff": -1,
+          "result": "L"
         },
         {
           "week": 16,
           "opp": "TEN",
           "name": "C.Ward",
-          "rank": 23
+          "rank": 23,
+          "pf": 16,
+          "pa": 10,
+          "diff": 6,
+          "result": "W"
         }
       ],
       "rzTargets": [
@@ -7706,6 +10920,48 @@
           "tds": 2
         }
       ],
+      "eff": {
+        "off": {
+          "redZone": {
+            "conv": 25,
+            "att": 53,
+            "pct": 47.2,
+            "rank": 29
+          },
+          "third": {
+            "conv": 86,
+            "att": 205,
+            "pct": 42.0,
+            "rank": 10
+          },
+          "fourth": {
+            "conv": 10,
+            "att": 24,
+            "pct": 41.7,
+            "rank": 28
+          }
+        },
+        "def": {
+          "redZone": {
+            "conv": 41,
+            "att": 57,
+            "pct": 71.9,
+            "rank": 32
+          },
+          "third": {
+            "conv": 87,
+            "att": 180,
+            "pct": 48.3,
+            "rank": 32
+          },
+          "fourth": {
+            "conv": 7,
+            "att": 16,
+            "pct": 43.8,
+            "rank": 9
+          }
+        }
+      },
       "srs": {
         "sos": 0.4,
         "srs": -4.1,

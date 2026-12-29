@@ -373,6 +373,22 @@ def srs_api():
     return _srs_api
 
 
+_manifesto_api = None
+
+
+def manifesto_api():
+    """Load api/manifesto.py and serve its read_season/write_value, so local dev
+    reads and writes the same Supabase manifesto_overrides rows as production."""
+    global _manifesto_api
+    if _manifesto_api is None:
+        import importlib.util
+        path = os.path.join(DATA_DIR, "api", "manifesto.py")
+        spec = importlib.util.spec_from_file_location("manifesto_api", path)
+        _manifesto_api = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_manifesto_api)
+    return _manifesto_api
+
+
 _tempest_api = None
 
 
@@ -1742,6 +1758,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json_response(*power_rankings_api().read_deck(self.headers.get("X-User-Id")))
             except Exception as e:
                 self._json_response(500, {"error": str(e)})
+        elif self.path.split("?")[0] == "/api/manifesto":
+            try:
+                query = self.path.split("?", 1)[1] if "?" in self.path else ""
+                self._json_response(*manifesto_api().read_season(query))
+            except Exception as e:
+                self._json_response(500, {"error": str(e)})
         elif self.path.split("?")[0] == "/api/srs":
             try:
                 self._json_response(*srs_api().read_all())
@@ -2432,6 +2454,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif self.path.split("?")[0] == "/football/playoff-manifesto":
             self.path = "/views/football/playoff-manifesto.html"
             super().do_GET()
+        # Query string tolerated: the page keeps its round and conference in ?round=&conf=.
+        elif self.path.split("?")[0] == "/football/playoff-matchups":
+            self.path = "/views/football/playoff-matchups.html"
+            super().do_GET()
         # Baker's Oven — live draft companion. /football/bakers-oven is the
         # account's saved-league list; /{leagueId} is that league's draft and
         # team picker; /{leagueId}/{rosterId} is that team's big board. Only
@@ -2764,7 +2790,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
 
     def do_PUT(self):
-        if self.path.split("?")[0] == "/api/srs":
+        if self.path.split("?")[0] == "/api/manifesto":
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                body = json.loads(self.rfile.read(length)) if length else {}
+            except Exception:
+                self._json_response(400, {"error": "Body must be JSON"})
+                return
+            try:
+                self._json_response(*manifesto_api().write_value(self.headers.get("X-User-Id"), body))
+            except Exception as e:
+                self._json_response(500, {"error": str(e)})
+        elif self.path.split("?")[0] == "/api/srs":
             try:
                 length = int(self.headers.get("Content-Length", 0))
                 body = json.loads(self.rfile.read(length)) if length else {}

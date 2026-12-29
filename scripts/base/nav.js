@@ -54,6 +54,9 @@ const NAV_SECTIONS = [
       // The postseason notebook: Baker's Buns' template, cut to the teams
       // still alive. Leads the section from Week 17 through the Super Bowl.
       { label: 'Playoff Manifesto', href: '/football/playoff-manifesto', emoji: '📜' },
+      // This round's games side against side, seeded off the current standings
+      // until the bracket is set.
+      { label: 'Playoff Matchups', href: '/football/playoff-matchups', emoji: '🆚' },
       // Points by quarter, scored and allowed, one team's games stacked.
       { label: 'Quarter Splits', href: '/football/team-stats/quarter-splits', emoji: '⏱️' },
       // The week's matchups set side against side on Quarter Splits' Net:

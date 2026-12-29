@@ -91,26 +91,12 @@
        other. Reads the same teams array the table does — see the file header
        for why the y axis stays in composite score. -->
   <script src="/scripts/primary/bun-charts.js"></script>
-  <!-- The five markets the model can be argued with, de-vigged and ranked, and
-       the one-team radar that plots all five at once. -->
+  <!-- The markets the model can be argued with, de-vigged and ranked. -->
   <script src="/scripts/primary/bun-markets.js"></script>
-  <script src="/scripts/primary/bun-radar.js"></script>
   <script>initPage();</script>
 
   <div class="masters-content">
     <h2>📜 Playoff Manifesto</h2>
-
-    <!-- Who is left, how current the stats are, and the preseason page this
-         one was forked from. How the score is built is under Sources. -->
-    <p class="bun-section-note"><span id="pm-asof">Loading the field&hellip;</span>
-      &middot; <a href="#sources">How it&rsquo;s scored</a>
-      &middot; preseason: <a href="/football/bakers-buns">Baker&rsquo;s Buns 2026</a></p>
-
-    <nav class="bun-nav">
-      <a href="#projections">Contenders</a>
-      <a href="#board">The Board</a>
-      <a href="#sources">Sources</a>
-    </nav>
 
     <!-- ================= PROJECTIONS ================= -->
     <section class="bun-section" id="projections">
@@ -133,11 +119,6 @@
           </svg>
         </button>
       </div>
-
-      <!-- What the bar under each Rank number means. Stated once here rather
-           than per row, and built by renderWeightText() from the JSON's own
-           weights so the percentages can never disagree with the bars. -->
-      <p class="comp-legend" id="comp-legend"></p>
 
       <!--
         First-run hint for the team card, modelled on the Scout page's swipe
@@ -299,22 +280,11 @@
     <section class="bun-section" id="board">
       <h3>The Board</h3>
 
-      <!--
-        Two pickers, and they answer different questions. The market row swaps
-        what the model is being argued with while the field stays at thirty-two
-        teams; the team picker drops to one team and shows all five markets at
-        once instead. So the market row belongs to the scatter and is disabled
-        while a team is selected, because a radar already has every market on
-        it. Both are built by the script from the loaded data, so neither can
-        offer a market or a team the page does not actually have.
-      -->
+      <!-- The market the model is argued with; built from the loaded data,
+           so it never offers a market the page does not have. -->
       <div class="board-controls">
         <div class="board-picker" id="board-markets" role="group"
              aria-label="Market to compare the model against"></div>
-        <label class="board-team-pick">
-          <span>Team</span>
-          <select id="board-team"></select>
-        </label>
       </div>
 
       <!-- Below 560px the chart goes portrait and compact rather than
@@ -328,17 +298,6 @@
 
       <div id="board-reads"></div>
 
-      <!-- The one-team view. Hidden until a team is picked, and the scatter
-           above is hidden while it is up — they answer the same question at
-           two different scopes, and showing both invites reading one as a
-           detail of the other. -->
-      <div id="board-radar" hidden>
-        <p class="bun-section-note" id="radar-note"></p>
-        <div class="board-wrap" id="radar-chart-wrap">
-          <div class="board-chart" id="radar-chart"></div>
-        </div>
-        <div id="radar-reads"></div>
-      </div>
     </section>
 
     <!-- ================= SOURCES ================= -->
@@ -370,6 +329,11 @@
           <a href="/odds">DraftKings, FanDuel &amp; theScore &mdash; futures</a>
           <span class="link-src">Feeds The Board; the Div, Conf and SB columns are hidden for now</span>
           <p>Division, conference and Super Bowl winner prices from <code>data/outrights.json</code>, de-vigged across each market&rsquo;s whole field and averaged over the books that quote them. Only as current as the last import: re-run the outright parsers to move them.</p>
+        </li>
+        <li>
+          <span class="link-title">Admin edits</span>
+          <span class="link-src">Override any raw value</span>
+          <p>An admin can set a team&rsquo;s raw value for any metric from the Inputs table on its card. The edit stands over the built value until it is reverted, a rebuild does not undo it, and the whole league is re-scored from it: every z-score, rank and composite moves, because each is measured against all 32 teams. Edited cells carry a blue corner mark.</p>
         </li>
       </ul>
     </section>
@@ -426,9 +390,9 @@
 
     /* The Board's own state, kept apart from the table's because the two share
      * only the field. `market` is which of the five the scatter is drawn
-     * against; `team` is null for the scatter and an abbr for the radar. */
+     * against. */
     var markets = [];
-    var board = { market: 'superBowl', team: null };
+    var board = { market: 'superBowl' };
 
 
     var DIV_ORDER = ['East', 'North', 'South', 'West'];
@@ -715,6 +679,151 @@
       });
     }
 
+    /* ---------- admin edits ----------
+     * An admin can set any team's raw value for any metric from the Inputs
+     * table on its card. The edits live in Supabase (api/manifesto.py, table
+     * manifesto_overrides) rather than in the built JSON, so a rebuild never
+     * wipes them: each one stands over the built value until it is reverted.
+     *
+     * One edit moves the whole league, not one cell: a z-score is measured
+     * against the 32-team mean and spread, so the page re-scores every metric
+     * the way scripts/build_playoff_manifesto.py does (sample stdev, rounded to
+     * one decimal, low-is-good metrics negated), then re-ranks and re-blends.
+     * With no edits at all it puts the built numbers back untouched, so the
+     * published table is exactly the file. */
+    var OVERRIDE_URL = '/api/manifesto';
+    var SEASON = 2026;
+    // The metric key -> its field in `raw`, where the two differ.
+    var RAW_KEY = { oLine: 'oLineRank', coaches: 'coachTier', luck: 'winsAbovePythag' };
+    // Low is good: the same set as INVERTED in the build script.
+    var INVERTED = { oLine: 1, coaches: 1, luck: 1, penalties: 1 };
+    // Whole numbers; everything else is kept to one decimal, as the API does.
+    var INT_METRICS = { oLine: 1, turnovers: 1, coaches: 1 };
+    var SIGNED_METRICS = { ptDiffPlayoff: 1, sos: 1, turnovers: 1, luck: 1 };
+    var PCT_METRICS = { havoc: 1, downs: 1, redZone: 1 };
+
+    var overrides = {};     // abbr -> { metric: value }
+    var overrideMeta = {};  // abbr -> { updated_by, updated_at }
+
+    function rawKey(m) { return RAW_KEY[m] || m; }
+
+    function copy(o) { return JSON.parse(JSON.stringify(o || {})); }
+
+    // The built numbers, kept once so a revert has something to go back to.
+    function snapshotBuilt() {
+      allTeams.forEach(function (t) {
+        var raw = {};
+        COMP.forEach(function (c) { raw[rawKey(c.key)] = t.raw[rawKey(c.key)]; });
+        t.built = { raw: raw, z: copy(t.z), rank: copy(t.rank), score: t.score };
+      });
+    }
+
+    function fmtMetric(m, v) {
+      if (v == null) return '';
+      if (m === 'oLine') return '#' + v;
+      if (m === 'coaches') return 'Tier ' + v;
+      var s = INT_METRICS[m] ? String(v) : Number(v).toFixed(1);
+      if (SIGNED_METRICS[m] && v > 0) s = '+' + s;
+      return s + (PCT_METRICS[m] ? '%' : '');
+    }
+
+    function round1(x) { return Math.round(x * 10) / 10; }
+
+    function applyOverrides() {
+      var any = false;
+      allTeams.forEach(function (t) {
+        var o = overrides[t.abbr] || {};
+        t.edited = {};
+        COMP.forEach(function (c) {
+          var k = rawKey(c.key);
+          if (o[c.key] != null) {
+            t.raw[k] = o[c.key];
+            t.edited[c.key] = true;
+            any = true;
+          } else {
+            t.raw[k] = t.built.raw[k];
+          }
+        });
+      });
+
+      if (!any) {
+        allTeams.forEach(function (t) {
+          t.z = copy(t.built.z);
+          t.rank = copy(t.built.rank);
+          t.score = t.built.score;
+        });
+        return;
+      }
+
+      COMP.forEach(function (c) {
+        var k = rawKey(c.key), sign = INVERTED[c.key] ? -1 : 1;
+        var vals = allTeams.map(function (t) { return t.raw[k]; })
+          .filter(function (v) { return v != null; });
+        var n = vals.length;
+        var mean = vals.reduce(function (a, v) { return a + v; }, 0) / (n || 1);
+        var sd = n > 1 ? Math.sqrt(vals.reduce(function (a, v) {
+          return a + (v - mean) * (v - mean);
+        }, 0) / (n - 1)) : 0;
+        sd = sd || 1;
+        allTeams.forEach(function (t) {
+          var v = t.raw[k];
+          t.z[c.key] = v == null ? null : round1(sign * (v - mean) / sd);
+          // Ties share the better rank, as the build script ranks them.
+          t.rank[c.key] = v == null ? null : 1 + vals.filter(function (x) {
+            return sign > 0 ? x > v : x < v;
+          }).length;
+        });
+      });
+      allTeams.forEach(function (t) {
+        var sum = 0;
+        COMP.forEach(function (c) { sum += (baseWeights[c.key] || 0) * (t.z[c.key] || 0); });
+        t.score = Math.round(sum * 100) / 100;
+      });
+    }
+
+    // Everything downstream of a z-score, redrawn; the open card in place.
+    function rescore() {
+      applyOverrides();
+      computeHeat();
+      computeComposition();
+      computeStandouts();
+      render();
+      drawBoard();
+      if (modal.open && cardTeam) {
+        var top = modalBody.scrollTop;
+        modalBody.innerHTML = cardHtml(cardTeam);
+        modalBody.scrollTop = top;
+      }
+    }
+
+    function saveOverride(t, metric, value, row) {
+      var user = typeof getUser === 'function' ? getUser() : null;
+      var status = row.querySelector('.tc-edit-status');
+      row.querySelectorAll('button, input').forEach(function (el) { el.disabled = true; });
+      if (status) status.textContent = 'Saving…';
+      fetch(OVERRIDE_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-User-Id': user ? user.user_id : '' },
+        body: JSON.stringify({ season: SEASON, team: t.abbr, metric: metric, value: value })
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (b) {
+            if (!r.ok) throw new Error(b.error || 'HTTP ' + r.status);
+            return b;
+          });
+        })
+        .then(function (b) {
+          if (b.data && Object.keys(b.data).length) overrides[t.abbr] = b.data;
+          else delete overrides[t.abbr];
+          overrideMeta[t.abbr] = { updated_by: b.updated_by, updated_at: b.updated_at };
+          rescore();
+        })
+        .catch(function (e) {
+          row.querySelectorAll('button, input').forEach(function (el) { el.disabled = false; });
+          if (status) status.textContent = e.message;
+        });
+    }
+
     // Like computeHeat(), scaled over the whole 32-team field and never the
     // filtered view, so a team's bar is the same length in its division as it
     // is in the full table. The scale is the widest one-sided stack in the
@@ -770,10 +879,12 @@
     // the columns are actually sorted and heat-mapped on.
     // The cell carries the wash (the SRS page's tinted cells) and the number
     // its heat colour, so the class and --heat go on the <td> as well.
-    function zCell(key, z) {
-      if (z == null) return '<td class="z-cell"></td>';
+    // An admin-edited value is flagged with a corner mark and a title.
+    function zCell(key, z, edited) {
+      var mark = edited ? ' is-edited" title="Edited by an admin' : '';
+      if (z == null) return '<td class="z-cell' + mark + '"></td>';
       var cls = z > 0.05 ? 'pos' : (z < -0.05 ? 'neg' : 'flat');
-      return '<td class="z-cell ' + cls + '" style="--heat:' + heat(z, key) + '">' +
+      return '<td class="z-cell ' + cls + mark + '" style="--heat:' + heat(z, key) + '">' +
         fmtZ(z, key) + '</td>';
     }
 
@@ -889,7 +1000,9 @@
       { key: 'ptDiffPlayoff', label: 'Pt diff vs playoff teams', hi: 'best', lo: 'worst',
         value: function (t) { return t.raw.ptDiffPlayoff; },
         fmt: function (t) { return signed(t.raw.ptDiffPlayoff, 1) + '/g'; } },
+      // Preseason until an end-of-season PFF rank has been entered for the team.
       { key: 'oline', label: 'Offensive line', hi: 'best', lo: 'worst',
+        preseason: function (t) { return !t.raw.oLineEnd; },
         rank: function (t) { return t.raw.oLineRank; },
         fmt: function (t) { return 'PFF #' + t.raw.oLineRank; } },
       { key: 'havoc', label: 'Havoc rate', hi: 'highest', lo: 'lowest',
@@ -901,13 +1014,22 @@
       { key: 'redZone', label: 'Red zone', hi: 'best', lo: 'worst',
         value: function (t) { return t.raw.redZone; },
         fmt: function (t) { return t.raw.redZone.toFixed(1) + '% TD'; } },
+      // Allowed by the defense: fewest is the good end, so negated.
+      { key: 'rzDef', label: 'Red zone defense', hi: 'best', lo: 'worst',
+        value: function (t) { var x = effPct(t, 'def', 'redZone'); return x == null ? null : -x; },
+        fmt: function (t) { return effPct(t, 'def', 'redZone').toFixed(1) + '% TD allowed'; } },
+      { key: 'downsDef', label: '3rd & 4th down defense', hi: 'best', lo: 'worst',
+        value: function (t) { var x = defDowns(t); return x == null ? null : -x; },
+        fmt: function (t) { return defDowns(t).toFixed(1) + '% allowed'; } },
       { key: 'sos', label: 'Schedule', hi: 'hardest', lo: 'easiest',
         value: function (t) { return t.raw.sos; },
         fmt: function (t) { return signed(t.raw.sos, 1); } },
       { key: 'turnovers', label: 'Turnover margin', hi: 'best', lo: 'worst',
         value: function (t) { return t.raw.turnovers; },
         fmt: function (t) { return signed(t.raw.turnovers); } },
+      // Action Network's tier is a preseason ranking.
       { key: 'coaches', label: 'Coaching staff', hi: 'best', lo: 'worst',
+        preseason: function () { return true; },
         rank: function (t) { return t.raw.coachTier; },
         fmt: function (t) { return 'Tier ' + t.raw.coachTier; } },
       // Fewest is the good end, so the value is negated and the adjectives
@@ -919,6 +1041,18 @@
         value: function (t) { return (t.srs || {}).srs; },
         fmt: function (t) { return signed(t.srs.srs, 1); } }
     ];
+
+    function effPct(t, side, k) {
+      var x = t.eff && t.eff[side][k];
+      return x ? x.pct : null;
+    }
+
+    function defDowns(t) {
+      var d = t.eff && t.eff.def;
+      if (!d) return null;
+      var att = d.third.att + d.fourth.att;
+      return att ? 100 * (d.third.conv + d.fourth.conv) / att : null;
+    }
 
     var standoutScores = {};   // key -> { ABBR: score }, higher is nearer 1st
 
@@ -995,6 +1129,7 @@
 
     function standoutNotes(t) {
       var out = STANDOUTS.map(function (d) {
+        if (d.preseason && d.preseason(t)) return '';
         var at = placeIn(standoutScores[d.key] || {}, t.abbr);
         if (!at) return '';
         // Written from the end the team is on, so the adjective and the number
@@ -1072,34 +1207,6 @@
       return '<li class="tc-luck ' + luckClass(v) + '">' + esc(verdict) + '</li>';
     }
 
-    /* Two derived reads about the staff, filed as notes rather than as a line
-     * in the Coaches block: the block already prints every tenure year, and
-     * what this says is the thing you would otherwise have to read all three
-     * of them to notice. Only the unanimous cases get a note. A staff that
-     * turned over in part is the ordinary state of the league — 17 teams this
-     * season — and labelling it would be labelling nothing.
-     *
-     * `since` is compared against the season rather than the printed year so
-     * this stays in step with coachLine(): year 1 is a coach hired for this
-     * season, so all-new is every `since` at the season and all-returning is
-     * every `since` before it. A staff missing a role is left alone; two of
-     * three agreeing is not a reading about all three. */
-    function staffNote(t) {
-      if (!coaches) return '';
-      var staff = (coaches.teams || {})[t.abbr];
-      if (!staff) return '';
-
-      var crew = [staff.hc, staff.oc, staff.dc];
-      if (crew.some(function (c) { return !c || c.since == null; })) return '';
-
-      var isNew = crew.every(function (c) { return c.since >= coaches.season; });
-      var isBack = crew.every(function (c) { return c.since < coaches.season; });
-      if (!isNew && !isBack) return '';
-
-      return '<li class="tc-staff">' +
-        (isNew ? 'New Coaching Staff' : 'Returning Coaching Staff') + '</li>';
-    }
-
     /* Whether this reader can file a note — anyone signed in can. Whether they
      * can change one that already exists is per note and belongs to the bullet,
      * so canEditNote() in bun-notes.js answers that. The store has to have
@@ -1126,15 +1233,18 @@
     // a filed note is read in, and would otherwise have to be written by hand
     // into the note itself.
     function notesInner(t) {
+      // Preseason reads stay out of the playoff card: a note filed against the
+      // preseason, the all-new/all-returning staff call, and (in
+      // standoutNotes) the standouts built on preseason inputs.
       var body = bunNotesLoaded()
-        ? bunNotesFor(t.abbr).map(bunNoteBullet).join('')
+        ? bunNotesFor(t.abbr).filter(function (n) { return n.week !== 'pre'; })
+            .map(bunNoteBullet).join('')
         : fallbackNotes(t);
 
       var luck = luckNote(t.pythag);
-      var staff = staffNote(t);
-      // Standouts last of the three derived groups: luck and the staff are
-      // verdicts about the team, and this is the evidence file under them.
-      var lead = luck + staff + standoutNotes(t);
+      // Standouts after luck: luck is a verdict about the team, and this is the
+      // evidence file under it.
+      var lead = luck + standoutNotes(t);
       body = (lead || body) ? '<ul class="tc-notes">' + lead + body + '</ul>' : '';
 
       // Deliberately outside that test: cardBlock() drops a block with nothing
@@ -1232,23 +1342,58 @@
         part('DSRS', 'dsrs') + part('SoS', 'sos') + '</ul>';
     }
 
-    /* Every starting QB this defense has met, a game to a line, with his rank
-     * — the schedule read through the one position that decides January. The
-     * summary line is the average rank of the ones who qualified. */
+    /* Every starting QB this defense has met, a game to a row, with his rank
+     * and how the game went — the schedule read through the one position that
+     * decides January. The summary line is the average rank of the ones who
+     * qualified. */
     function qbsFacedInner(t) {
       var list = t.qbsFaced || [];
       if (!list.length) return '';
       var ranked = list.filter(function (q) { return q.rank; });
       var avg = ranked.length
         ? ranked.reduce(function (s, q) { return s + q.rank; }, 0) / ranked.length : null;
+      var cls = { W: 'pos', L: 'neg', T: 'flat' };
       return (avg == null ? '' : '<p class="tc-coach-tier">Average QB rank ' +
           avg.toFixed(1) + ' <span class="tc-coach-tier-name">' + ranked.length +
           ' of ' + list.length + ' ranked</span></p>') +
-        '<ul class="tc-coaches">' + list.map(function (q) {
-          return '<li><span class="tc-role">W' + q.week + '</span> ' + esc(q.name) +
-            ' <span class="tc-coach-prev">' + esc(q.opp) +
-            (q.rank ? ' · #' + q.rank : ' · unranked') + '</span></li>';
-        }).join('') + '</ul>';
+        '<table class="tc-raw tc-qbf"><thead><tr>' +
+          '<th scope="col">Wk</th><th scope="col">Opp</th><th scope="col">QB</th>' +
+          '<th scope="col">Result</th><th scope="col">PF</th><th scope="col">PA</th>' +
+          '<th scope="col">Diff</th></tr></thead><tbody>' +
+        list.map(function (q) {
+          var has = q.result != null;
+          return '<tr><th scope="row">' + q.week + '</th>' +
+            '<td>' + esc(q.opp) + '</td>' +
+            '<td>' + esc(q.name) + ' <span class="tc-coach-prev">' +
+              (q.rank ? '#' + q.rank : 'unr.') + '</span></td>' +
+            '<td class="z-val ' + (has ? cls[q.result] : 'flat') + '">' + (has ? q.result : '&mdash;') + '</td>' +
+            '<td>' + (has ? q.pf : '') + '</td>' +
+            '<td>' + (has ? q.pa : '') + '</td>' +
+            '<td class="z-val ' + (has ? cls[q.result] : 'flat') + '">' + (has ? signed(q.diff) : '') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+
+    /* Red zone, 3rd and 4th down, for the offense and allowed by the defense.
+     * The rank is the league's, 1 being best from that side of the ball:
+     * converting the most on offense, allowing the fewest on defense. */
+    var EFF_ROWS = [['redZone', 'Red zone', 'TD %'], ['third', '3rd down', 'conv %'],
+                    ['fourth', '4th down', 'conv %']];
+
+    function effInner(t) {
+      var e = t.eff;
+      if (!e) return '';
+      function cell(x) {
+        if (!x || x.pct == null) return '<td><span class="muted">&mdash;</span></td>';
+        return '<td>' + x.pct.toFixed(1) + '%' +
+          ' <span class="tc-coach-prev">' + x.conv + '/' + x.att +
+          (x.rank ? ' · ' + ordinal(x.rank) : '') + '</span></td>';
+      }
+      return '<table class="tc-raw tc-eff"><thead><tr><th scope="col"></th>' +
+        '<th scope="col">Offense</th><th scope="col">Defense</th></tr></thead><tbody>' +
+        EFF_ROWS.map(function (r) {
+          return '<tr><th scope="row">' + r[1] + '<span class="tc-raw-unit">' + r[2] +
+            '</span></th>' + cell(e.off[r[0]]) + cell(e.def[r[0]]) + '</tr>';
+        }).join('') + '</tbody></table>';
     }
 
     // The offense's most-targeted receivers inside the 20.
@@ -1276,26 +1421,90 @@
      * Last block in the card on purpose: it is the appendix to the notes above
      * it, not the headline. */
 
-    function rawRow(label, unit, raw, valHtml) {
-      return '<tr><th scope="row">' + esc(label) +
-        '<span class="tc-raw-unit">' + esc(unit) + '</span></th>' +
-        '<td class="tc-raw-val">' + esc(raw) + '</td>' +
+    function rawRow(c, t, raw, valHtml) {
+      var edited = t.edited && t.edited[c.key];
+      var editBtn = canEditRaw()
+        ? ' <button type="button" class="tc-raw-edit" data-raw-edit="' + c.key + '" ' +
+          'title="Edit ' + esc(c.full) + '" aria-label="Edit ' + esc(c.full) + '">' + PENCIL + '</button>'
+        : '';
+      return '<tr data-metric="' + c.key + '"><th scope="row">' + esc(c.full) +
+        '<span class="tc-raw-unit">' + esc(c.unit) + '</span></th>' +
+        '<td class="tc-raw-val">' + esc(raw) +
+          (edited ? ' <span class="tc-raw-tag" title="Built value: ' +
+            esc(fmtMetric(c.key, t.built.raw[rawKey(c.key)])) + '">edited</span>' : '') +
+          editBtn + '</td>' +
         '<td class="tc-raw-z">' + valHtml + '</td></tr>';
     }
 
+    var PENCIL = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 20h9"></path>' +
+      '<path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path></svg>';
+
+    function canEditRaw() {
+      return typeof isAdmin === 'function' && isAdmin();
+    }
+
     // One row per metric, in COMP's order, with the league rank beside the
-    // raw number and the z the column is heat-mapped on.
+    // raw number and the z the column is heat-mapped on. An edited value is
+    // shown bare: the counts behind a built one (100/197) no longer add up to it.
     function rawInner(t) {
       var r = t.raw || {};
+      var meta = overrideMeta[t.abbr];
+      var who = meta && meta.updated_by && t.edited && Object.keys(t.edited).length
+        ? '<p class="tc-raw-who">Last edited by ' + esc(meta.updated_by) +
+          (meta.updated_at ? ' · ' + esc(new Date(meta.updated_at).toLocaleDateString(undefined,
+            { day: 'numeric', month: 'short' })) : '') + '</p>'
+        : '';
       return '<table class="tc-raw">' +
         '<thead><tr><th scope="col">Input</th><th scope="col">Raw</th>' +
         '<th scope="col">z</th></tr></thead><tbody>' +
         COMP.map(function (c) {
           var rank = (t.rank || {})[c.key];
-          return rawRow(c.full, c.unit,
-            c.raw(r) + (rank ? ' · ' + ordinal(rank) : ''), fmtZ(t.z[c.key], c.key));
+          var edited = t.edited && t.edited[c.key];
+          var text = edited ? fmtMetric(c.key, r[rawKey(c.key)]) : c.raw(r);
+          return rawRow(c, t, text + (rank ? ' · ' + ordinal(rank) : ''), fmtZ(t.z[c.key], c.key));
         }).join('') +
-        '</tbody></table>';
+        '</tbody></table>' + who;
+    }
+
+    /* The inline editor: the raw cell becomes a number field with Save,
+     * Cancel and, on an edited value, Revert to the built one. Enter saves,
+     * Escape cancels (and does not close the card). */
+    function openRawEditor(row, t, metric) {
+      var cell = row.querySelector('.tc-raw-val');
+      var v = t.raw[rawKey(metric)];
+      var edited = t.edited && t.edited[metric];
+      var built = t.built.raw[rawKey(metric)];
+      cell.innerHTML =
+        '<span class="tc-edit">' +
+          '<input type="number" class="tc-edit-input" step="' + (INT_METRICS[metric] ? '1' : '0.1') + '"' +
+            ' value="' + (v == null ? '' : v) + '" aria-label="New value">' +
+          '<button type="button" class="tc-edit-btn is-primary" data-raw-save>Save</button>' +
+          '<button type="button" class="tc-edit-btn" data-raw-cancel>Cancel</button>' +
+          (edited ? '<button type="button" class="tc-edit-btn" data-raw-revert ' +
+            'title="Back to the built value, ' + esc(fmtMetric(metric, built)) + '">Revert</button>' : '') +
+        '</span>' +
+        '<span class="tc-edit-status" role="status">' +
+          (edited ? 'built: ' + esc(fmtMetric(metric, built)) : '') + '</span>';
+      var input = cell.querySelector('input');
+      input.focus();
+      input.select();
+    }
+
+    function rawEditTarget(e) {
+      var row = e.target.closest('.tc-raw tr[data-metric]');
+      return row && cardTeam ? { row: row, metric: row.dataset.metric, t: cardTeam } : null;
+    }
+
+    function submitRaw(x) {
+      var input = x.row.querySelector('.tc-edit-input');
+      var status = x.row.querySelector('.tc-edit-status');
+      var str = input.value.trim();
+      var v = str === '' ? NaN : Number(str);
+      if (!isFinite(v)) { status.textContent = 'Enter a number'; return; }
+      if (INT_METRICS[x.metric] && v !== Math.round(v)) { status.textContent = 'Whole numbers only'; return; }
+      saveOverride(x.t, x.metric, v, x.row);
     }
 
     /* The views a card can show, beside the team's name: the notes it opens on,
@@ -1349,17 +1558,23 @@
        * collapses to one column — the stack is indistinguishable from four
        * loose blocks. The playoff/division prices are omitted here: they are
        * already columns in the table above. */
+      /* QBs faced leads, full width over the grid, because it is a seven-column
+       * table and half the card cannot hold it. Then SRS, efficiency, red zone
+       * targets and notes down the first column, and the rest — coaches, the
+       * schedule read, the line — down the second. On a phone the two columns
+       * stack, so the order reads straight down. */
+      var lead = cardBlock('QBs faced', 'is-qbf', qbsFacedInner(t));
       var body =
         '<div class="tc-col">' +
-          cardBlock('Coach & QB', 'is-coach', coachesInner(t)) +
+          cardBlock('SRS', 'is-srs', srsInner(t)) +
+          cardBlock('Efficiency', 'is-eff', effInner(t)) +
+          cardBlock('Red zone targets', 'is-rz', rzInner(t)) +
           cardBlock('Notes', 'is-note', notesInner(t)) +
-          cardBlock('SRS', 'is-coach', srsInner(t)) +
-          cardBlock('Red zone targets', 'is-coach', rzInner(t)) +
-          cardBlock('Schedule', 'is-sched', scheduleInner(t)) +
         '</div>' +
         '<div class="tc-col">' +
+          cardBlock('Coach & QB', 'is-coach', coachesInner(t)) +
+          cardBlock('Schedule', 'is-sched', scheduleInner(t)) +
           cardBlock('Offensive line', 'is-ol', olineInner(t)) +
-          cardBlock('QBs faced', 'is-coach', qbsFacedInner(t)) +
         '</div>';
 
       /* Two views under the one head. The notes are the default and always the
@@ -1367,7 +1582,7 @@
        * tab state to remember and no way to land back on a schedule you were
        * looking at four teams ago. */
       return '<div class="team-card">' + head +
-        '<div class="tc-view is-notes">' +
+        '<div class="tc-view is-notes">' + lead +
           '<div class="tc-grid">' + body + '</div>' +
           /* Full width under the grid and above the inputs, which is where it
            * belongs in the argument: the blocks above say what the team is, the
@@ -1408,7 +1623,9 @@
         'aria-haspopup="dialog">' +
         '<td class="col-team">' + logo(t, 'team-logo') + '</td>' +
         scoreCell(t) +
-        COMP.map(function (c) { return zCell(c.key, t.z[c.key]); }).join('') +
+        COMP.map(function (c) {
+          return zCell(c.key, t.z[c.key], t.edited && t.edited[c.key]);
+        }).join('') +
         (SHOW_MARKET
           ? '<td class="num">' + fmtMkt('division', t) + '</td>' +
             '<td class="num">' + fmtMkt('conference', t) + '</td>' +
@@ -1697,6 +1914,33 @@
      * Everything the note store needs from the page: somewhere for a league
      * note to render, and a way to put a card back after one is written. */
 
+    // The Inputs table's admin editor, delegated for the same reason as the
+    // schedule tabs: the card is rebuilt on every open and every re-score.
+    modalBody.addEventListener('click', function (e) {
+      var x = rawEditTarget(e);
+      if (!x || !canEditRaw()) return;
+      if (e.target.closest('[data-raw-edit]')) openRawEditor(x.row, x.t, x.metric);
+      else if (e.target.closest('[data-raw-save]')) submitRaw(x);
+      else if (e.target.closest('[data-raw-revert]')) saveOverride(x.t, x.metric, null, x.row);
+      else if (e.target.closest('[data-raw-cancel]')) {
+        var top = modalBody.scrollTop;
+        modalBody.innerHTML = cardHtml(x.t);
+        modalBody.scrollTop = top;
+      }
+    });
+
+    modalBody.addEventListener('keydown', function (e) {
+      if (!e.target.classList || !e.target.classList.contains('tc-edit-input')) return;
+      var x = rawEditTarget(e);
+      if (!x) return;
+      if (e.key === 'Enter') { e.preventDefault(); submitRaw(x); }
+      else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        x.row.querySelector('[data-raw-cancel]').click();
+      }
+    });
+
     var reopenRow = null;
 
     // Two modal dialogs stacked would leave the card's backdrop over the form,
@@ -1873,9 +2117,6 @@
       renderWeightText();
       computeComposition();
       render();
-      // drawBoard rather than renderBoard: the radar's dashed ring is the
-      // model's percentile, so a re-weight moves it exactly as it moves the
-      // scatter's fit, and whichever of the two is up has to be the one redrawn.
       drawBoard();
     }
 
@@ -1928,52 +2169,14 @@
      * seed and everyone below it is alive but on the outside; once the seeds
      * are set the field is exactly seven a side and there is no line to draw. */
 
-    // "18 teams alive · updated 28 Dec". The date is the build script's run,
-    // which is the moment the field on this page was last true.
-    function renderAsOf() {
-      var el = document.getElementById('pm-asof');
-      if (!el) return;
-      var when = doc.asOf ? new Date(doc.asOf) : null;
-      el.textContent = teams.length + (teams.length === 1 ? ' team' : ' teams') + ' alive' +
-        (doc.statsThroughWeek ? ' · stats through Week ' + doc.statsThroughWeek : '') +
-        (when && !isNaN(when) ? ' · updated ' + when.toLocaleDateString(undefined,
-          { day: 'numeric', month: 'short' }) : '');
-    }
-
     /* ---------- the board ---------- */
 
     function marketBy(key) {
       return markets.filter(function (m) { return m.key === key; })[0] || null;
     }
 
-    /* Every path that can change what The Board shows goes through here, so
-     * the scatter and the radar can never both be up and the market row can
-     * never disagree with what is drawn. */
+    // Every path that can change what The Board shows goes through here.
     function drawBoard() {
-      var scatter = document.getElementById('board-chart-wrap');
-      var axisNote = document.getElementById('board-axis-note');
-      var reads = document.getElementById('board-reads');
-      var note = document.getElementById('board-note');
-      var radar = document.getElementById('board-radar');
-      var picker = document.getElementById('board-markets');
-      var onTeam = !!board.team;
-
-      [scatter, reads, note].forEach(function (n) { if (n) n.hidden = onTeam; });
-      if (axisNote && onTeam) axisNote.hidden = true;
-      if (radar) radar.hidden = !onTeam;
-
-      // A radar already carries all five, so the market row has nothing left
-      // to choose while one is up.
-      if (picker) {
-        picker.querySelectorAll('.proj-toggle').forEach(function (b) { b.disabled = onTeam; });
-        picker.classList.toggle('is-off', onTeam);
-      }
-
-      if (onTeam) {
-        var t = teams.filter(function (x) { return x.abbr === board.team; })[0];
-        if (t) renderTeamRadar(t, markets, teams, scoreOf);
-        return;
-      }
       renderBoard(teams, matchesFilters, scoreOf, marketBy(board.market));
     }
 
@@ -2006,31 +2209,6 @@
       });
     }
 
-    /* The team picker is a select rather than thirty-two more chips: the
-     * conference and division rows above it are a multi-select over a small
-     * set, this is a single choice out of thirty-two, and a chip row that long
-     * would be the largest control on the page. */
-    function buildTeamPicker() {
-      var sel = document.getElementById('board-team');
-      if (!sel) return;
-      var byConf = {};
-      teams.forEach(function (t) { (byConf[t.conf] = byConf[t.conf] || []).push(t); });
-      sel.innerHTML = '<option value="">All teams</option>' +
-        Object.keys(byConf).sort().map(function (c) {
-          return '<optgroup label="' + esc(c) + '">' +
-            byConf[c].slice().sort(function (a, b) {
-              return a.team.localeCompare(b.team);
-            }).map(function (t) {
-              return '<option value="' + esc(t.abbr) + '">' + esc(t.team) + '</option>';
-            }).join('') + '</optgroup>';
-        }).join('');
-
-      sel.addEventListener('change', function () {
-        board.team = sel.value || null;
-        drawBoard();
-      });
-    }
-
     /* ---------- boot ---------- */
 
     /* The Rank-bar key is built from `weights` rather than from the JSON, which
@@ -2038,16 +2216,6 @@
      * screen. The Methodology page states the same blend the same way, off the
      * same stored weights, so the two cannot disagree. */
     function renderWeightText() {
-      /* The Rank-bar key, in the bar's own stacking order and wearing the same
-       * opacity ramp the segments do, so the swatch a reader matches against is
-       * literally the mark they are matching. */
-      document.getElementById('comp-legend').innerHTML =
-        '<span class="comp-legend-lead">Rank bar</span>' +
-        COMP.map(function (c, i) {
-          var pct = weights[c.key] == null ? '' : ' ' + Math.round(weights[c.key] * 100) + '%';
-          return '<span class="comp-key"><i class="comp-sw step-' + i + '"></i>' +
-            esc(c.label) + pct + '</span>';
-        }).join('');
 
       // The flag by the heading is the one that has to be visible without
       // reading anything, because it is what says the Rank column is no longer
@@ -2079,9 +2247,11 @@
       // Same swallow-your-own-failure contract as the coaching staffs: one
       // block of a card, so a file that never arrives costs that block and
       // nothing else.
-      // Was the 2025 regression worksheet; its slot is kept so the indexes
-      // below stay where they were.
-      Promise.resolve(null),
+      // The admin edits. Unreachable, or the table not created yet, reads as
+      // no edits: the page is the built file.
+      fetch(OVERRIDE_URL + '?season=' + SEASON, { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; }),
     ])
       .then(function (res) {
         var d = res[0];
@@ -2117,16 +2287,21 @@
         orderMetrics();
         buildMetricHeads();
 
+        snapshotBuilt();
+        if (res[4]) {
+          overrides = res[4].overrides || {};
+          overrideMeta = res[4].meta || {};
+        }
+        applyOverrides();
+
         renderWeightText();
         computeHeat();
         computeComposition();
-        renderAsOf();
         // Ranks the whole field on every metric the cards can call a team
         // extreme in. Whole-field, so it belongs beside the other two passes
         // that read all 32 teams rather than inside the card that shows one.
         computeStandouts();
         buildMarketPicker();
-        buildTeamPicker();
         measurePinTop();
         render();
         // The Board reads the same array the table just rendered. It is drawn

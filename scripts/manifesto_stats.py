@@ -16,6 +16,8 @@ Per team, offense unless it says otherwise:
                               to run; punts and field goals are not attempts
   rz_trips / rz_tds           drives that ran a play from the opponent's 20 or
                               closer, and those that ended in a touchdown
+  def_third_*, def_fourth_*,  the same three, allowed: what opponents did
+  def_rz_*                    against this team's defense
   pen_count / pen_yards       accepted penalties against the team, any phase
   games                       game id -> (opponent, points for, points against)
 
@@ -23,8 +25,8 @@ and across the league:
 
   qbs     passer id -> name, team, dropbacks, EPA; the team's starter is the
           one with the most dropbacks for it
-  faced   defense -> [(week, opponent, passer id)] — the opposing passer with
-          the most dropbacks in each game
+  faced   defense -> [(week, opponent, passer id, game id)] — the opposing
+          passer with the most dropbacks in each game
   rz_targets  offense -> receiver id -> {name, targets, tds} inside the 20
 """
 import collections
@@ -62,13 +64,15 @@ def tally(blob):
         if t not in teams:
             teams[t] = dict(dropbacks=0, pressures=0, takeaways=0, giveaways=0,
                             third_conv=0, third_att=0, fourth_conv=0, fourth_att=0,
-                            rz_trips=0, rz_tds=0, pen_count=0, pen_yards=0, games={})
+                            rz_trips=0, rz_tds=0, pen_count=0, pen_yards=0,
+                            def_third_conv=0, def_third_att=0, def_fourth_conv=0,
+                            def_fourth_att=0, def_rz_trips=0, def_rz_tds=0, games={})
         return teams[t]
 
     qbs = {}
     game_qb = collections.defaultdict(collections.Counter)   # (game, offense) -> passer -> dropbacks
     game_meta = {}                                            # game -> (week, home, away)
-    drives = {}                                               # (game, drive) -> [offense, in_rz, td]
+    drives = {}                                               # (game, drive) -> [offense, defense, in_rz, td]
     rz_targets = collections.defaultdict(dict)
     last_week = 0
 
@@ -105,11 +109,12 @@ def tally(blob):
         # 20 or closer. Two-point tries are not drives.
         yl = _num(row.get("yardline_100"))
         if row.get("fixed_drive") and not _flag(row, "two_point_attempt"):
-            d = drives.setdefault((gid, row["fixed_drive"]), [off_abbr, False, False])
+            d = drives.setdefault((gid, row["fixed_drive"]),
+                                  [off_abbr, _abbr(row["defteam"]), False, False])
             if yl is not None and yl <= 20:
-                d[1] = True
-            if row.get("fixed_drive_result") == "Touchdown":
                 d[2] = True
+            if row.get("fixed_drive_result") == "Touchdown":
+                d[3] = True
 
         if _flag(row, "qb_dropback"):
             dfn["dropbacks"] += 1
@@ -135,8 +140,11 @@ def tally(blob):
             if _flag(row, f"{down}_down_converted"):
                 off[f"{down}_conv"] += 1
                 off[f"{down}_att"] += 1
+                dfn[f"def_{down}_conv"] += 1
+                dfn[f"def_{down}_att"] += 1
             elif _flag(row, f"{down}_down_failed"):
                 off[f"{down}_att"] += 1
+                dfn[f"def_{down}_att"] += 1
 
         rid = row.get("receiver_player_id")
         if rid and yl is not None and yl <= 20 and _flag(row, "pass_attempt") \
@@ -146,16 +154,18 @@ def tally(blob):
             r["targets"] += 1
             r["tds"] += _flag(row, "pass_touchdown")
 
-    for offense, in_rz, td in drives.values():
+    for offense, defense, in_rz, td in drives.values():
         if in_rz:
             team(offense)["rz_trips"] += 1
             team(offense)["rz_tds"] += td
+            team(defense)["def_rz_trips"] += 1
+            team(defense)["def_rz_tds"] += td
 
     faced = collections.defaultdict(list)
     for (gid, offense), counts in game_qb.items():
         week, home, away = game_meta[gid]
         defense = home if offense == away else away
-        faced[defense].append((week, offense, counts.most_common(1)[0][0]))
+        faced[defense].append((week, offense, counts.most_common(1)[0][0], gid))
     for lst in faced.values():
         lst.sort()
 

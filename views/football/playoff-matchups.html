@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/app-touch-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dynast-Z">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Playoff Matchups | Dynast-Z</title>
+  <script src="/scripts/base/theme.js"></script>
+  <link rel="stylesheet" href="/styles/base/theme.css">
+  <link rel="stylesheet" href="/styles/base/styles.css">
+  <link rel="stylesheet" href="/styles/base/hub.css">
+  <link rel="stylesheet" href="/styles/components/nfl-pickers.css">
+  <link rel="stylesheet" href="/styles/primary/playoff-matchups.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="masters-body">
+  <div id="header-mount"></div>
+  <div id="nav-drawer-mount"></div>
+  <script src="/scripts/base/auth.js"></script>
+  <script src="/scripts/base/standalone.js"></script>
+  <script src="/scripts/base/nav.js"></script>
+  <script src="/scripts/components/nfl-pickers.js"></script>
+  <script>initPage();</script>
+
+  <div class="masters-content pm-content">
+    <h2>Playoff Matchups</h2>
+
+    <div class="dd-row pm-controls">
+      <div class="pm-seg pm-round" id="pm-round" role="group" aria-label="Playoff round">
+        <button type="button" data-round="wc" aria-pressed="true" title="Wild Card">WC</button>
+        <button type="button" data-round="div" aria-pressed="false" title="Divisional">DIV</button>
+        <button type="button" data-round="conf" aria-pressed="false" title="Conference Championship">CONF</button>
+        <button type="button" data-round="sb" aria-pressed="false" title="Super Bowl">SB</button>
+      </div>
+      <div class="dd" id="dd-game">
+        <button type="button" class="dd-btn" id="f-game" aria-haspopup="true" aria-expanded="false">
+          <span class="dd-value">All matchups</span>
+        </button>
+        <div class="dd-pop dd-menu" id="game-menu" role="menu" aria-label="Matchup" hidden></div>
+      </div>
+    </div>
+
+    <div id="pm-board"><p class="pm-empty">Loading matchups…</p></div>
+  </div>
+
+  <script src="/scripts/primary/playoff-matchups.js"></script>
+</body>
+</html>

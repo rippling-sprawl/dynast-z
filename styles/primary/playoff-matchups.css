@@ -1,0 +1,134 @@
+/* Playoff Matchups — /football/playoff-matchups
+ *
+ * One card per game. Borrows the Standings / SRS chrome — the segmented
+ * control, the bordered surface block, small-caps
+ * column heads, tabular numbers — so it reads as one of the NFL tables. */
+
+/* Heading fills: the section bars (--pm-head) and the label
+ * column between the teams (--pm-mid). In the light theme the stock
+ * surface-2/-3 sit too close to the table's own surface, so they are taken a
+ * step darker there; the dark theme's already stand apart. */
+.pm-content { --pm-head: var(--surface-2); --pm-mid: var(--surface-3); }
+:root[data-theme="light"] .pm-content {
+  --pm-head: color-mix(in srgb, var(--surface-2) 88%, #000);
+  --pm-mid: color-mix(in srgb, var(--surface-3) 92%, #000);
+}
+
+.pm-controls { flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0 12px; }
+.pm-controls .dd-btn { font-size: 11.5px; padding: 3px 8px; gap: 6px; }
+
+/* WC / DIV / CONF / SB: one segmented control, the pressed one lit. */
+.pm-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.pm-seg button {
+  background: var(--surface);
+  border: 0;
+  border-left: 1px solid var(--border);
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.pm-seg button:first-child { border-left: 0; }
+.pm-seg button:hover { color: var(--text-hi); }
+.pm-seg button:focus-visible { outline: none; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.pm-seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
+
+.pm-banner { margin: 0 0 8px; font-size: 12.5px; color: var(--text-3); }
+
+/* ---- the games: two across on a wide screen, one on a phone ---- */
+.pm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+
+.pm-block {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.pm-table { table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; line-height: 1.35; }
+.pm-table col.pm-col-label { width: 76px; }
+.pm-table th, .pm-table td {
+  padding: 5px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  border-bottom: 1px solid var(--border-soft);
+}
+.pm-table td { font-variant-numeric: tabular-nums; color: var(--text-2); }
+.pm-table tbody tr:last-child > * { border-bottom: 0; }
+
+/* Row labels: the column-head type, in a column between the two teams that
+ * splits the game down the middle. */
+.pm-table th.pm-mid {
+  text-align: center;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--text-4);
+  background: var(--pm-mid);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+.pm-table thead th.pm-mid { vertical-align: middle; color: var(--text-5); }
+
+.pm-group-start > * { border-top: 1px solid var(--border); }
+
+/* ---- team heads: the logo fills the cell ---- */
+.pm-table thead th { border-bottom: 1px solid var(--border); }
+.pm-table thead th.pm-team { height: 60px; padding: 0; }
+.pm-logo { display: block; width: 100%; height: 100%; min-height: 60px; object-fit: cover; background-color: black; }
+
+.pm-table td.pm-big { color: var(--text-hi); font-weight: 650; }
+.pm-dim, .pm-table td.pm-dim { color: var(--text-4); font-weight: 400; }
+.pm-table td.pm-margins { font-size: 11px; white-space: normal; color: var(--text-3); }
+.pm-table .is-pos, .pm-table td.pm-big.is-pos { color: var(--good); }
+.pm-table .is-neg, .pm-table td.pm-big.is-neg { color: var(--bad); }
+
+/* League-rank tint: the theme's heat green toward the top of the league, its
+ * --bad red toward the bottom (the stock --heat-bad-fill is orange). --heat
+ * is 0..1, how far toward either end. */
+.pm-table td.pm-heat.is-good {
+  background: color-mix(in oklab, var(--heat-good-fill) calc(var(--heat, 0) * var(--heat-fill-max)), transparent);
+}
+.pm-table td.pm-heat.is-bad {
+  background: color-mix(in oklab, var(--bad) calc(var(--heat, 0) * var(--heat-fill-max)), transparent);
+}
+
+/* ---- lines ---- */
+.pm-line { color: var(--text-2); line-height: 1.55; }
+.pm-k { font-size: 11px; color: var(--text-4); }
+.pm-table td.pm-num { color: var(--text-hi); }
+.pm-table td.pm-num.pm-dim { color: var(--text-4); }
+.pm-table td.pm-num.is-fav { font-weight: 650; }
+.pm-sec-row td { padding: 4px 6px; background: var(--pm-head); }
+.pm-sec { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
+
+/* ---- QBs faced: its own table under each matchup ---- */
+.pm-game { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.pm-table td.pm-log { text-align: left; font-size: 12px; }
+.pm-table td.pm-log.is-po { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.pm-table td.pm-log.is-bye { text-align: center; font-size: 10px; letter-spacing: 0.07em; color: var(--text-5); }
+.pm-table td.pm-log.is-future { color: var(--text-4); }
+/* Fixed slots, so the logo and QB start at the same x on every row. */
+.pm-slots { display: flex; align-items: center; min-width: 0; }
+.pm-res { flex: none; width: 1.3em; font-weight: 650; }
+.pm-score { flex: none; width: 5.2ch; font-variant-numeric: tabular-nums; }
+.r-W { color: var(--good); }
+.r-L { color: var(--bad); }
+.r-T { color: var(--warn); }
+.pm-opp { flex: none; width: 14px; height: 14px; margin-right: 6px; }
+.pm-qb { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-3); }
+.is-future .pm-qb { color: var(--text-4); }
+
+.pm-empty { font-size: 13px; color: var(--text-3); padding: 16px 8px; }
+
+@media (max-width: 420px) {
+  .pm-grid { grid-template-columns: 1fr; }
+  .pm-table { font-size: 12px; }
+  .pm-table col.pm-col-label { width: 66px; }
+}

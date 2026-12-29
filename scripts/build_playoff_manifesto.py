@@ -35,8 +35,11 @@ This writes the one file it reads:
     penalties     accepted penalty yards per game against, inverted.
 
   notes    the card's reads: coach rank, the starting QB's rank (EPA per
-           dropback among QBs with 150+), every QB faced, the top red-zone
-           targets, and SRS / OSRS / DSRS.
+           dropback among QBs with 150+), every QB faced with that game's
+           result and score, the top red-zone targets, SRS / OSRS / DSRS, and
+           efficiency: red zone TD%, 3rd and 4th down conversion %, for the
+           offense and allowed by the defense, each ranked against the league
+           (1 is best: highest for the offense, lowest for the defense).
 
 The play-by-play is nflverse's play_by_play_{season}.csv.gz, re-downloaded on
 every run because the season is still being played; --reuse-pbp takes the
@@ -114,6 +117,8 @@ WEIGHTS = {
     "penalties": 0.05,
 }
 # Metrics where the low number is the good one: z-scored the other way round.
+# Mirrored as INVERTED in views/football/playoff-manifesto.html, which re-scores
+# the league in the browser when an admin edits a raw value (api/manifesto.py).
 INVERTED = {"oLine", "coaches", "luck", "penalties"}
 PYTHAG_EXP = 2.37
 QB_MIN_DROPBACKS = 150
@@ -352,9 +357,23 @@ def build_model(model_rows, rec, srs, pbp, inputs, status):
             q = qbs[sp]
             extra[a]["qb"] = {"name": q["name"], "rank": qb_rank.get(sp),
                               "of": len(ranked), "epa": q["epa"], "dropbacks": q["dropbacks"]}
-        extra[a]["qbsFaced"] = [
-            {"week": wk, "opp": opp, "name": qbs[pid]["name"], "rank": qb_rank.get(pid)}
-            for wk, opp, pid in pbp["faced"].get(a, [])]
+        faced = []
+        for wk, opp, pid, gid in pbp["faced"].get(a, []):
+            row = {"week": wk, "opp": opp, "name": qbs[pid]["name"], "rank": qb_rank.get(pid)}
+            game = s["games"].get(gid)
+            if game:
+                pf, pa = game[1], game[2]
+                row.update(pf=pf, pa=pa, diff=pf - pa,
+                           result="W" if pf > pa else "L" if pf < pa else "T")
+            faced.append(row)
+        extra[a]["qbsFaced"] = faced
+        extra[a]["eff"] = {
+            side: {k: {"conv": s[f"{pre}{n}"], "att": s[f"{pre}{d}"],
+                       "pct": pct(s[f"{pre}{n}"], s[f"{pre}{d}"])}
+                   for k, n, d in (("redZone", "rz_tds", "rz_trips"),
+                                   ("third", "third_conv", "third_att"),
+                                   ("fourth", "fourth_conv", "fourth_att"))}
+            for side, pre in (("off", ""), ("def", "def_"))}
         targets = sorted((pbp["rz_targets"].get(a) or {}).values(),
                          key=lambda x: (-x["targets"], -x["tds"]))
         extra[a]["rzTargets"] = targets[:RZ_TARGETS_SHOWN]
@@ -372,6 +391,15 @@ def build_model(model_rows, rec, srs, pbp, inputs, status):
 
     srs_ranks = {k: ranks({a: srs[a][k] for a in srs}) for k in ("srs", "osrs", "dsrs", "sos")}
 
+    # Efficiency ranks: the offense is best converting the most, the defense
+    # best allowing the fewest.
+    for side in ("off", "def"):
+        for k in ("redZone", "third", "fourth"):
+            r = ranks({a: extra[a]["eff"][side][k]["pct"] for a in extra},
+                      high_is_first=side == "off")
+            for a in extra:
+                extra[a]["eff"][side][k]["rank"] = r[a]
+
     rows = []
     for t in model_rows:
         a = t["abbr"]
@@ -388,6 +416,7 @@ def build_model(model_rows, rec, srs, pbp, inputs, status):
             "qb": extra[a].get("qb"),
             "qbsFaced": extra[a]["qbsFaced"],
             "rzTargets": extra[a]["rzTargets"],
+            "eff": extra[a]["eff"],
             "srs": dict(srs[a], ranks={k: srs_ranks[k][a] for k in srs_ranks}),
             "status": status[a],
         })

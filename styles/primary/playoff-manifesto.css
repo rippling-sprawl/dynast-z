@@ -8,27 +8,6 @@
  *
  * Class names (bun-*, proj-*, tc-*) are kept from the fork, because the shared
  * notes, markets and standings scripts write them. */
-/* --- Section nav (jump links) --- */
-.bun-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 18px;
-}
-
-.bun-nav a {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-3);
-  text-decoration: none;
-  padding: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-}
-
-.bun-nav a:hover { color: var(--text-hi); }
-
 /* --- Section --- */
 .bun-section {
   margin: 28px 0 0;
@@ -93,21 +72,18 @@
 .wt-edit:hover { color: var(--text-hi); }
 .wt-edit:focus-visible { outline: none; border-color: var(--accent); color: var(--accent); }
 
-.bun-section > .bun-section-note,
-.masters-content > .bun-section-note {
+.bun-section > .bun-section-note {
   margin-top: 6px;
   font-size: 13px;
   color: var(--text-3);
 }
 
-.bun-section > .bun-section-note a,
-.masters-content > .bun-section-note a {
+.bun-section > .bun-section-note a {
   color: var(--accent);
   text-decoration: none;
 }
 
-.bun-section > .bun-section-note a:hover,
-.masters-content > .bun-section-note a:hover {
+.bun-section > .bun-section-note a:hover {
   text-decoration: underline;
 }
 
@@ -279,6 +255,9 @@
 }
 
 .bun-links a:hover { text-decoration: underline; }
+
+/* A source with no page to link to. */
+.bun-links > li > .link-title { font-size: 13px; font-weight: 600; color: var(--text-hi); }
 
 .bun-links .link-src {
   display: inline-block;
@@ -528,31 +507,9 @@
 .comp-seg.step-8, .comp-sw.step-8 { opacity: 0.22; }
 .comp-seg.step-9, .comp-sw.step-9 { opacity: 0.17; }
 
-/* --- the key above the table --- */
-.comp-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  margin: 14px 0 10px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-3);
-}
-
-.comp-legend-lead { color: var(--text-2); font-weight: 700; }
-.comp-legend-tail { color: var(--text-4); }
-
-.comp-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-/* Green, because the key describes the shape of a lift; a segment that drags
- * is the same band on the other side of center, which the tail sentence says. */
+/* The swatch beside each input in the weights dialog: the bar's own band. */
 .comp-sw {
+  display: inline-block;
   width: 12px;
   height: 7px;
   border-radius: 1px;
@@ -1023,6 +980,92 @@ body:has(.bn-modal[open]) .tc-modal-scroll { overflow: hidden; }
 .tc-raw tbody tr + tr th,
 .tc-raw tbody tr + tr td { border-top: 1px solid var(--surface); }
 
+/* --- QBs faced and Efficiency ---
+ * Both borrow the Inputs table's look (.tc-raw). QBs faced spans the card above
+ * the grid; its text columns read left-aligned, its numbers right. The result
+ * and differential take the heat colours the z-scores use. */
+.tc-block.is-qbf { margin-bottom: 14px; }
+
+.tc-qbf td:nth-child(2),
+.tc-qbf td:nth-child(3),
+.tc-qbf thead th:nth-child(2),
+.tc-qbf thead th:nth-child(3) { text-align: left; padding-left: 10px; }
+
+.tc-qbf td { font-variant-numeric: tabular-nums; padding-left: 10px; }
+.tc-qbf td:nth-child(4) { font-weight: 700; }
+
+.tc-eff td { font-variant-numeric: tabular-nums; padding-left: 10px; }
+.tc-eff .tc-coach-prev { font-size: 10px; }
+
+/* --- Admin edits ---
+ * The pencil beside each raw value, the inline number field it opens, and the
+ * marks an edited value carries: an "edited" tag on the card, a corner tick on
+ * its table cell. */
+.tc-raw-edit {
+  margin-left: 6px;
+  padding: 1px 3px;
+  vertical-align: -1px;
+  color: var(--text-4);
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.tc-raw-edit:hover, .tc-raw-edit:focus-visible { color: var(--accent); outline: none; }
+
+.tc-raw-tag {
+  margin-left: 4px;
+  padding: 0 5px;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+}
+
+.tc-edit { display: inline-flex; align-items: center; gap: 4px; }
+.tc-edit-input {
+  width: 72px;
+  padding: 2px 5px;
+  font: inherit;
+  font-size: 12px;
+  text-align: right;
+  color: var(--text-hi);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.tc-edit-input:focus { outline: none; border-color: var(--accent); }
+.tc-edit-btn {
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tc-edit-btn:hover { color: var(--text-hi); }
+.tc-edit-btn.is-primary { color: var(--on-accent); background: var(--accent-strong); border-color: var(--accent-strong); }
+.tc-edit-btn:disabled { opacity: 0.5; cursor: default; }
+.tc-edit-status { display: block; margin-top: 2px; font-size: 10px; color: var(--text-4); white-space: normal; }
+
+.tc-raw-who { margin-top: 6px; font-size: 10.5px; color: var(--text-4); }
+
+.z-cell.is-edited { position: relative; }
+.z-cell.is-edited::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-style: solid;
+  border-width: 0 6px 6px 0;
+  border-color: transparent var(--accent) transparent transparent;
+}
+
 /* The 2025 luck call: the first bullet in the notes list. Amber for a team due
  * to regress, blue for one due to bounce back — a direction rather than a
  * grade, which is why it does not use the green-and-orange its Luck cell now
@@ -1056,19 +1099,6 @@ body:has(.bn-modal[open]) .tc-modal-scroll { overflow: hidden; }
 .tc-notes .tc-standout-val {
   color: var(--text-4);
   font-size: 10.5px;
-}
-
-/* The all-new / all-returning staff call, which sits beside the luck note and
- * is deliberately not tinted like it. Luck's color is a direction — hot, cold,
- * even — and a staff in its first year is neither good nor bad, so it takes
- * the purple the Coaches block's heading already uses instead. That is where
- * the reader goes to check it, and it is the one thing on this list that
- * points somewhere else in the card. Two selectors for the same reason the
- * luck rules carry two classes: it has to outrank the plain `.tc-block li`. */
-.tc-notes .tc-staff {
-  color: var(--purple-2);
-  font-size: 10.5px;
-  letter-spacing: 0.3px;
 }
 
 @media (max-width: 600px) {
@@ -1304,7 +1334,7 @@ body:has(.bn-modal[open]) .tc-modal-scroll { overflow: hidden; }
 .board-chart { position: relative; }
 .board-svg { display: block; }
 
-/* bun-charts.js and bun-radar.js write font-family="monospace" on their text,
+/* bun-charts.js writes font-family="monospace" on their text,
  * for the archive; a presentation attribute loses to any rule, so here the
  * charts take the site font. */
 .board-chart svg text { font-family: inherit; }
@@ -1349,88 +1379,7 @@ body:has(.bn-modal[open]) .tc-modal-scroll { overflow: hidden; }
   gap: 6px;
 }
 
-/* A radar already has all five markets on it, so while one is up this row has
-   nothing left to choose. Dimmed rather than hidden: a control that vanishes
-   reads as a bug, one that greys out reads as an explanation. */
-.board-picker.is-off { opacity: 0.35; }
 .board-picker .proj-toggle[disabled] { cursor: not-allowed; }
-
-.board-team-pick {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-3);
-}
-
-.board-team-pick select {
-  padding: 5px 8px;
-  font-size: 11px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border-soft);
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.board-team-pick select:hover { border-color: var(--accent); }
-.board-team-pick select:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
-
-/* --- the one-team radar --- */
-.radar-svg { display: block; margin: 0 auto; }
-.radar-pt { cursor: default; }
-.radar-pt:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
-
-/* The radar's read-out. A table rather than the scatter's two ranked lists:
-   five markets for one team is a row per market, and there is no over/under
-   split to make two columns out of. */
-.radar-table {
-  width: 100%;
-  margin-top: 12px;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-
-.radar-table caption {
-  text-align: left;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-4);
-  padding-bottom: 6px;
-}
-
-.radar-table th {
-  text-align: left;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-4);
-  font-weight: 700;
-  padding: 4px 8px;
-  border-bottom: 1px solid var(--border-soft);
-}
-
-.radar-table td {
-  padding: 6px 8px;
-  color: var(--text-2);
-  border-bottom: 1px solid var(--surface-2);
-}
-
-.radar-table th:not(:first-child),
-.radar-table .radar-num { text-align: right; }
-
-/* Same colors the scatter's read-outs use, and the same way round: the market
-   sitting above the model is the market liking a team the model does not. */
-.radar-table .is-over { color: var(--good); }
-.radar-table .is-under { color: var(--orange); }
-
-@media (max-width: 600px) {
-  .board-team-pick { margin-left: 0; }
-}
 
 .board-empty {
   padding: 24px 12px;
