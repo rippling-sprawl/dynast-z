@@ -7,3 +7,6 @@ __pycache__/
 *.har
 # Generated Contributors' Guide (npm run guide) — never commit
 tools/guide/out/
+
+# DZ UI Editor exports (tools/ui-editor): consumed by /ui-changes, then deleted
+dz-ui-changes-*.md

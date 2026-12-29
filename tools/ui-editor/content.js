@@ -91,8 +91,10 @@
     return s;
   }
 
+  // Shortest child-combinator chain that still matches exactly this element.
   function uniqueSelector(el) {
     const uniq = (sel) => { try { return document.querySelectorAll(sel).length === 1; } catch { return false; } };
+    const ok = (parts) => { try { const n = document.querySelectorAll(parts.join(' > ')); return n.length === 1 && n[0] === el; } catch { return false; } };
     if (el.id && uniq('#' + CSS.escape(el.id))) return '#' + CSS.escape(el.id);
     const parts = [];
     let cur = el;
@@ -107,9 +109,15 @@
         if (same.length > 1) part += `:nth-of-type(${same.indexOf(cur) + 1})`;
       }
       parts.unshift(part);
-      if (parts.length >= 2 && uniq(parts.join(' > '))) break;
+      if (ok(parts)) break;
       cur = parent;
     }
+    // Drop :nth-of-type wherever it isn't needed, then leading ancestors.
+    for (let i = 0; i < parts.length; i++) {
+      const t = parts[i].replace(/:nth-of-type\(\d+\)$/, '');
+      if (t !== parts[i]) { const c = [...parts]; c[i] = t; if (ok(c)) parts[i] = t; }
+    }
+    while (parts.length > 1 && ok(parts.slice(1))) parts.shift();
     return parts.join(' > ');
   }
 
@@ -192,15 +200,33 @@
   // (same-origin JS + the served HTML, which holds any inline <script>) for the
   // element's id / classes / data-attrs / text, and lists the CSS rules that
   // match it. Claude uses these to find (and clean up) the code behind it.
+  // Fetched one at a time with a retry: the local server is a single-threaded
+  // http.server whose listen backlog (5) overflows if a dozen requests land at
+  // once, and a refused fetch would otherwise read as an empty file. Failures
+  // are not cached and are reported in the export rather than hidden.
   const fileCache = new Map();
+  let fetchChain = Promise.resolve();
+  const fetchOnce = async (url) => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const r = await fetch(url, { cache: 'no-store' });
+        return r.ok ? await r.text() : ''; // server answered (e.g. 404 for a prod-only script): nothing to search
+      } catch {}
+      await new Promise((res) => setTimeout(res, 300 * (attempt + 1)));
+    }
+    return null;
+  };
   const fetchText = (url) => {
-    if (!fileCache.has(url)) fileCache.set(url, fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).catch(() => ''));
-    return fileCache.get(url);
+    if (fileCache.has(url)) return fileCache.get(url);
+    const p = (fetchChain = fetchChain.then(() => fetchOnce(url)));
+    fileCache.set(url, p);
+    p.then((t) => { if (t == null) fileCache.delete(url); });
+    return p;
   };
   const sameOrigin = (u) => { try { return new URL(u, location.href).origin === location.origin; } catch { return false; } };
   const filePath = (u) => decodeURIComponent(new URL(u, location.href).pathname.replace(/^\//, ''));
   const pageUrl = () => location.href.split('#')[0];
-  const pageLabel = () => `page HTML (${location.pathname})`;
+  const pageLabel = () => 'page html';
 
   function scriptUrls() {
     const set = new Set();
@@ -232,7 +258,7 @@
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         if (rx ? rx.test(line) : line.includes(tok.needles[0])) {
-          res.push({ file, line: i + 1, code: collapse(line).slice(0, 110) });
+          res.push({ file, line: i + 1 });
         }
       }
     }
@@ -259,41 +285,48 @@
       let rules;
       try { rules = sheet.cssRules; } catch { continue; }
       if (sheet.href && !sameOrigin(sheet.href)) continue;
-      walk(rules, sheet.href ? filePath(sheet.href) : `inline <style> in ${pageLabel()}`, sheet.href || pageUrl(), null);
+      walk(rules, sheet.href ? filePath(sheet.href) : pageLabel(), sheet.href || pageUrl(), null);
     }
     return out;
   }
 
+  // → { src: { file: [line, …] }, textMissing, unread: [file, …] }
   async function findHints(el) {
     const toks = tokensFor(el);
     const rules = matchedRules(el);
-    const urls = scriptUrls();
-    const texts = await Promise.all([pageUrl(), ...urls].map(fetchText));
-    const files = texts.map((txt, i) => ({ label: i === 0 ? pageLabel() : filePath(urls[i - 1]), lines: txt.split('\n') }));
+    const urls = [pageUrl(), ...scriptUrls()];
+    const files = [];
+    const unread = [];
+    for (const u of urls) {
+      const txt = await fetchText(u);
+      const label = u === urls[0] ? pageLabel() : filePath(u);
+      if (txt == null) unread.push(label);
+      else files.push({ label, lines: txt.split('\n') });
+    }
 
-    const code = [];
-    const generic = [];
+    const src = {};
+    const add = (file, line) => { (src[file] ||= new Set()).add(line); };
     let textMissing = false;
+    let budget = 10;
     const results = toks.map((t) => ({ t, hits: grep(files, t) })).sort((a, b) => a.hits.length - b.hits.length);
     for (const { t, hits } of results) {
       if (!hits.length) { if (t.text) textMissing = true; continue; }
-      if (hits.length > 8) { generic.push(`\`${t.label}\` (${hits.length} refs)`); continue; }
-      for (const h of hits.slice(0, 3)) code.push({ ...h, token: t.label });
+      if (hits.length > 8) continue; // generic class: noise, not a pointer
+      for (const h of hits.slice(0, 3)) if (budget-- > 0) add(h.file, h.line);
     }
-    const seen = new Set();
-    const dedup = code.filter((h) => { const k = h.file + ':' + h.line; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 10);
 
-    // Best-effort line numbers for matched CSS rules.
-    const css = [];
-    const ranked = rules.sort((a, b) => /[.#]/.test(b.selector) - /[.#]/.test(a.selector)).slice(0, 6);
+    // Line numbers for the most specific matching CSS rules.
+    const ranked = rules.sort((a, b) => /[.#]/.test(b.selector) - /[.#]/.test(a.selector)).slice(0, 4);
     for (const r of ranked) {
       const txt = await fetchText(r.url);
+      if (txt == null) { if (!unread.includes(r.file)) unread.push(r.file); continue; }
       const first = r.selector.split(',')[0].trim();
       const idx = txt.indexOf(r.selector) >= 0 ? txt.indexOf(r.selector) : txt.indexOf(first);
-      const line = idx >= 0 ? txt.slice(0, idx).split('\n').length : null;
-      css.push({ file: r.file, line, selector: r.selector, media: r.media });
+      add(r.file, idx >= 0 ? txt.slice(0, idx).split('\n').length : null);
     }
-    return { code: dedup, css, generic, textMissing };
+    const out = {};
+    for (const [f, set] of Object.entries(src)) out[f] = [...set].filter((n) => n != null).sort((a, b) => a - b);
+    return { src: out, textMissing: textMissing && !unread.length, unread };
   }
 
   // ───────────────────────── hover / picking ─────────────────────────
@@ -642,58 +675,58 @@
   $('.bar').addEventListener('dblclick', () => panel.classList.toggle('min'));
 
   // ───────────────────────── prompt export ─────────────────────────
+  // Kept terse on purpose: the rules for applying a request live in the
+  // ui-changes skill, so the export carries only what differs per change.
   const q = (s) => JSON.stringify(s ?? '');
+  const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+  function extraAttrs(open) {
+    const out = [];
+    for (const [, k, v] of String(open || '').matchAll(/\s([\w:-]+)="([^"]*)"/g)) {
+      if (!/^(class|id|style)$/.test(k)) out.push(`${k}=${q(clip(v, 30))}`);
+    }
+    return out.slice(0, 3);
+  }
   function changeLines(ch, n) {
-    const L = [];
-    const verb = ch.action === 'delete' ? 'Delete' : 'Edit';
-    L.push(`### ${n}. ${verb} \`${ch.desc.label}\``);
-    L.push(`- Selector: \`${ch.selector}\``);
-    L.push(`- Element: \`${ch.desc.open}\`${ch.desc.text ? ` · text ${q(ch.desc.text)}` : ''}`);
-    const scope = ch.scope === 'max' ? `only ≤ ${ch.viewport.w}px (mobile)` : ch.scope === 'min' ? `only > ${ch.viewport.w}px` : 'all widths';
-    L.push(`- Captured at ${ch.viewport.w}×${ch.viewport.h} · applies to: ${scope}`);
+    const head = [`${n}. ${ch.action === 'delete' ? 'DELETE' : 'EDIT'} \`${ch.selector}\``];
+    const attrs = extraAttrs(ch.desc.open);
+    if (attrs.length) head.push(`{${attrs.join(' ')}}`);
+    if (ch.desc.text) head.push(q(clip(ch.desc.text, 60)));
+    if (ch.scope !== 'all') head.push(ch.scope === 'max' ? `[only ≤${ch.viewport.w}px]` : `[only >${ch.viewport.w}px]`);
+    const L = [head.join(' ')];
+    const pad = '   ';
     if (ch.action === 'edit') {
       const e = ch.edits || {};
       const sub = [];
-      if (e.text) sub.push(`text: ${q(e.text.from)} → ${q(e.text.to)}`);
+      if (e.text) sub.push(`text → ${q(e.text.to)}`);
       if (e.classes) {
-        const a = new Set(e.classes.from.split(' ').filter(Boolean)), b = new Set(e.classes.to.split(' ').filter(Boolean));
-        const add = [...b].filter((c) => !a.has(c)), rm = [...a].filter((c) => !b.has(c));
-        sub.push(`classes: ${add.map((c) => '+`' + c + '`').concat(rm.map((c) => '−`' + c + '`')).join(' ')}`);
+        const was = new Set(e.classes.from.split(' ').filter(Boolean)), now = new Set(e.classes.to.split(' ').filter(Boolean));
+        sub.push('classes ' + [...[...now].filter((c) => !was.has(c)).map((c) => '+' + c), ...[...was].filter((c) => !now.has(c)).map((c) => '−' + c)].join(' '));
       }
-      for (const [p, v] of Object.entries(e.styles || {})) sub.push(`${p}: ${v.from || '(unset)'} → ${v.to}`);
-      if (e.css) sub.push(`extra CSS: \`${e.css}\``);
-      for (const [a, v] of Object.entries(e.attrs || {})) sub.push(`${a}: ${q(v.from)} → ${q(v.to)}`);
-      if (sub.length) { L.push('- Changes:'); sub.forEach((s) => L.push(`  - ${s}`)); }
+      for (const [p, v] of Object.entries(e.styles || {})) sub.push(`${p} → ${v.to}`);
+      for (const [a, v] of Object.entries(e.attrs || {})) sub.push(`${a} → ${q(v.to)}`);
+      if (e.css) sub.push(`css \`${e.css}\``);
+      if (sub.length) L.push(pad + sub.join(' · '));
     }
-    if (ch.note) L.push(`- Note: ${ch.note.replace(/\n+/g, ' ')}`);
+    if (ch.note) L.push(pad + 'note: ' + ch.note.replace(/\s*\n+\s*/g, ' '));
     const h = ch.hints || {};
-    const hl = [];
-    for (const c of h.code || []) hl.push(`${c.file}:${c.line} \`${c.code.replace(/`/g, "'")}\` ← ${c.token}`);
-    for (const c of h.css || []) hl.push(`${c.file}${c.line ? ':' + c.line : ''} rule \`${c.selector}\`${c.media ? ` @media ${c.media}` : ''}`);
-    if (h.generic?.length) hl.push(`generic (too many hits to list): ${h.generic.join(', ')}`);
-    if (h.textMissing) hl.push('text not found in loaded sources → likely data-driven (rendered from JSON/API)');
-    if (hl.length) { L.push('- Source hints:'); hl.forEach((s) => L.push(`  - ${s}`)); }
+    if (!h.src && (h.code || h.css)) { // queued before v0.2: { code: [], css: [] }
+      h.src = {};
+      for (const c of [...(h.code || []), ...(h.css || [])]) (h.src[c.file] ||= []).push(...(c.line ? [c.line] : []));
+    }
+    const src = Object.entries(h.src || {}).map(([f, lines]) => (lines.length ? `${f}:${lines.join(',')}` : f));
+    let srcLine = src.length ? 'src: ' + src.join(' · ') : 'src: none found';
+    if (h.textMissing) srcLine += ' (text not in source: data-driven)';
+    if (h.unread?.length) srcLine += ` (couldn't read: ${h.unread.join(', ')})`;
+    L.push(pad + srcLine);
     return L.join('\n');
   }
 
   function buildPrompt() {
     const pages = [...new Set(changes.map((c) => c.page))];
-    const out = [];
-    out.push('# UI change request — dynast-z');
-    out.push('');
-    out.push(`Captured with the DZ UI Editor on ${location.origin} at ${new Date().toLocaleString()}. ${changes.length} change${changes.length === 1 ? '' : 's'} on ${pages.length} page${pages.length === 1 ? '' : 's'}.`);
-    out.push('');
-    out.push('## How to apply');
-    out.push('- Locate each element in source: page templates in `views/` (URL → file via `server.py` routes / `vercel.json` rewrites), CSS in `styles/`, JS in `scripts/` or inline `<script>` in the view. Many elements are rendered by JS, so start from the source hints, selector and text.');
-    out.push('- **Delete**: remove the markup or the code that renders it, AND every bit of JS/CSS that exists only to serve it: event listeners, `querySelector`/`getElementById` refs, state, fetches, render helpers, styles. No dead code, no null-ref crashes from removed nodes.');
-    out.push('- **Edit**: change the source that produces the value (template, render function, stylesheet), not an inline style, unless the element is authored that way. "from" values are computed styles. Prefer existing tokens in `styles/theme.css` over raw colors/sizes.');
-    out.push('- **Scope** "only ≤ Npx" means mobile only: use the site\'s existing mobile breakpoint nearest N. "all widths" means no media query.');
-    out.push('- Notes are instructions too. If a change is ambiguous or a hint looks wrong, check the live page before guessing.');
-    out.push('- Finish with a short list per change: what you changed, and which files.');
+    const out = [`UI change request (dz-ui-editor) · ${location.host} · ${new Date().toISOString().slice(0, 10)} · apply with the ui-changes skill`];
     pages.forEach((p) => {
-      out.push('');
-      out.push(`## Page \`${p}\``);
-      changes.forEach((ch, i) => { if (ch.page === p) { out.push(''); out.push(changeLines(ch, i + 1)); } });
+      out.push('', `## ${p}`);
+      changes.forEach((ch, i) => { if (ch.page === p) out.push(changeLines(ch, i + 1)); });
     });
     return out.join('\n') + '\n';
   }

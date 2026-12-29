@@ -31,4 +31,12 @@ The extension can't read the repo, so for each change it greps what the page
 loaded (same-origin JS and the served HTML, including inline scripts) for the
 element's id, classes, `data-*` attributes and text, and lists the CSS rules that
 match it. These hints are what let Claude remove the JS behind a deleted element.
-If the text isn't found anywhere, the prompt marks it data-driven.
+If the text isn't found anywhere, the prompt marks it data-driven. Files the
+server failed to send are listed as `couldn't read`, not silently skipped.
+
+## Export format
+The export is deliberately terse (about 30 tokens of header, then 2–4 lines per
+change): selector, current text, the target values, the note, and `file:line`
+pointers. The rules for applying it (delete the JS behind removed elements,
+use theme tokens, how scope maps to breakpoints) live in
+`.claude/skills/ui-changes/SKILL.md`, so they aren't repeated in every export.

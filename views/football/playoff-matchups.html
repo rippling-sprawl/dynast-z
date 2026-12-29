@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="/styles/base/styles.css">
   <link rel="stylesheet" href="/styles/base/hub.css">
   <link rel="stylesheet" href="/styles/components/nfl-pickers.css">
+  <!-- The Quarter Splits tab is that page's table. -->
+  <link rel="stylesheet" href="/styles/primary/quarter-splits.css">
   <link rel="stylesheet" href="/styles/primary/playoff-matchups.css">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -26,11 +28,13 @@
   <script src="/scripts/base/auth.js"></script>
   <script src="/scripts/base/standalone.js"></script>
   <script src="/scripts/base/nav.js"></script>
+  <script src="/scripts/base/team-colors.js"></script>
   <script src="/scripts/components/nfl-pickers.js"></script>
   <script>initPage();</script>
 
   <div class="masters-content pm-content">
-    <h2>Playoff Matchups</h2>
+    <!-- The title is the way back to the matchup picker. -->
+    <h2><button type="button" class="pm-home" id="pm-home" title="All matchups">Playoff Matchups</button></h2>
 
     <div class="dd-row pm-controls">
       <div class="pm-seg pm-round" id="pm-round" role="group" aria-label="Playoff round">
@@ -41,13 +45,39 @@
       </div>
       <div class="dd" id="dd-game">
         <button type="button" class="dd-btn" id="f-game" aria-haspopup="true" aria-expanded="false">
-          <span class="dd-value">All matchups</span>
+          <span class="dd-value">Choose a matchup</span>
         </button>
         <div class="dd-pop dd-menu" id="game-menu" role="menu" aria-label="Matchup" hidden></div>
       </div>
     </div>
 
-    <div id="pm-board"><p class="pm-empty">Loading matchups…</p></div>
+    <!-- The view tabs: the same underlined row as Player Projections'.
+         Hidden, with the tools under them, while the picker is up. -->
+    <div class="pm-views" id="pm-views" role="tablist" aria-label="View">
+      <button type="button" class="dd-btn pm-view" role="tab" data-tab="metrics" id="tab-metrics" aria-controls="pm-board" aria-selected="true">Metrics</button>
+      <button type="button" class="dd-btn pm-view" role="tab" data-tab="opponents" id="tab-opponents" aria-controls="pm-board" aria-selected="false" tabindex="-1">Opponents</button>
+      <button type="button" class="dd-btn pm-view" role="tab" data-tab="quarters" id="tab-quarters" aria-controls="pm-board" aria-selected="false" tabindex="-1">Quarter Splits</button>
+    </div>
+
+    <!-- The open tab's own toggles: under the tabs, so the tabs never move.
+         render() shows the open tab's and hides the rest. -->
+    <div class="dd-row pm-tools" id="pm-tools">
+      <!-- Metrics: which games feed the team-total chart. -->
+      <!-- Pressed: only games against the current 1-7 seeds. The two labels
+           are stacked, and the pressed state cross-fades between them. -->
+      <button type="button" class="pm-toggle" id="pm-games" aria-pressed="false" title="Only games against the current 1-7 seeds feed the chart">
+        <span class="pm-toggle-txt is-off">vs All Teams</span>
+        <span class="pm-toggle-txt is-on">vs Playoff Teams</span>
+      </button>
+      <!-- Quarter Splits: which units meet, away side first. -->
+      <div class="pm-seg" id="pm-qview" role="group" aria-label="Quarter view" hidden>
+        <button type="button" data-qview="od" aria-pressed="true" title="Away offense vs home defense">Offense vs Defense</button>
+        <button type="button" data-qview="do" aria-pressed="false" title="Away defense vs home offense">Defense vs Offense</button>
+        <button type="button" data-qview="net" aria-pressed="false">Net</button>
+      </div>
+    </div>
+
+    <div id="pm-board" role="tabpanel"><p class="pm-empty">Loading matchups…</p></div>
   </div>
 
   <script src="/scripts/primary/playoff-matchups.js"></script>
