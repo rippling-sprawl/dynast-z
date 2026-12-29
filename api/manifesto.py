@@ -2,10 +2,14 @@
 /api/manifesto -- admin edits to the Playoff Manifesto's raw metric values.
 
 GET ?season=2026 : {"overrides": {TEAM: {metric: value}},
-                    "meta": {TEAM: {"updated_by", "updated_at"}}}. Public.
+                    "meta": {TEAM: {"updated_by", "updated_at"}},
+                    "metrics": {metric: [low, high, integer]}}. Public.
 PUT {"season", "team", "metric", "value"} -> 200 {"team", "data", "updated_by",
     "updated_at"}. An active admin only (X-User-Id). `value` null clears the
     metric's override, so the page falls back to the built value.
+PUT {"season", "edits": [{"team", "metric", "value"}, ...]} -> 200, the GET
+    body for the season. The editor's Save (/football/playoff-manifesto/edit):
+    every edit is checked before any is written, so one bad value saves none.
 
 The page (/football/playoff-manifesto) applies these on load over
 data/playoff_manifesto_{season}.json and re-scores the league from them.
@@ -104,7 +108,8 @@ def read_season(query):
             overrides[r["team"]] = r["data"]
             meta[r["team"]] = {"updated_by": r.get("updated_by"),
                                "updated_at": r.get("updated_at")}
-    return 200, {"season": season, "overrides": overrides, "meta": meta}
+    return 200, {"season": season, "overrides": overrides, "meta": meta,
+                 "metrics": {k: list(v) for k, v in METRICS.items()}}
 
 
 def clean_value(metric, value):
@@ -127,12 +132,58 @@ def clean_value(metric, value):
     return value, None
 
 
+MAX_EDITS = 32 * len(METRICS)
+
+
+def write_batch(username, season, edits):
+    """Every edit validated first, then one upsert for all the teams touched."""
+    if not isinstance(edits, list) or not edits:
+        return 400, {"error": "edits must be a non-empty list"}
+    if len(edits) > MAX_EDITS:
+        return 400, {"error": f"at most {MAX_EDITS} edits at once"}
+    by_team = {}
+    for i, e in enumerate(edits):
+        if not isinstance(e, dict):
+            return 400, {"error": f"edit {i + 1} must be an object"}
+        team = str(e.get("team") or "").upper()
+        if not TEAM_RE.match(team):
+            return 400, {"error": f"edit {i + 1}: team must be an abbreviation"}
+        value, error = clean_value(e.get("metric"), e.get("value"))
+        if error:
+            return 400, {"error": f"{team}: {error}"}
+        by_team.setdefault(team, {})[e["metric"]] = value
+
+    teams = ",".join(sorted(by_team))
+    rows = supabase_request(
+        f"manifesto_overrides?season=eq.{season}&team=in.({teams})&select=team,data") or []
+    current = {r["team"]: dict(r.get("data") or {}) for r in rows}
+    stamp = {"updated_by": username, "updated_at": datetime.now(timezone.utc).isoformat()}
+    out = []
+    for team, changes in by_team.items():
+        data = current.get(team, {})
+        for metric, value in changes.items():
+            if value is None:
+                data.pop(metric, None)
+            else:
+                data[metric] = value
+        out.append({"season": season, "team": team, "data": data, **stamp})
+    supabase_request(
+        "manifesto_overrides?on_conflict=season,team", method="POST", body=out,
+        headers={"Prefer": "resolution=merge-duplicates,return=minimal"})
+    return read_season(f"season={season}")
+
+
 def write_value(user_id, body):
     username, err = resolve_admin(user_id)
     if err:
         return err
     if not isinstance(body, dict):
         return 400, {"error": "Body must be an object"}
+    if "edits" in body:
+        season = body.get("season")
+        if isinstance(season, bool) or not isinstance(season, int) or parse_season(season) is None:
+            return 400, {"error": "season must be a year"}
+        return write_batch(username, season, body["edits"])
     season = body.get("season")
     if isinstance(season, bool) or not isinstance(season, int) or parse_season(season) is None:
         return 400, {"error": "season must be a year"}

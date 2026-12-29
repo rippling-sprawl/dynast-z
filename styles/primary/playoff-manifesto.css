@@ -69,6 +69,10 @@
 }
 
 .wt-edit-label { line-height: 1; }
+/* Edit Inputs, admins only, sits left of Edit Weights. */
+.wt-inputs { text-decoration: none; }
+.wt-inputs[hidden] { display: none; }
+.wt-inputs + .wt-edit { margin-left: 0; }
 .wt-edit:hover { color: var(--text-hi); }
 .wt-edit:focus-visible { outline: none; border-color: var(--accent); color: var(--accent); }
 
@@ -998,20 +1002,18 @@ body:has(.bn-modal[open]) .tc-modal-scroll { overflow: hidden; }
 .tc-eff .tc-coach-prev { font-size: 10px; }
 
 /* --- Admin edits ---
- * The pencil beside each raw value, the inline number field it opens, and the
- * marks an edited value carries: an "edited" tag on the card, a corner tick on
+ * Edits are made on /football/playoff-manifesto/edit; the card links there
+ * and marks an edited value: an "edited" tag on the card, a corner tick on
  * its table cell. */
-.tc-raw-edit {
-  margin-left: 6px;
-  padding: 1px 3px;
-  vertical-align: -1px;
-  color: var(--text-4);
-  background: none;
-  border: 0;
-  border-radius: 3px;
-  cursor: pointer;
+.tc-raw-editlink {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
 }
-.tc-raw-edit:hover, .tc-raw-edit:focus-visible { color: var(--accent); outline: none; }
+.tc-raw-editlink:hover { text-decoration: underline; }
 
 .tc-raw-tag {
   margin-left: 4px;
@@ -1023,35 +1025,6 @@ body:has(.bn-modal[open]) .tc-modal-scroll { overflow: hidden; }
   border: 1px solid var(--accent-line);
   border-radius: 999px;
 }
-
-.tc-edit { display: inline-flex; align-items: center; gap: 4px; }
-.tc-edit-input {
-  width: 72px;
-  padding: 2px 5px;
-  font: inherit;
-  font-size: 12px;
-  text-align: right;
-  color: var(--text-hi);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-}
-.tc-edit-input:focus { outline: none; border-color: var(--accent); }
-.tc-edit-btn {
-  padding: 2px 8px;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-2);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  cursor: pointer;
-}
-.tc-edit-btn:hover { color: var(--text-hi); }
-.tc-edit-btn.is-primary { color: var(--on-accent); background: var(--accent-strong); border-color: var(--accent-strong); }
-.tc-edit-btn:disabled { opacity: 0.5; cursor: default; }
-.tc-edit-status { display: block; margin-top: 2px; font-size: 10px; color: var(--text-4); white-space: normal; }
 
 .tc-raw-who { margin-top: 6px; font-size: 10.5px; color: var(--text-4); }
 

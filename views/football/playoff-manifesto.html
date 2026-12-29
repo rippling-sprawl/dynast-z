@@ -110,6 +110,7 @@
         <h3>Contenders</h3>
         <span class="wt-flag" id="wt-flag" hidden
               title="The score below is being blended with your own weights, not the sheet's.">custom</span>
+        <a class="wt-edit wt-inputs" id="inputs-edit" href="/football/playoff-manifesto/edit" hidden>Edit Inputs</a>
         <button type="button" class="wt-edit" id="wt-edit" aria-haspopup="dialog" title="Edit weights">
           <span class="wt-edit-label">Edit Weights</span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -333,7 +334,7 @@
         <li>
           <span class="link-title">Admin edits</span>
           <span class="link-src">Override any raw value</span>
-          <p>An admin can set a team&rsquo;s raw value for any metric from the Inputs table on its card. The edit stands over the built value until it is reverted, a rebuild does not undo it, and the whole league is re-scored from it: every z-score, rank and composite moves, because each is measured against all 32 teams. Edited cells carry a blue corner mark.</p>
+          <p>An admin can set a team&rsquo;s raw value for any metric on the Manifesto Inputs editor. The edit stands over the built value until it is reverted, a rebuild does not undo it, and the whole league is re-scored from it: every z-score, rank and composite moves, because each is measured against all 32 teams. Edited cells carry a blue corner mark.</p>
         </li>
       </ul>
     </section>
@@ -680,8 +681,9 @@
     }
 
     /* ---------- admin edits ----------
-     * An admin can set any team's raw value for any metric from the Inputs
-     * table on its card. The edits live in Supabase (api/manifesto.py, table
+     * An admin sets any team's raw value for any metric on
+     * /football/playoff-manifesto/edit (scripts/primary/playoff-manifesto-edit.js,
+     * which re-scores the same way and must stay in step with this). The edits live in Supabase (api/manifesto.py, table
      * manifesto_overrides) rather than in the built JSON, so a rebuild never
      * wipes them: each one stands over the built value until it is reverted.
      *
@@ -781,48 +783,6 @@
       });
     }
 
-    // Everything downstream of a z-score, redrawn; the open card in place.
-    function rescore() {
-      applyOverrides();
-      computeHeat();
-      computeComposition();
-      computeStandouts();
-      render();
-      drawBoard();
-      if (modal.open && cardTeam) {
-        var top = modalBody.scrollTop;
-        modalBody.innerHTML = cardHtml(cardTeam);
-        modalBody.scrollTop = top;
-      }
-    }
-
-    function saveOverride(t, metric, value, row) {
-      var user = typeof getUser === 'function' ? getUser() : null;
-      var status = row.querySelector('.tc-edit-status');
-      row.querySelectorAll('button, input').forEach(function (el) { el.disabled = true; });
-      if (status) status.textContent = 'Saving…';
-      fetch(OVERRIDE_URL, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-User-Id': user ? user.user_id : '' },
-        body: JSON.stringify({ season: SEASON, team: t.abbr, metric: metric, value: value })
-      })
-        .then(function (r) {
-          return r.json().catch(function () { return {}; }).then(function (b) {
-            if (!r.ok) throw new Error(b.error || 'HTTP ' + r.status);
-            return b;
-          });
-        })
-        .then(function (b) {
-          if (b.data && Object.keys(b.data).length) overrides[t.abbr] = b.data;
-          else delete overrides[t.abbr];
-          overrideMeta[t.abbr] = { updated_by: b.updated_by, updated_at: b.updated_at };
-          rescore();
-        })
-        .catch(function (e) {
-          row.querySelectorAll('button, input').forEach(function (el) { el.disabled = false; });
-          if (status) status.textContent = e.message;
-        });
-    }
 
     // Like computeHeat(), scaled over the whole 32-team field and never the
     // filtered view, so a team's bar is the same length in its division as it
@@ -1423,23 +1383,14 @@
 
     function rawRow(c, t, raw, valHtml) {
       var edited = t.edited && t.edited[c.key];
-      var editBtn = canEditRaw()
-        ? ' <button type="button" class="tc-raw-edit" data-raw-edit="' + c.key + '" ' +
-          'title="Edit ' + esc(c.full) + '" aria-label="Edit ' + esc(c.full) + '">' + PENCIL + '</button>'
-        : '';
       return '<tr data-metric="' + c.key + '"><th scope="row">' + esc(c.full) +
         '<span class="tc-raw-unit">' + esc(c.unit) + '</span></th>' +
         '<td class="tc-raw-val">' + esc(raw) +
           (edited ? ' <span class="tc-raw-tag" title="Built value: ' +
             esc(fmtMetric(c.key, t.built.raw[rawKey(c.key)])) + '">edited</span>' : '') +
-          editBtn + '</td>' +
+          '</td>' +
         '<td class="tc-raw-z">' + valHtml + '</td></tr>';
     }
-
-    var PENCIL = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M12 20h9"></path>' +
-      '<path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path></svg>';
 
     function canEditRaw() {
       return typeof isAdmin === 'function' && isAdmin();
@@ -1465,46 +1416,9 @@
           var text = edited ? fmtMetric(c.key, r[rawKey(c.key)]) : c.raw(r);
           return rawRow(c, t, text + (rank ? ' · ' + ordinal(rank) : ''), fmtZ(t.z[c.key], c.key));
         }).join('') +
-        '</tbody></table>' + who;
-    }
-
-    /* The inline editor: the raw cell becomes a number field with Save,
-     * Cancel and, on an edited value, Revert to the built one. Enter saves,
-     * Escape cancels (and does not close the card). */
-    function openRawEditor(row, t, metric) {
-      var cell = row.querySelector('.tc-raw-val');
-      var v = t.raw[rawKey(metric)];
-      var edited = t.edited && t.edited[metric];
-      var built = t.built.raw[rawKey(metric)];
-      cell.innerHTML =
-        '<span class="tc-edit">' +
-          '<input type="number" class="tc-edit-input" step="' + (INT_METRICS[metric] ? '1' : '0.1') + '"' +
-            ' value="' + (v == null ? '' : v) + '" aria-label="New value">' +
-          '<button type="button" class="tc-edit-btn is-primary" data-raw-save>Save</button>' +
-          '<button type="button" class="tc-edit-btn" data-raw-cancel>Cancel</button>' +
-          (edited ? '<button type="button" class="tc-edit-btn" data-raw-revert ' +
-            'title="Back to the built value, ' + esc(fmtMetric(metric, built)) + '">Revert</button>' : '') +
-        '</span>' +
-        '<span class="tc-edit-status" role="status">' +
-          (edited ? 'built: ' + esc(fmtMetric(metric, built)) : '') + '</span>';
-      var input = cell.querySelector('input');
-      input.focus();
-      input.select();
-    }
-
-    function rawEditTarget(e) {
-      var row = e.target.closest('.tc-raw tr[data-metric]');
-      return row && cardTeam ? { row: row, metric: row.dataset.metric, t: cardTeam } : null;
-    }
-
-    function submitRaw(x) {
-      var input = x.row.querySelector('.tc-edit-input');
-      var status = x.row.querySelector('.tc-edit-status');
-      var str = input.value.trim();
-      var v = str === '' ? NaN : Number(str);
-      if (!isFinite(v)) { status.textContent = 'Enter a number'; return; }
-      if (INT_METRICS[x.metric] && v !== Math.round(v)) { status.textContent = 'Whole numbers only'; return; }
-      saveOverride(x.t, x.metric, v, x.row);
+        '</tbody></table>' + who +
+        (canEditRaw() ? '<a class="tc-raw-editlink" href="/football/playoff-manifesto/edit?team=' +
+          encodeURIComponent(t.abbr) + '">Edit inputs &rarr;</a>' : '');
     }
 
     /* The views a card can show, beside the team's name: the notes it opens on,
@@ -1914,33 +1828,6 @@
      * Everything the note store needs from the page: somewhere for a league
      * note to render, and a way to put a card back after one is written. */
 
-    // The Inputs table's admin editor, delegated for the same reason as the
-    // schedule tabs: the card is rebuilt on every open and every re-score.
-    modalBody.addEventListener('click', function (e) {
-      var x = rawEditTarget(e);
-      if (!x || !canEditRaw()) return;
-      if (e.target.closest('[data-raw-edit]')) openRawEditor(x.row, x.t, x.metric);
-      else if (e.target.closest('[data-raw-save]')) submitRaw(x);
-      else if (e.target.closest('[data-raw-revert]')) saveOverride(x.t, x.metric, null, x.row);
-      else if (e.target.closest('[data-raw-cancel]')) {
-        var top = modalBody.scrollTop;
-        modalBody.innerHTML = cardHtml(x.t);
-        modalBody.scrollTop = top;
-      }
-    });
-
-    modalBody.addEventListener('keydown', function (e) {
-      if (!e.target.classList || !e.target.classList.contains('tc-edit-input')) return;
-      var x = rawEditTarget(e);
-      if (!x) return;
-      if (e.key === 'Enter') { e.preventDefault(); submitRaw(x); }
-      else if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        x.row.querySelector('[data-raw-cancel]').click();
-      }
-    });
-
     var reopenRow = null;
 
     // Two modal dialogs stacked would leave the card's backdrop over the form,
@@ -2294,6 +2181,7 @@
         }
         applyOverrides();
 
+        if (canEditRaw()) document.getElementById('inputs-edit').hidden = false;
         renderWeightText();
         computeHeat();
         computeComposition();

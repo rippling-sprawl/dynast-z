@@ -19,7 +19,8 @@
  * off its medians), Opponents (every game against a playoff team, its margin
  * and the QB faced, then the whole season's log), and Quarter Splits
  * (points by quarter off /api/quarter-splits, fetched the first time the tab
- * opens), and Notes (the game page's notes, in three sections: the game
+ * opens), Trenches (one offensive line against the other front seven, with
+ * injuries and pressure rates; see the Trenches section), and Notes (the game page's notes, in three sections: the game
  * itself, then each side's).
  */
 (function () {
@@ -29,7 +30,9 @@
   var DATA_URL = '/data/playoff_manifesto_' + SEASON + '.json';
   var SCHED_URL = '/data/nfl_schedule_' + SEASON + '.json';
   var QUARTERS_URL = '/api/quarter-splits?season=' + SEASON;
-  var TABS = ['metrics', 'opponents', 'quarters', 'notes'];
+  var TRENCHES_URL = '/data/nfl_trenches_' + SEASON + '.json';
+  var LIVE_URL = '/api/trenches?teams=';
+  var TABS = ['metrics', 'opponents', 'quarters', 'trenches', 'notes'];
   // The postseason notebook, as the Playoff Manifesto files it.
   var NOTE_BOOK = 'playoffs-' + SEASON;
 
@@ -52,16 +55,22 @@
   var infoModal = document.getElementById('pm-info-modal');
   var infoBody = document.getElementById('pm-info-body');
   var infoTitle = document.getElementById('pm-info-title');
-  var TAB_NAMES = { metrics: 'Metrics', opponents: 'Opponents', quarters: 'Quarter Splits', notes: 'Notes' };
+  var TAB_NAMES = { metrics: 'Metrics', opponents: 'Opponents', quarters: 'Quarter Splits', trenches: 'Trenches', notes: 'Notes' };
 
   /* `game` is the matchup on screen: one game's key ("NE-DEN"), or '' for
    * none, which shows the round's matchup picker instead. */
   /* `games` is the chart's sample: 'all' of a team's games, or only those
    * against a 'playoff' team (the default; ?games=all for the rest). */
-  var state = { round: 'wc', game: '', tab: 'metrics', games: 'playoff', qview: 'net' };
+  /* `tside` is whose offense the Trenches tab puts on the field. */
+  var state = { round: 'wc', game: '', tab: 'metrics', games: 'playoff', qview: 'net', tside: 'away' };
   var quarters = null;      // /api/quarter-splits for the season, once fetched
   var quartersErr = false;
   var quartersLoading = false;
+  var trenches = null;       // data/nfl_trenches_<season>.json, once fetched
+  var trenchesErr = false;
+  var trenchesLoading = false;
+  var live = {};            // abbr -> this hour's injury report rows (/api/trenches)
+  var liveTried = {};       // game key -> true once asked
   var notesLoading = false;  // the note store, fetched the first time Notes opens
   var notesTried = false;
   var drawn = {};           // game key -> game, for the charts on screen
@@ -792,6 +801,300 @@
       '<tbody>' + rows.join('') + '</tbody></table></section>';
   }
 
+  /* ---------- Trenches ----------
+   * One offensive line against the other side's front seven, drawn as the
+   * snap sees it from behind the offense: the line at the bottom, the front
+   * across the ball. The defense faces the camera, so its right side (RDE,
+   * RILB) is on the viewer's left, over the left tackle. The toggle swaps
+   * which offense is on the field.
+   *
+   * The structure (slots, depth, 3-4 or 4-3) is the newest depth chart; snap
+   * counts say who has actually been starting, which is how a starter the
+   * chart has already demoted -- an IR placement -- still shows up as lost.
+   * Statuses are balldontlie's report, live through /api/trenches when it
+   * answers, then Sleeper's (its "Coach's Decision" scratches are not
+   * injuries). A slot whose listed starter is out shows the next healthy man,
+   * with a note on whom he replaces. Built by scripts/build_trenches.py. */
+
+  var SEASON_END = (SEASON + 1) + '-02-14';   // the Super Bowl, near enough
+  // Each slot's place on the field: x as a % of the width (the offense's
+  // left at 0), row 0 the second level, 1 the defensive line, 2 the OL.
+  var FIELD = {
+    '3-4': { WLB: [9, 1], RDE: [29.5, 1], NT: [50, 1], LDE: [70.5, 1], SLB: [91, 1], RILB: [35, 0], LILB: [65, 0] },
+    '4-3': { RDE: [13, 1], RDT: [37.5, 1], LDT: [62.5, 1], LDE: [87, 1], WLB: [20, 0], MLB: [50, 0], SLB: [80, 0] },
+    OL: { LT: [9, 2], LG: [29.5, 2], C: [50, 2], RG: [70.5, 2], RT: [91, 2] }
+  };
+  var SLOT_NAMES = {
+    LT: 'Left tackle', LG: 'Left guard', C: 'Center', RG: 'Right guard', RT: 'Right tackle',
+    LDE: 'Left end', RDE: 'Right end', NT: 'Nose tackle', LDT: 'Left tackle', RDT: 'Right tackle',
+    WLB: 'Weak-side LB', SLB: 'Strong-side LB', MLB: 'Middle LB', LILB: 'Inside LB', RILB: 'Inside LB'
+  };
+
+  function nameKey(n) {
+    return String(n || '').toLowerCase().replace(/-/g, ' ').replace(/[^a-z0-9 ]/g, '')
+      .split(/\s+/).filter(function (w) { return w && !/^(jr|sr|ii|iii|iv|v)$/.test(w); }).join(' ');
+  }
+
+  function looseKey(n) {
+    var w = nameKey(n).split(' ');
+    return w.length > 1 ? w[0][0] + ' ' + w[w.length - 1] : w[0];
+  }
+
+  /* This hour's report for one team, by name, or null until it lands. */
+  function liveFor(a) {
+    var rows = live[a];
+    if (!rows) return null;
+    if (!rows._idx) {
+      var idx = {}, lc = {};
+      rows.forEach(function (r) { lc[looseKey(r.name)] = (lc[looseKey(r.name)] || 0) + 1; });
+      rows.forEach(function (r) {
+        idx[nameKey(r.name)] = r;
+        if (lc[looseKey(r.name)] === 1) idx['~' + looseKey(r.name)] = r;
+      });
+      rows._idx = idx;
+    }
+    return rows._idx;
+  }
+
+  /* -> null, or { cls: 'out'|'doubt'|'q', tag, label, detail, season } */
+  function injOf(p, a) {
+    var inj = p.inj || {};
+    var L = liveFor(a);
+    var b = L ? (L[nameKey(p.name)] || L['~' + looseKey(p.name)] || null) : inj.bdl;
+    var s = inj.sleeper;
+    if (s && /coach/i.test((s.part || '') + ' ' + (s.note || ''))) s = null;
+    var status = b ? b.status : s ? s.status : null;
+    if (!status) return null;
+    var st = String(status);
+    var cls = /^(ir|out|pup|nfi|susp|cov)/i.test(st) ? 'out' : /^doub/i.test(st) ? 'doubt' : /^ques/i.test(st) ? 'q' : null;
+    if (!cls) return null;
+    var part = (s && s.part) || ((b && b.comment || '').match(/\(([a-z ,\/-]+)\)/i) || [])[1] || '';
+    part = part ? part.charAt(0).toUpperCase() + part.slice(1) : '';
+    var season = /^ir$/i.test(st) && s && s.ret && s.ret >= SEASON_END;
+    var tag = cls === 'q' ? 'Q' : cls === 'doubt' ? 'D' : /^ir/i.test(st) ? 'IR' : /^pup/i.test(st) ? 'PUP' : 'OUT';
+    var label = st.replace(/-R$/, '') + (/-R$/.test(st) ? ' · designated to return' : '') +
+      (part ? ' · ' + part : '') + (season ? ' · out for the season' : '');
+    var detail = (b && b.comment && !/^[a-z ]+$/.test(b.comment) ? b.comment : '') +
+      (b && b.date ? ' (' + b.date + ')' : '') + (s && s.ret && !season ? ' Expected back ~' + s.ret + '.' : '');
+    return { cls: cls, tag: tag, label: label, detail: detail.trim(), season: season };
+  }
+
+  function lastName(n) {
+    var w = String(n || '').split(' ').filter(function (x) { return !/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(x); });
+    return w.length > 1 ? w.slice(1).join(' ') : n;
+  }
+
+  function sackText(x) {
+    return x == null ? '0' : (x % 1 ? x.toFixed(1) : String(x));
+  }
+
+  /* The chip's second line: the front's pass rush, the line's availability.
+   * The part after the dot drops on a phone. */
+  function chipLine(p) {
+    var sn = p.snaps, st = p.stats || {};
+    var main, more;
+    if (p.unit === 'def') {
+      main = sackText(st.sacks) + ' sk';
+      more = (st.hits || 0) + ' hit' + (st.hits === 1 ? '' : 's');
+    } else if (sn && sn.gp) {
+      main = sn.starts + ' GS';
+      more = sn.pct + '%';
+    } else {
+      return esc('no snaps');
+    }
+    return esc(main) + '<span class="pm-tr-more"> · ' + esc(more) + '</span>';
+  }
+
+  function playerTip(p, slot, inj, replaced, T) {
+    var sn = p.snaps, st = p.stats || {};
+    var out = [(p.num != null ? '#' + p.num + ' ' : '') + p.name + ' · ' + (SLOT_NAMES[slot] || slot) + ' (' + slot + ')'];
+    if (inj) out.push(inj.label + (inj.detail ? ' — ' + inj.detail : ''));
+    if (replaced) out.push('Filling in for ' + replaced.p.name + ' (' + replaced.inj.label + ')');
+    if (sn && sn.gp) {
+      out.push(sn.starts + ' starts, ' + sn.gp + ' of ' + sn.teamGames + ' games, ' + sn.pct + '% of snaps when active');
+      out.push('Last ' + sn.recent.length + ' games: ' + sn.recent.map(function (x) { return x == null ? '—' : x + '%'; }).join(' / '));
+    } else {
+      out.push('No ' + (p.unit === 'def' ? 'defensive' : 'offensive') + ' snaps this season');
+    }
+    if (p.unit === 'def') out.push(sackText(st.sacks) + ' sacks, ' + (st.hits || 0) + ' QB hits (not sacks), ' + sackText(st.tfl) + ' TFL');
+    else out.push((st.pen || 0) + ' accepted penalties');
+    return out.join('\n');
+  }
+
+  /* One slot: the listed starter, or the first healthy man behind him. */
+  function slotPick(T, a, s) {
+    var ids = s.depth || [];
+    var first = ids[0] && T.players[ids[0]];
+    if (!first) return null;
+    var fi = injOf(first, a);
+    if (!fi || fi.cls !== 'out') return { p: first, inj: fi, slot: s.slot };
+    for (var i = 1; i < ids.length; i++) {
+      var p = T.players[ids[i]], pi = p && injOf(p, a);
+      if (p && (!pi || pi.cls !== 'out')) {
+        return { p: p, inj: pi, slot: s.slot, replaced: { p: first, inj: fi } };
+      }
+    }
+    return { p: first, inj: fi, slot: s.slot };
+  }
+
+  function chip(pick, x, row, a, T) {
+    var p = pick.p, inj = pick.inj;
+    var bg = teamColor('nfl', a);
+    var cls = 'pm-tr-chip is-row' + row + (inj ? ' is-' + inj.cls : '') + (pick.replaced ? ' is-fill' : '');
+    return '<div class="' + cls + '" style="left:' + x + '%' + (bg ? ';--team:' + bg : '') + '" tabindex="0" title="' +
+      esc(playerTip(p, pick.slot, inj, pick.replaced, T)) + '">' +
+      '<span class="pm-tr-slot">' + esc(pick.slot) + '</span>' +
+      '<span class="pm-tr-num">' + (p.num != null ? esc(p.num) : '') + '</span>' +
+      '<span class="pm-tr-name">' + esc(lastName(p.name)) + '</span>' +
+      '<span class="pm-tr-line">' + chipLine(p) + '</span>' +
+      (inj ? '<span class="pm-tr-badge">' + inj.tag + '</span>' : '') +
+      (pick.replaced ? '<span class="pm-tr-for">for ' + esc(lastName(pick.replaced.p.name)) + '</span>' : '') +
+      '</div>';
+  }
+
+  /* The field: the front over the ball, the line under it. */
+  function fieldHtml(off, def, O, D) {
+    var front = D.front && FIELD[D.front] ? D.front : '3-4';
+    var chips = '';
+    D.slots.def.forEach(function (s) {
+      var pos = FIELD[front][s.slot], pick = pos && slotPick(D, def, s);
+      if (pick) chips += chip(pick, pos[0], pos[1], def, D);
+    });
+    O.slots.off.forEach(function (s) {
+      var pos = FIELD.OL[s.slot], pick = pos && slotPick(O, off, s);
+      if (pick) chips += chip(pick, pos[0], pos[1], off, O);
+    });
+    function side(a, word) {
+      return '<span class="pm-tr-side">' + logo(a, 18, 'pm-tr-logo') + '<b>' + esc(a) + '</b> ' + word + '</span>';
+    }
+    return '<div class="pm-tr-field" role="img" aria-label="' + esc(def + ' ' + front + ' front against the ' + off + ' offensive line') + '">' +
+      '<div class="pm-tr-label is-top">' + side(def, 'defense · ' + front) + '</div>' +
+      '<div class="pm-tr-los" aria-hidden="true"></div><div class="pm-tr-ball" aria-hidden="true"></div>' +
+      chips +
+      '<div class="pm-tr-qb" aria-hidden="true">QB</div>' +
+      '<div class="pm-tr-label is-bottom">' + side(off, 'offensive line') + '</div>' +
+      '</div>';
+  }
+
+  /* Regulars (3+ starts) now out, and the listed starters on the report. */
+  function reportHtml(a, T, unit) {
+    var seen = {}, lost = [], hurt = [];
+    T.slots[unit].forEach(function (s) {
+      var id = s.depth && s.depth[0], p = id && T.players[id];
+      if (!p) return;
+      seen[id] = true;
+      var inj = injOf(p, a);
+      if (inj) (inj.cls === 'out' ? lost : hurt).push({ p: p, inj: inj, slot: s.slot });
+    });
+    (T.regulars[unit] || []).forEach(function (id) {
+      if (seen[id]) return;
+      var p = T.players[id], inj = p && injOf(p, a);
+      if (inj && inj.cls === 'out') lost.push({ p: p, inj: inj, slot: p.pos });
+    });
+    lost.sort(function (x, y) { return ((y.p.snaps || {}).starts || 0) - ((x.p.snaps || {}).starts || 0); });
+    function item(r) {
+      var sn = r.p.snaps, st = r.p.stats || {};
+      var bits = [];
+      if (sn && sn.gp) bits.push(sn.starts + ' starts · ' + sn.pct + '% snaps');
+      if (unit === 'def' && (st.sacks || st.hits)) bits.push(sackText(st.sacks) + ' sack' + (st.sacks === 1 ? '' : 's') + ' · ' + (st.hits || 0) + ' hit' + (st.hits === 1 ? '' : 's'));
+      if (sn && sn.lastGame === 0 && r.inj.cls === 'out') {
+        var missed = 0;
+        for (var i = sn.recent.length - 1; i >= 0 && sn.recent[i] == null; i--) missed++;
+        if (missed) bits.push('missed last ' + (missed === sn.recent.length ? missed + '+' : missed));
+      }
+      return '<li class="pm-tr-rep is-' + r.inj.cls + '" title="' + esc(r.inj.detail || r.inj.label) + '">' +
+        '<span class="pm-tr-badge">' + r.inj.tag + '</span>' +
+        '<span class="pm-tr-rep-who"><b>' + esc(r.p.name) + '</b> <span class="pm-dim">' + esc(r.slot || '') + '</span></span>' +
+        '<span class="pm-tr-rep-st">' + esc(r.inj.label) + '</span>' +
+        (bits.length ? '<span class="pm-tr-rep-sn">' + esc(bits.join(' · ')) + '</span>' : '') +
+        '</li>';
+    }
+    var word = unit === 'def' ? 'front seven' : 'offensive line';
+    return '<div class="pm-tr-report">' +
+      '<div class="pm-tr-rep-head">' + logo(a, 16, 'pm-tr-logo') + '<b>' + esc(a) + '</b> ' + word + '</div>' +
+      (lost.length || hurt.length
+        ? '<ul>' + lost.map(item).join('') + hurt.map(item).join('') + '</ul>'
+        : '<p class="pm-note-none">No starters on the injury report.</p>') +
+      '</div>';
+  }
+
+  /* League pressure rate, for the projected line. */
+  function leaguePress() {
+    var db = 0, pr = 0;
+    Object.keys(trenches.teams).forEach(function (a) {
+      var d = trenches.teams[a].pressure;
+      if (d) { db += d.def.season.dropbacks; pr += d.def.season.pressures; }
+    });
+    return db ? 100 * pr / db : null;
+  }
+
+  /* Offense | label | defense, each tinted by its league rank: the offense's
+   * 1 is the lowest rate allowed, the defense's the highest. */
+  function pressureTable(off, def, O, D) {
+    var po = O.pressure, pd = D.pressure;
+    if (!po || !pd) return '';
+    var rows = [];
+    function row(label, title, o, d) {
+      rows.push('<tr>' + o + mid(label, title) + d + '</tr>');
+    }
+    function rate(x, rank) {
+      return '<td' + heat(rank, 32, 'pm-big') + '>' + fmt(x) + '% <span class="pm-dim">#' + rank + '</span></td>';
+    }
+    function count(x, of) {
+      return '<td>' + x + (of ? ' <span class="pm-dim">/ ' + of + ' db</span>' : '') + '</td>';
+    }
+    [['season', 'Season'], ['recent', 'Last ' + (trenches.lastN || 4) + ' games']].forEach(function (span) {
+      var o = po.off[span[0]], d = pd.def[span[0]];
+      rows.push(sec(span[1] + ' · ' + esc(off) + ' allowed vs ' + esc(def) + ' generated'));
+      row('Pressure', 'Dropbacks ending in a sack or a QB hit', rate(o.pressRate, o.pressRateRank), rate(d.pressRate, d.pressRateRank));
+      row('Sack %', 'Sacks per dropback', rate(o.sackRate, o.sackRateRank), rate(d.sackRate, d.sackRateRank));
+      row('Sacks', 'Sacks, and the dropbacks they came from', count(o.sacks, o.dropbacks), count(d.sacks, d.dropbacks));
+      row('QB hits', 'Hits on the quarterback that were not sacks', count(o.hits), count(d.hits));
+    });
+    // The projection: the two season rates met halfway, as the page's other
+    // projections are, against the league's.
+    var lg = leaguePress();
+    var proj = (po.off.season.pressRate + pd.def.season.pressRate) / 2;
+    var projRecent = (po.off.recent.pressRate + pd.def.recent.pressRate) / 2;
+    var edge = lg == null ? null : proj - lg;
+    var verdict = edge == null ? '' : Math.abs(edge) < 1 ? 'about league average'
+      : edge > 0 ? esc(def) + ' front has the edge' : esc(off) + ' line has the edge';
+    return '<section class="pm-block pm-tr-proj" aria-label="Projected pressure">' +
+      '<div class="pm-imp is-key"><span class="pm-k">Projected pressure</span><b>' + fmt(proj) + '%</b>' +
+      '<span class="pm-imp-sub">last ' + (trenches.lastN || 4) + ': ' + fmt(projRecent) + '%</span></div>' +
+      '<div class="pm-imp"><span class="pm-k">League avg</span><b>' + fmt(lg) + '%</b>' +
+      '<span class="pm-imp-sub">' + verdict + '</span></div>' +
+      '</section>' +
+      '<section class="pm-block" aria-label="Pressure and sacks">' +
+      '<table class="pm-table">' +
+      '<colgroup><col><col class="pm-col-label"><col></colgroup>' +
+      '<thead><tr>' + teamHead(off) + '<th scope="col" class="pm-mid">' +
+      'O vs D</th>' + teamHead(def) + '</tr></thead>' +
+      '<tbody>' + rows.join('') + '</tbody></table></section>';
+  }
+
+  function trenchesBlock(g) {
+    if (!trenches) {
+      return '<section class="pm-block"><p class="pm-note-none pm-note-msg">' +
+        (trenchesErr ? 'Could not load the trenches data.' : 'Loading the trenches…') + '</p></section>';
+    }
+    var off = state.tside === 'home' ? g.home : g.away;
+    var def = off === g.home ? g.away : g.home;
+    var O = trenches.teams[off], D = trenches.teams[def];
+    if (!O || !D) {
+      return '<section class="pm-block"><p class="pm-note-none pm-note-msg">No depth chart for ' +
+        esc(!O ? off : def) + '.</p></section>';
+    }
+    return '<section class="pm-block pm-tr" aria-label="' + esc(off + ' offensive line against the ' + def + ' front seven') + '">' +
+      '<div class="pm-chart-head"><span class="pm-sec"><span class="pm-sec-title">' + esc(off) + ' line vs ' + esc(def) + ' front</span>' +
+      ' · ' + esc(D.front || '') + '</span>' +
+      '<span class="pm-key">' + (live[off] && live[def] ? 'Injuries live' : 'Injuries as of build') + '</span></div>' +
+      fieldHtml(off, def, O, D) +
+      '<div class="pm-tr-reports">' + reportHtml(def, D, 'def') + reportHtml(off, O, 'off') + '</div>' +
+      '</section>' +
+      pressureTable(off, def, O, D);
+  }
+
   /* ---------- Notes ----------
    * The game page's notes card, with a third section: the matchup's own
    * notes ahead of each side's. A team's are its notes filed against this
@@ -879,6 +1182,7 @@
     var after = state.tab === 'metrics' ? impliedHtml(g) + chartBlock(g)
       : state.tab === 'opponents' ? logTable(g)
       : state.tab === 'notes' ? notesBlock(g)
+      : state.tab === 'trenches' ? trenchesBlock(g)
       : quarterTable(g);
     return '<div class="pm-game">' +
       '<section class="pm-block" aria-label="' + esc(title) + '">' +
@@ -917,6 +1221,32 @@
       quartersLoading = false;
       if (state.tab === 'quarters') render();
     });
+  }
+
+  /* The trenches build, the first time the tab opens; then this hour's
+   * injury report for the game's two teams, once per game. A failed report
+   * leaves the build's copy in place. */
+  function loadTrenches(g) {
+    if (!trenches && !trenchesLoading) {
+      trenchesLoading = true;
+      trenchesErr = false;
+      getJson(TRENCHES_URL).then(function (d) {
+        trenches = d && d.teams ? d : null;
+        trenchesErr = !trenches;
+      }).catch(function () {
+        trenchesErr = true;
+      }).then(function () {
+        trenchesLoading = false;
+        if (state.tab === 'trenches') render();
+      });
+    }
+    var key = gameKey(g);
+    if (liveTried[key]) return;
+    liveTried[key] = true;
+    getJson(LIVE_URL + encodeURIComponent(g.away + ',' + g.home)).then(function (d) {
+      Object.keys((d && d.teams) || {}).forEach(function (a) { live[a] = d.teams[a]; });
+      if (state.tab === 'trenches') render();
+    }).catch(function () { /* the build's report stands */ });
   }
 
   /* The note store, the first time the Notes tab opens. The dialog is wired
@@ -1022,6 +1352,15 @@
     viewbar.hidden = !pick;
     document.getElementById('pm-games').hidden = !pick || state.tab !== 'metrics';
     document.getElementById('pm-qview').hidden = !pick || state.tab !== 'quarters';
+    var tside = document.getElementById('pm-tside');
+    tside.hidden = !pick || state.tab !== 'trenches';
+    if (pick) {
+      var tb = tside.querySelectorAll('button');
+      tb[0].textContent = pick.g.away + ' O vs ' + pick.g.home + ' D';
+      tb[1].textContent = pick.g.home + ' O vs ' + pick.g.away + ' D';
+      tb[0].title = pick.g.away + ' offensive line against the ' + pick.g.home + ' front seven';
+      tb[1].title = pick.g.home + ' offensive line against the ' + pick.g.away + ' front seven';
+    }
     drawn = {};
     if (!pick) {
       board.innerHTML = banner + pickerHtml(list);
@@ -1029,6 +1368,7 @@
     }
     if (state.tab === 'quarters') loadQuarters();
     if (state.tab === 'notes') loadNotes();
+    if (state.tab === 'trenches') loadTrenches(pick.g);
     drawn[gameKey(pick.g)] = pick.g;
     var top = 30;
     [pick.g.away, pick.g.home].forEach(function (a) {
@@ -1067,6 +1407,20 @@
       t = 'Game notes are about this matchup alone. A team\'s are its notes filed against the ' +
         roundLabel(state.round) + ' round, the same ones the game page and the Playoff Manifesto show. ' +
         'Signed in, add one under any section; the pencil on your own note edits it.';
+    } else if (state.tab === 'trenches') {
+      t = 'The field is drawn from behind the offense: its line at the bottom, the defense\'s base front (' +
+        '3-4 or 4-3) across the ball, so the defense\'s right end lines up over the left tackle. ' +
+        'Slots and depth are the newest ESPN depth chart (nflverse). A starter who is out is replaced by the next ' +
+        'healthy man at his slot, marked "for" whom he replaces. Badges: Q questionable, D doubtful, OUT, IR, PUP; ' +
+        'hover or focus a player for the injury news, his snaps over the last four games and his numbers. ' +
+        'Statuses are balldontlie\'s injury report (live), then Sleeper\'s. ' +
+        'Lost starters are linemen and front-seven players with ' + ((trenches && trenches.regularStarts) || 3) +
+        '+ starts (half the unit\'s snaps or more, off PFR snap counts) who are now out, even if the depth chart has dropped them. ' +
+        'Front-seven chips show sacks and QB hits that were not sacks; line chips show starts and snap share when active. ' +
+        'Pressure is a dropback ending in a sack or a QB hit, the Playoff Manifesto\'s definition, off nflverse play-by-play; ' +
+        'ranks are 1-32, the offense\'s 1 the fewest allowed. Projected pressure meets the offense\'s rate allowed ' +
+        'and the defense\'s rate generated halfway.' +
+        (trenches && trenches.builtAt ? ' Built ' + trenches.builtAt.slice(0, 10) + '.' : '');
     } else if (state.tab === 'opponents') {
       t = 'Playoff teams are the current 1-7 seeds in either conference. Margin is points for minus against; ' +
         'hover a game for its score. The season log under it shades games against playoff teams.';
@@ -1134,6 +1488,7 @@
     if (state.tab !== 'metrics') q.set('tab', state.tab);
     if (state.games !== 'playoff') q.set('games', state.games);
     if (state.qview !== 'net') q.set('qview', state.qview);
+    if (state.tside !== 'away') q.set('side', state.tside);
     var s = q.toString();
     history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
   }
@@ -1151,9 +1506,18 @@
     if (q.get('games') === 'all') state.games = 'all';
     var qv = (q.get('qview') || '').toLowerCase();
     if (QVIEWS.indexOf(qv) >= 0) state.qview = qv;
+    if (q.get('side') === 'home') state.tside = 'home';
   }
 
   function wire() {
+    document.getElementById('pm-tside').addEventListener('click', function (e) {
+      var btn = e.target.closest('button');
+      if (!btn || btn.getAttribute('data-tside') === state.tside) return;
+      state.tside = btn.getAttribute('data-tside');
+      syncSeg('pm-tside', 'data-tside', state.tside);
+      render();
+      writeUrl();
+    });
     document.getElementById('pm-qview').addEventListener('click', function (e) {
       var btn = e.target.closest('button');
       if (!btn || btn.getAttribute('data-qview') === state.qview) return;
@@ -1246,6 +1610,7 @@
   syncSeg('pm-round', 'data-round', state.round);
   syncGamesToggle();
   syncSeg('pm-qview', 'data-qview', state.qview);
+  syncSeg('pm-tside', 'data-tside', state.tside);
   syncTabs();
   wire();
 

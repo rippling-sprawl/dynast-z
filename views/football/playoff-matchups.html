@@ -65,6 +65,7 @@
         <button type="button" class="dd-btn pm-view" role="tab" data-tab="metrics" id="tab-metrics" aria-controls="pm-board" aria-selected="true">Metrics</button>
         <button type="button" class="dd-btn pm-view" role="tab" data-tab="opponents" id="tab-opponents" aria-controls="pm-board" aria-selected="false" tabindex="-1">Opponents</button>
         <button type="button" class="dd-btn pm-view" role="tab" data-tab="quarters" id="tab-quarters" aria-controls="pm-board" aria-selected="false" tabindex="-1">Quarter Splits</button>
+        <button type="button" class="dd-btn pm-view" role="tab" data-tab="trenches" id="tab-trenches" aria-controls="pm-board" aria-selected="false" tabindex="-1">Trenches</button>
         <button type="button" class="dd-btn pm-view" role="tab" data-tab="notes" id="tab-notes" aria-controls="pm-board" aria-selected="false" tabindex="-1">Notes</button>
       </div>
       <!-- The open tab's key, kept out of the way in a modal. Outside the
@@ -104,6 +105,12 @@
         <button type="button" data-qview="net" aria-pressed="true">Net</button>
         <button type="button" data-qview="od" aria-pressed="false" title="Away offense vs home defense">Offense vs Defense</button>
         <button type="button" data-qview="do" aria-pressed="false" title="Away defense vs home offense">Defense vs Offense</button>
+      </div>
+      <!-- Trenches: whose line meets whose front. The labels name the teams,
+           so render() fills them per game. -->
+      <div class="pm-seg" id="pm-tside" role="group" aria-label="Which offense" hidden>
+        <button type="button" data-tside="away" aria-pressed="true"></button>
+        <button type="button" data-tside="home" aria-pressed="false"></button>
       </div>
     </div>
 

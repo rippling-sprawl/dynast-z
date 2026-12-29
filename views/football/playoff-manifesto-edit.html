@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/app-touch-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dynast-Z">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Manifesto Inputs | Dynast-Z</title>
+  <script src="/scripts/base/theme.js"></script>
+  <link rel="stylesheet" href="/styles/base/theme.css">
+  <link rel="stylesheet" href="/styles/base/styles.css">
+  <link rel="stylesheet" href="/styles/base/hub.css">
+  <link rel="stylesheet" href="/styles/primary/playoff-manifesto-edit.css">
+</head>
+<!--
+  Playoff Manifesto — the admin editor for its raw metric values.
+
+  One grid: every team down the side, the ten inputs across in weight order.
+  A cell is the value the Manifesto scores with — the built one from
+  data/playoff_manifesto_2026.json, or an admin's override from
+  /api/manifesto (Supabase manifesto_overrides) standing over it. Typing stages
+  a change; the league is re-scored live so the rank, z and composite show what
+  the change would do; Save writes every staged change in one request.
+
+  "Needs a look" lists what is stale or suspect in the inputs (preseason ranks
+  still in force, small samples, outliers), and the same cells carry a flag.
+
+  The re-scoring mirrors scripts/build_playoff_manifesto.py and the Manifesto
+  page: z against all 32 teams, sample stdev, rounded to one decimal, the
+  INVERTED metrics negated. Keep the three in step.
+-->
+<body class="masters-body">
+  <div id="header-mount"></div>
+  <div id="nav-drawer-mount"></div>
+  <script src="/scripts/base/auth.js"></script>
+  <script src="/scripts/base/standalone.js"></script>
+  <script src="/scripts/base/nav.js"></script>
+  <script>initPage();</script>
+
+  <div class="masters-content ed-page">
+    <a class="ed-back" href="/football/playoff-manifesto">&larr; Playoff Manifesto</a>
+    <h2>Manifesto Inputs</h2>
+    <p class="ed-sub" id="ed-sub">Loading…</p>
+
+    <div class="ed-banner" id="ed-banner" role="alert" hidden></div>
+
+    <section class="ed-issues" id="ed-issues" aria-labelledby="ed-issues-h" hidden>
+      <h3 id="ed-issues-h">Needs a look</h3>
+      <ul id="ed-issue-list"></ul>
+    </section>
+
+    <div class="ed-toolbar">
+      <div class="ed-seg" id="ed-view" role="group" aria-label="Teams shown">
+        <button type="button" data-view="alive" aria-pressed="true">Contenders</button>
+        <button type="button" data-view="all" aria-pressed="false">All 32</button>
+      </div>
+      <div class="ed-seg" id="ed-conf" role="group" aria-label="Conference">
+        <button type="button" data-conf="all" aria-pressed="true">All</button>
+        <button type="button" data-conf="AFC" aria-pressed="false">AFC</button>
+        <button type="button" data-conf="NFC" aria-pressed="false">NFC</button>
+      </div>
+      <span class="ed-count" id="ed-count"></span>
+      <span class="ed-keys">
+        <kbd>Enter</kbd>/<kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Esc</kbd> undo cell · empty cell = built value
+      </span>
+    </div>
+
+    <div class="ed-wrap">
+      <table class="ed-grid" id="ed-grid">
+        <thead><tr id="ed-head"></tr></thead>
+        <tbody id="ed-body"><tr><td class="ed-empty" colspan="99">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="ed-legend">
+      <span><i class="lg lg-over"></i>override (built value on hover)</span>
+      <span><i class="lg lg-dirty"></i>unsaved</span>
+      <span><i class="lg lg-flag"></i>flagged — hover for why</span>
+    </div>
+  </div>
+
+  <div class="ed-savebar" id="ed-savebar" hidden>
+    <div class="ed-savebar-in">
+      <div class="ed-save-sum">
+        <strong id="ed-save-n"></strong>
+        <span id="ed-save-list"></span>
+      </div>
+      <span class="ed-save-msg" id="ed-save-msg" role="status"></span>
+      <button type="button" class="ed-btn" id="ed-discard">Discard</button>
+      <button type="button" class="ed-btn is-primary" id="ed-save">Save</button>
+    </div>
+  </div>
+
+  <script src="/scripts/primary/playoff-manifesto-edit.js"></script>
+</body>
+</html>

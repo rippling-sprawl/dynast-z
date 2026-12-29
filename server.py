@@ -339,6 +339,21 @@ def team_season_stats_api():
     return _team_season_stats_api
 
 
+_trenches_api = None
+
+
+def trenches_api():
+    """Load api/trenches.py. Lazily, for the same reason as above."""
+    global _trenches_api
+    if _trenches_api is None:
+        import importlib.util
+        path = os.path.join(DATA_DIR, "api", "trenches.py")
+        spec = importlib.util.spec_from_file_location("trenches_api", path)
+        _trenches_api = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_trenches_api)
+    return _trenches_api
+
+
 _bun_notes_api = None
 
 
@@ -2164,6 +2179,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             else:
                 self._json_response(200, payload)
         # Its data, through the deployed function's own loader and validation.
+        # The Trenches tab's live injury report, off balldontlie.
+        elif self.path.split("?")[0] == "/api/trenches":
+            api = trenches_api()
+            teams, error = api.parse(parse_qs(urlparse(self.path).query))
+            if error:
+                self._json_response(400, {"error": error})
+                return
+            try:
+                self._json_response(200, api.load(teams))
+            except ValueError as e:
+                self._json_response(400, {"error": str(e)})
+            except Exception as e:  # noqa: BLE001
+                self._json_response(502, {"error": str(e)})
         elif self.path.split("?")[0] == "/api/team-season-stats":
             api = team_season_stats_api()
             season, error = api.parse(parse_qs(urlparse(self.path).query))
@@ -2453,6 +2481,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # still alive. See scripts/build_playoff_manifesto.py.
         elif self.path.split("?")[0] == "/football/playoff-manifesto":
             self.path = "/views/football/playoff-manifesto.html"
+            super().do_GET()
+        # The admin editor for its raw metric values (api/manifesto.py).
+        elif self.path.split("?")[0] == "/football/playoff-manifesto/edit":
+            self.path = "/views/football/playoff-manifesto-edit.html"
             super().do_GET()
         # Query string tolerated: the page keeps its round and conference in ?round=&conf=.
         elif self.path.split("?")[0] == "/football/playoff-matchups":
