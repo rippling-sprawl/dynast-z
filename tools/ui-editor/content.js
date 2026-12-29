@@ -58,6 +58,7 @@
         <div class="help">↑/↓ or Alt+scroll: cycle overlapping elements · Click: select · Esc: close / exit</div>
         <div class="actions">
           <button data-a="clear">Clear</button>
+          <button data-a="folder" class="folder">📁 Set folder</button>
           <span class="flex"></span>
           <button data-a="copy">Copy</button>
           <button data-a="submit" class="primary">Submit</button>
@@ -660,6 +661,7 @@
       else if (a === 'clear') { if (changes.length && confirm(`Clear all ${changes.length} changes?`)) { revertAll(); changes = []; persist(); } }
       else if (a === 'copy') copyPrompt(false);
       else if (a === 'submit') copyPrompt(true);
+      else if (a === 'folder') pickDir();
       return;
     }
     if (li) {
@@ -742,19 +744,83 @@
     return ok;
   }
 
+  // ── Export folder ──
+  // Submit writes the .md straight into the project root, so a new Claude
+  // session can read it without touching ~/Downloads. The folder is picked
+  // once (File System Access API, no extension permission needed) and its
+  // handle kept in this origin's IndexedDB; Chrome re-confirms access with a
+  // one-click prompt when it lapses. Without a folder it falls back to a download.
+  const idb = (mode, fn) => new Promise((res, rej) => {
+    const open = indexedDB.open('dz-ui-editor', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('kv');
+    open.onerror = () => rej(open.error);
+    open.onsuccess = () => {
+      const tx = open.result.transaction('kv', mode);
+      const req = fn(tx.objectStore('kv'));
+      tx.oncomplete = () => res(req?.result);
+      tx.onerror = () => rej(tx.error);
+    };
+  });
+  const getSavedDir = () => idb('readonly', (st) => st.get('dir')).catch(() => null);
+  const setSavedDir = (h) => idb('readwrite', (st) => (h ? st.put(h, 'dir') : st.delete('dir'))).catch(() => {});
+
+  async function pickDir() {
+    if (!window.showDirectoryPicker) { toast('This Chrome has no folder picker; exports will download instead.'); return null; }
+    let dir;
+    try { dir = await showDirectoryPicker({ id: 'dz-ui-editor', mode: 'readwrite', startIn: 'desktop' }); }
+    catch { return null; } // cancelled
+    let isRepo = true;
+    try { await dir.getFileHandle('server.py'); } catch { isRepo = false; }
+    await setSavedDir(dir);
+    renderFolder(dir);
+    if (!isRepo) toast(`"${dir.name}" has no server.py, so it may not be the project root. Click the folder button to change it.`, 6000);
+    return dir;
+  }
+
+  // Must run before any other await in the click handler: requestPermission and
+  // showDirectoryPicker both need the click's user activation.
+  async function exportDir() {
+    const dir = await getSavedDir();
+    if (!dir) return pickDir();
+    try {
+      if ((await dir.queryPermission({ mode: 'readwrite' })) === 'granted') return dir;
+      if ((await dir.requestPermission({ mode: 'readwrite' })) === 'granted') return dir;
+    } catch {}
+    return null;
+  }
+
+  async function renderFolder(dir) {
+    dir = dir === undefined ? await getSavedDir() : dir;
+    const b = $('[data-a=folder]');
+    b.textContent = dir ? '📁 ' + dir.name : '📁 Set folder';
+    b.title = dir ? `Exports are written to ${dir.name}/. Click to change.` : 'Pick the project root so Submit writes the .md there (otherwise it downloads)';
+  }
+
   async function copyPrompt(submit) {
     if (!changes.length) { toast('No changes yet.'); return; }
     const text = buildPrompt();
+    const dir = submit ? await exportDir() : null;
     const copied = await copyText(text);
     if (!submit) { toast(copied ? 'Prompt copied.' : 'Copy failed.'); return; }
-    const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+    const name = `dz-ui-changes-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.md`;
+    if (dir) {
+      try {
+        const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
+        await w.write(text);
+        await w.close();
+        toast(`${copied ? 'Copied + s' : 'S'}aved ${dir.name}/${name}. In a new Claude session run /ui-changes.`, 6000);
+        return;
+      } catch (err) {
+        toast(`Couldn't write to ${dir.name}/ (${err.name}); downloading instead.`, 5000);
+      }
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
-    a.download = `dz-ui-changes-${stamp}.md`;
+    a.download = name;
     root.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    toast(`${copied ? 'Copied + s' : 'S'}aved ${a.download}. In a new Claude session run /ui-changes (or paste).`, 6000);
+    if (!dir) toast(`${copied ? 'Copied + d' : 'D'}ownloaded ${name} (no project folder set). Click 📁 to save into the repo.`, 6000);
   }
 
   // ───────────────────────── toast / toggle ─────────────────────────
@@ -777,6 +843,7 @@
       changes = load();
       reapplyAll();
       renderPanel();
+      renderFolder();
       sessionStorage.setItem(ON_KEY, '1');
     } else {
       closeDialog(true);
@@ -841,6 +908,7 @@ button.danger { color: #ff8a8a; border-color: #5a2a2a; }
 .list li button:hover { color: #ff8a8a; }
 .empty, .help { padding: 8px 12px; color: #8b939e; }
 .help { font-size: 11px; border-top: 1px solid #1f242b; }
+.actions .folder { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #a7afba; }
 .actions { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #2a3038; }
 
 #dlg { position: fixed; top: 12px; right: 12px; width: 360px; max-height: calc(100vh - 24px); overflow: auto; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }

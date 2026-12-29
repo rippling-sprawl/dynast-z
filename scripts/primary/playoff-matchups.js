@@ -432,10 +432,10 @@
       var band = i % 2 === 1;
       if (i) s += '<line class="pm-c-rule" x1="0" x2="' + width + '" y1="' + top + '" y2="' + top + '"/>';
       s += chartRow({ top: top, h: rowH, width: width, x: x, band: band, cls: sd.cls,
-        label: t.off + ' offense · scored · ' + t.games.off.length + ' g', lo: t.o.lo, med: t.o.med, hi: t.o.hi,
+        label: t.off + ' offense', lo: t.o.lo, med: t.o.med, hi: t.o.hi,
         dots: gameDots(t.games.off, 'pf', t.off) });
       s += chartRow({ top: top + rowH, h: rowH, width: width, x: x, band: band, cls: sd.ocls,
-        label: t.def + ' defense · allowed · ' + t.games.def.length + ' g', lo: t.d.lo, med: t.d.med, hi: t.d.hi,
+        label: t.def + ' defense', lo: t.d.lo, med: t.d.med, hi: t.d.hi,
         dots: gameDots(t.games.def, 'pa', t.def) });
       s += chartRow({ top: top + 2 * rowH, h: rowH, width: width, x: x, band: band, cls: sd.cls, proj: true,
         label: t.off + ' team total' + (t.shift ? ' (' + (t.shift > 0 ? '+' : '−') + Math.abs(t.shift) + ' home field)' : ''), lo: t.lo, med: t.med, hi: t.hi });
@@ -639,14 +639,14 @@
       //   od: away scored (high green) vs home allowed (high green: good for the offense)
       //   do: away allowed (low green) vs home scored (low green: good for the defense)
       var sides = v === 'od'
-        ? [{ a: g.away, side: 'pf', word: 'offense · scored', dir: 1 }, { a: g.home, side: 'pa', word: 'defense · allowed', dir: 1 }]
+        ? [{ a: g.away, side: 'pf', word: 'offense', dir: 1 }, { a: g.home, side: 'pa', word: 'defense', dir: 1 }]
         : v === 'do'
-          ? [{ a: g.away, side: 'pa', word: 'defense · allowed', dir: -1 }, { a: g.home, side: 'pf', word: 'offense · scored', dir: -1 }]
+          ? [{ a: g.away, side: 'pa', word: 'defense', dir: -1 }, { a: g.home, side: 'pf', word: 'offense', dir: -1 }]
           : [{ a: g.away, side: 'net', word: 'net', dir: 1 }, { a: g.home, side: 'net', word: 'net', dir: 1 }];
       body = '';
       sides.forEach(function (s) {
         s.agg = qAgg(games[s.a], s.side);
-        body += qGroup(s.a, s.word, s.agg.n + ' games');
+        body += qGroup(s.a, s.word);
         body += s.agg.n
           ? qRow('Average', s.agg.avg, s.dir, net, s.agg.ot > 0) + qRow('Median', s.agg.med, s.dir, net, s.agg.ot > 0)
           : qMsg('No completed games yet for ' + s.a + '.');

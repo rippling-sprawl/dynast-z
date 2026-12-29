@@ -21,8 +21,13 @@ and `http://127.0.0.1` (any port), with no extension permissions. `tools/` is in
   free-text note. Edits preview live. Delete fades while the dialog is open and hides once added.
 - **Panel** (bottom-left): the queue. Click an item to reopen it, × to drop it.
   **Pause** lets you use the page normally (e.g. open a menu) and then resume picking.
-- **Submit**: copies the prompt and downloads `dz-ui-changes-<time>.md`. In a new
-  Claude Code session run `/ui-changes`, which reads the newest file in `~/Downloads`, or paste the prompt.
+- **Submit**: copies the prompt and writes `dz-ui-changes-<time>.md` into the
+  project root (gitignored). The first Submit asks you to pick the folder: choose
+  the `dynast-z` repo root. The **📁** button shows the current folder and lets you
+  change it. Chrome keeps the choice, and may ask once per visit to re-allow
+  access (choose "Allow on every visit" to stop that). With no folder set, it falls
+  back to a download. In a new Claude Code session run `/ui-changes`, which reads
+  the newest export, or paste the prompt.
 - Turning the editor off reverts every preview. The queue lives in the page
   origin's `localStorage`, so it spans pages and reloads until you **Clear**.
 

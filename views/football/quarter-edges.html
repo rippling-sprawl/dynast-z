@@ -62,7 +62,7 @@
      *   Defensive Edges  the same over points allowed: High Scores are the
      *                    weakest defenses meeting, Low Scores the toughest.
      *
-     * For each of 1Q, 1H, 3Q and 2H. A matchup can lead more than one period,
+     * For each of 1Q, 2Q, 3Q, 4Q, 1H and 2H. A matchup can lead more than one period,
      * but only once in each list.
      *
      * The URL is the state: ?week=N (the current week when left out) and
@@ -73,9 +73,12 @@
 
     // Each period is a sum over the [q1, q2, q3, q4, ot] line. OT is in none.
     var PERIODS = [
+      // Laid out two across: the quarters in pairs, then the halves.
       { key: '1q', label: '1Q', sub: '1st quarter', idx: [0] },
-      { key: '1h', label: '1H', sub: '1st half', idx: [0, 1] },
+      { key: '2q', label: '2Q', sub: '2nd quarter', idx: [1] },
       { key: '3q', label: '3Q', sub: '3rd quarter', idx: [2] },
+      { key: '4q', label: '4Q', sub: '4th quarter, no OT', idx: [3] },
+      { key: '1h', label: '1H', sub: '1st half', idx: [0, 1] },
       { key: '2h', label: '2H', sub: '2nd half, no OT', idx: [2, 3] }
     ];
 
