@@ -18,6 +18,10 @@
   <link rel="stylesheet" href="/styles/components/nfl-pickers.css">
   <!-- The Quarter Splits tab is that page's table. -->
   <link rel="stylesheet" href="/styles/primary/quarter-splits.css">
+  <!-- The Notes tab: the game page's bullets and note dialog. The dialog's
+       team grid pins the page with body.lightbox-open, defined here. -->
+  <link rel="stylesheet" href="/styles/base/lightbox.css">
+  <link rel="stylesheet" href="/styles/components/bun-notes.css">
   <link rel="stylesheet" href="/styles/primary/playoff-matchups.css">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -30,6 +34,9 @@
   <script src="/scripts/base/nav.js"></script>
   <script src="/scripts/base/team-colors.js"></script>
   <script src="/scripts/components/nfl-pickers.js"></script>
+  <!-- The page is pinned while the note dialog is up. -->
+  <script src="/scripts/base/scroll-lock.js"></script>
+  <script src="/scripts/primary/bun-notes.js"></script>
   <script>initPage();</script>
 
   <div class="masters-content pm-content">
@@ -53,27 +60,50 @@
 
     <!-- The view tabs: the same underlined row as Player Projections'.
          Hidden, with the tools under them, while the picker is up. -->
-    <div class="pm-views" id="pm-views" role="tablist" aria-label="View">
-      <button type="button" class="dd-btn pm-view" role="tab" data-tab="metrics" id="tab-metrics" aria-controls="pm-board" aria-selected="true">Metrics</button>
-      <button type="button" class="dd-btn pm-view" role="tab" data-tab="opponents" id="tab-opponents" aria-controls="pm-board" aria-selected="false" tabindex="-1">Opponents</button>
-      <button type="button" class="dd-btn pm-view" role="tab" data-tab="quarters" id="tab-quarters" aria-controls="pm-board" aria-selected="false" tabindex="-1">Quarter Splits</button>
+    <div class="pm-viewbar" id="pm-viewbar">
+      <div class="pm-views" id="pm-views" role="tablist" aria-label="View">
+        <button type="button" class="dd-btn pm-view" role="tab" data-tab="metrics" id="tab-metrics" aria-controls="pm-board" aria-selected="true">Metrics</button>
+        <button type="button" class="dd-btn pm-view" role="tab" data-tab="opponents" id="tab-opponents" aria-controls="pm-board" aria-selected="false" tabindex="-1">Opponents</button>
+        <button type="button" class="dd-btn pm-view" role="tab" data-tab="quarters" id="tab-quarters" aria-controls="pm-board" aria-selected="false" tabindex="-1">Quarter Splits</button>
+        <button type="button" class="dd-btn pm-view" role="tab" data-tab="notes" id="tab-notes" aria-controls="pm-board" aria-selected="false" tabindex="-1">Notes</button>
+      </div>
+      <!-- The open tab's key, kept out of the way in a modal. Outside the
+           tablist, so it is not taken for a tab. -->
+      <button type="button" class="pm-info-btn" id="pm-info" aria-haspopup="dialog" aria-controls="pm-info-modal" aria-label="About this view" title="About this view">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+          <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 7.2v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="8" cy="4.9" r="0.95" fill="currentColor"/>
+        </svg>
+      </button>
     </div>
+
+    <dialog class="pm-modal" id="pm-info-modal" aria-labelledby="pm-info-title">
+      <div class="pm-modal-head">
+        <h3 id="pm-info-title">About this view</h3>
+        <button type="button" class="pm-modal-x" data-close aria-label="Close">&times;</button>
+      </div>
+      <div class="pm-modal-body" id="pm-info-body"></div>
+    </dialog>
 
     <!-- The open tab's own toggles: under the tabs, so the tabs never move.
          render() shows the open tab's and hides the rest. -->
     <div class="dd-row pm-tools" id="pm-tools">
       <!-- Metrics: which games feed the team-total chart. -->
-      <!-- Pressed: only games against the current 1-7 seeds. The two labels
-           are stacked, and the pressed state cross-fades between them. -->
-      <button type="button" class="pm-toggle" id="pm-games" aria-pressed="false" title="Only games against the current 1-7 seeds feed the chart">
+      <!-- Pressed (the default): only games against the current 1-7 seeds.
+           The two labels are stacked, and the pressed state cross-fades
+           between them. The icon is Quarter Splits' opponent swap: it
+           switches rather than opens. -->
+      <button type="button" class="pm-toggle" id="pm-games" aria-pressed="true" title="Switch to games vs all teams">
+        <svg class="pm-toggle-ico" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 5.5h10M10 3l2.5 2.5L10 8M13.5 10.5h-10M6 8l-2.5 2.5L6 13"/></svg>
         <span class="pm-toggle-txt is-off">vs All Teams</span>
         <span class="pm-toggle-txt is-on">vs Playoff Teams</span>
       </button>
       <!-- Quarter Splits: which units meet, away side first. -->
       <div class="pm-seg" id="pm-qview" role="group" aria-label="Quarter view" hidden>
-        <button type="button" data-qview="od" aria-pressed="true" title="Away offense vs home defense">Offense vs Defense</button>
+        <button type="button" data-qview="net" aria-pressed="true">Net</button>
+        <button type="button" data-qview="od" aria-pressed="false" title="Away offense vs home defense">Offense vs Defense</button>
         <button type="button" data-qview="do" aria-pressed="false" title="Away defense vs home offense">Defense vs Offense</button>
-        <button type="button" data-qview="net" aria-pressed="false">Net</button>
       </div>
     </div>
 

@@ -73,6 +73,27 @@
   const hbox = $('#hbox'), ghost = $('#ghost'), tbox = $('#tbox'), cbox = $('#cbox');
   const panel = $('#panel'), dlg = $('#dlg'), toastEl = $('#toast');
 
+  // Reserve room under the page for the bottom-anchored overlays (the panel,
+  // and the dialog when it's a bottom sheet) so the end of the page can be
+  // scrolled clear of them instead of being stuck underneath.
+  const padStyle = document.createElement('style');
+  padStyle.id = 'dz-ui-editor-pad';
+  function updatePad() {
+    if (!active) { padStyle.remove(); return; }
+    let pad = 0;
+    const sheet = innerWidth <= 600;  // matches the @media bottom-sheet breakpoint
+    for (const el of sheet ? [panel, dlg] : [panel]) {
+      const r = el.getBoundingClientRect();
+      if (r.height) pad = Math.max(pad, innerHeight - r.top);
+    }
+    padStyle.textContent = `html { padding-bottom: ${Math.ceil(pad + 12)}px !important; }`;
+    if (!padStyle.isConnected) (document.head || document.documentElement).appendChild(padStyle);
+  }
+  const padRO = new ResizeObserver(() => updatePad());
+  padRO.observe(panel);
+  padRO.observe(dlg);
+  window.addEventListener('resize', updatePad);
+
   // Keep editor-UI events from reaching page handlers (hotkeys, click-outside).
   for (const t of ['keydown', 'keyup', 'keypress', 'click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'wheel']) {
     root.addEventListener(t, (e) => e.stopPropagation());
@@ -852,6 +873,7 @@
       host.style.display = 'none';
       sessionStorage.removeItem(ON_KEY);
     }
+    updatePad();
     renderHover();
   }
 

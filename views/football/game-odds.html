@@ -3361,10 +3361,12 @@
      * etag column to say so (see fetchBundle), so the cost of a poll that finds
      * nothing is a round trip and no more.
      *
-     * Held to a 60-second floor whatever the plan says, paused while the tab is
-     * hidden, and resumed on the way back — a backgrounded tab polling a live
-     * game every two minutes for three hours is somebody's battery. */
-    var MIN_POLL = 30;
+     * Held to a five-minute floor whatever the plan says, paused while the tab
+     * is hidden, and resumed on the way back. Live scores are off — nothing is
+     * captured while a game is in progress (refresh_plan's `postgame` policy
+     * waits for the final) — so nothing upstream moves faster than this. The
+     * floor matters most once next_ts is behind us and the sweep is late. */
+    var MIN_POLL = 300;
     var MISSING_POLL = 180;     // not captured yet: the sweep decides, not us
     var currentIndex = null;
     var timer = null;

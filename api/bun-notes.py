@@ -45,6 +45,12 @@ NOTE_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 # Optional: the notes filed from Baker's Buns and the game page carry none.
 BOOK = re.compile(r"^[a-z0-9-]{1,40}$")
 
+# The matchup a note is about, away side first — 'NE-DEN' — for the Game
+# section of /football/playoff-matchups' Notes tab. Optional. A game note is
+# about neither club alone, so it is filed with no team, and the client keeps
+# it out of the league-wide lists (see bunNotesFor in bun-notes.js).
+GAME = re.compile(r"^[A-Z]{2,3}-[A-Z]{2,3}$")
+
 
 def supabase_request(path, method="GET", body=None, headers=None):
     url = f"{SUPABASE_URL}/rest/v1/{path}"
@@ -190,6 +196,12 @@ def normalize(note, author_id):
 
     team = (note.get("team") or "").strip().upper()
 
+    game = (note.get("game") or "").strip().upper()
+    if game:
+        if not GAME.match(game):
+            return None, f"invalid game {game!r}"
+        team = ""
+
     data = {
         "id": note_id,
         "team": team,
@@ -209,6 +221,8 @@ def normalize(note, author_id):
         if not isinstance(book, str) or not BOOK.match(book):
             return None, f"invalid book {book!r}"
         data["book"] = book
+    if game:
+        data["game"] = game
     source = clean_source(note.get("source"))
     if source:
         data["source"] = source

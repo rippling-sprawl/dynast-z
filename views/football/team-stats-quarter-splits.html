@@ -65,9 +65,9 @@
         <button type="button" class="dd-swap" id="f-swap" hidden></button>
       </div>
       <div class="qs-seg" role="group" aria-label="Points">
-        <button type="button" data-view="for" aria-pressed="true">Offense</button>
+        <button type="button" data-view="diff" aria-pressed="true">Net</button>
+        <button type="button" data-view="for" aria-pressed="false">Offense</button>
         <button type="button" data-view="against" aria-pressed="false">Defense</button>
-        <button type="button" data-view="diff" aria-pressed="false">Net</button>
       </div>
     </div>
 
@@ -94,13 +94,13 @@
     var sched = null;
     var teams = [];
     var team = '';
-    var view = 'for';     // for | against | diff
+    var view = 'diff';    // diff | for | against
     var doc = null;       // the picked team's games
     var oppDoc = null;    // its next opponent's games, or null
     var next = null;      // { opp, week, home, neutral } from the schedule
     var pinWeek = null;   // the matchup's week, held across an opponent swap
 
-    var VIEWS = ['for', 'against', 'diff'];
+    var VIEWS = ['diff', 'for', 'against'];
     var VIEW_WORD = { 'for': 'offense', against: 'defense', diff: 'net' };
     // The opponent's side of what the toggle shows: what the team scores is
     // set against what the opponent allows, and the other way round.
@@ -125,13 +125,13 @@
     }
 
     /* ---------- the URL is the state ----------
-     *   ?team=DAL&view=against     (view=for, the default, is left out)
+     *   ?team=DAL&view=against     (view=diff, the default, is left out)
      *   &week=15                   the matchup, once an opponent swap pins it */
     function writeParams() {
       var q = new URLSearchParams();
       if (team) q.set('team', team);
       if (team && pinWeek != null) q.set('week', String(pinWeek));
-      if (view !== 'for') q.set('view', view);
+      if (view !== 'diff') q.set('view', view);
       var str = q.toString();
       var url = location.pathname + (str ? '?' + str : '');
       if (url !== location.pathname + location.search) history.replaceState(null, '', url);
@@ -145,7 +145,7 @@
       var w = Number(q.get('week'));
       pinWeek = team && sched.weeks.some(function (x) { return x.week === w; }) ? w : null;
       var v = (q.get('view') || '').toLowerCase();
-      view = VIEWS.indexOf(v) >= 0 ? v : 'for';
+      view = VIEWS.indexOf(v) >= 0 ? v : 'diff';
       syncSeg();
     }
 

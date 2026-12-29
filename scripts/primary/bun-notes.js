@@ -162,11 +162,25 @@
 
   function bunNotesLoaded() { return loaded; }
 
+  /* A note about one game ('NE-DEN', away side first) is filed with no team,
+   * so it is left out here: it belongs to that matchup, not to the league. */
   function bunNotesFor(team, kind) {
     kind = kind || 'note';
     return sortNotes(notes.filter(function (n) {
-      return n.team === team && (n.kind || 'note') === kind;
+      return n.team === team && !n.game && (n.kind || 'note') === kind;
     }));
+  }
+
+  // The notes filed against one matchup, from /football/playoff-matchups.
+  function bunNotesForGame(game) {
+    return sortNotes(notes.filter(function (n) {
+      return n.game === game && (n.kind || 'note') === 'note';
+    }));
+  }
+
+  // How the dialog names a game: "NE at DEN".
+  function gameLabelOf(game) {
+    return String(game || '').replace('-', ' at ');
   }
 
   // Notes filed with no team: about the league, not about a club.
@@ -263,7 +277,7 @@
   var dlg, rowsEl, srcInput, srcHint, errEl, titleEl, deleteBtn;
   var teamBtn, teamGrid, teamDd, weekBtn, weekMenu, weekDd;
   var teams = [];
-  var draft = { team: '', week: 'all' };
+  var draft = { team: '', week: 'all', game: '' };
   var editing = null;          // the note being edited, or null when adding
   var onSaved = function () {};
 
@@ -346,6 +360,8 @@
       var btn = e.target.closest ? e.target.closest('.tp-team, .tp-any') : null;
       if (!btn) return;
       draft.team = btn.getAttribute('data-team') || '';
+      // Picking a team (or League-wide) moves the note off the game.
+      draft.game = '';
       closeDropdown(teamDd, true);
       syncDraft();
     });
@@ -413,7 +429,15 @@
   }
 
   function syncDraft() {
-    syncTeamPicker(teamBtn, teamGrid, draft.team, teams, { emptyLabel: 'League-wide' });
+    syncTeamPicker(teamBtn, teamGrid, draft.team, teams,
+      { emptyLabel: draft.game ? 'Game · ' + gameLabelOf(draft.game) : 'League-wide' });
+    // A game note has no team either, but it is not League-wide.
+    if (draft.game) {
+      [].forEach.call(teamGrid.querySelectorAll('.tp-any'), function (b) {
+        b.classList.remove('is-on');
+        b.setAttribute('aria-pressed', 'false');
+      });
+    }
     syncWeekMenu(weekBtn, weekMenu, draft.week, weekOpt(draft.week).label);
   }
 
@@ -439,6 +463,7 @@
 
     draft.team = editing ? (editing.team || '') : (opts.team || '');
     draft.week = editing ? (editing.week || 'all') : (opts.week || 'all');
+    draft.game = editing ? (editing.game || '') : (opts.game || '');
 
     titleEl.textContent = editing ? 'Edit note' : 'Add notes';
     dlg.setAttribute('aria-label', titleEl.textContent);
@@ -483,6 +508,7 @@
         kind: editing ? (editing.kind || 'note') : 'note',
         text: text
       };
+      if (draft.game) { note.game = draft.game; note.team = ''; }
       if (editing && editing.createdAt) note.createdAt = editing.createdAt;
       if (editing && typeof editing.order === 'number') note.order = editing.order;
       // The notebook a note was filed in stays its notebook, whichever page
@@ -570,7 +596,9 @@
          * about that game's week — so it states the week on the button and the
          * dialog opens on it. */
         open({ team: add.getAttribute('data-note-add') || '',
-               week: add.getAttribute('data-note-week') || 'all' });
+               week: add.getAttribute('data-note-week') || 'all',
+               // A matchup's own notes: /football/playoff-matchups' Game section.
+               game: add.getAttribute('data-note-game') || '' });
       }
     });
   }
@@ -582,6 +610,7 @@
   global.bunNotesLoaded = bunNotesLoaded;
   global.bunNotesFor = bunNotesFor;
   global.bunNotesLeague = bunNotesLeague;
+  global.bunNotesForGame = bunNotesForGame;
   global.bunNoteById = bunNoteById;
   global.canAddNote = canAddNote;
   global.canEditNote = canEditNote;

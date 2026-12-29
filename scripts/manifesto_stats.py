@@ -12,6 +12,7 @@ Per team, offense unless it says otherwise:
                               QB hit, the same definition Baker's Buns' Havoc
                               used (scripts/fetch_nfl_regression.py)
   takeaways / giveaways       interceptions and lost fumbles on scrimmage plays
+  sacks / sacks_allowed       defense: sacks made; offense: sacks taken
   third_*, fourth_*           conversions and attempts on plays the team chose
                               to run; punts and field goals are not attempts
   rz_trips / rz_tds           drives that ran a play from the opponent's 20 or
@@ -62,7 +63,8 @@ def tally(blob):
     def team(t):
         t = _abbr(t)
         if t not in teams:
-            teams[t] = dict(dropbacks=0, pressures=0, takeaways=0, giveaways=0,
+            teams[t] = dict(dropbacks=0, pressures=0, sacks=0, sacks_allowed=0,
+                            takeaways=0, giveaways=0,
                             third_conv=0, third_att=0, fourth_conv=0, fourth_att=0,
                             rz_trips=0, rz_tds=0, pen_count=0, pen_yards=0,
                             def_third_conv=0, def_third_att=0, def_fourth_conv=0,
@@ -120,6 +122,9 @@ def tally(blob):
             dfn["dropbacks"] += 1
             if _flag(row, "sack") or _flag(row, "qb_hit"):
                 dfn["pressures"] += 1
+            if _flag(row, "sack"):
+                dfn["sacks"] += 1
+                off["sacks_allowed"] += 1
             pid = row.get("passer_player_id") or (
                 row.get("rusher_player_id") if _flag(row, "qb_scramble") else "")
             name = row.get("passer_player_name") or (

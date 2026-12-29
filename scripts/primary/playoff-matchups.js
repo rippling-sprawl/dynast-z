@@ -1,6 +1,6 @@
 /* Playoff Matchups — one round's games, side against side.
  *
- * Seeds, SRS, turnovers and the QBs faced come off the Playoff Manifesto
+ * Seeds, SRS, turnovers, sacks, red-zone rates and the QBs faced come off the Playoff Manifesto
  * build (data/playoff_manifesto_<season>.json); every score, record and the
  * week-by-week log comes off the committed schedule, so a result lands here as
  * soon as the schedule file has it.
@@ -19,7 +19,8 @@
  * off its medians), Opponents (every game against a playoff team, its margin
  * and the QB faced, then the whole season's log), and Quarter Splits
  * (points by quarter off /api/quarter-splits, fetched the first time the tab
- * opens).
+ * opens), and Notes (the game page's notes, in three sections: the game
+ * itself, then each side's).
  */
 (function () {
   'use strict';
@@ -28,7 +29,9 @@
   var DATA_URL = '/data/playoff_manifesto_' + SEASON + '.json';
   var SCHED_URL = '/data/nfl_schedule_' + SEASON + '.json';
   var QUARTERS_URL = '/api/quarter-splits?season=' + SEASON;
-  var TABS = ['metrics', 'opponents', 'quarters'];
+  var TABS = ['metrics', 'opponents', 'quarters', 'notes'];
+  // The postseason notebook, as the Playoff Manifesto files it.
+  var NOTE_BOOK = 'playoffs-' + SEASON;
 
   var HFA = 1.5;            // points of home field in every line on the page
   var REG_WEEKS = 18;
@@ -44,15 +47,23 @@
   var gameBtn = document.getElementById('f-game');
   var gameMenu = document.getElementById('game-menu');
   var views = document.getElementById('pm-views');
+  var viewbar = document.getElementById('pm-viewbar');
+  var infoBtn = document.getElementById('pm-info');
+  var infoModal = document.getElementById('pm-info-modal');
+  var infoBody = document.getElementById('pm-info-body');
+  var infoTitle = document.getElementById('pm-info-title');
+  var TAB_NAMES = { metrics: 'Metrics', opponents: 'Opponents', quarters: 'Quarter Splits', notes: 'Notes' };
 
   /* `game` is the matchup on screen: one game's key ("NE-DEN"), or '' for
    * none, which shows the round's matchup picker instead. */
   /* `games` is the chart's sample: 'all' of a team's games, or only those
-   * against a 'playoff' team. */
-  var state = { round: 'wc', game: '', tab: 'metrics', games: 'all', qview: 'od' };
+   * against a 'playoff' team (the default; ?games=all for the rest). */
+  var state = { round: 'wc', game: '', tab: 'metrics', games: 'playoff', qview: 'net' };
   var quarters = null;      // /api/quarter-splits for the season, once fetched
   var quartersErr = false;
   var quartersLoading = false;
+  var notesLoading = false;  // the note store, fetched the first time Notes opens
+  var notesTried = false;
   var drawn = {};           // game key -> game, for the charts on screen
   var chartMax = 50;        // the charts' shared x-axis, set per render
   var menuRound = null;     // the round the matchup menu was last built for
@@ -288,21 +299,47 @@
       var s = teams[a].srs || {};
       return '<td' + heat(s.ranks && s.ranks.dsrs, 32) + '>' + fmt(s.dsrs) + '</td>';
     });
+    rows.push(sec('Key Metrics'));
     row('TO +/-', 'Turnover margin (takeaways–giveaways)', function (a) {
       var r = teams[a].raw || {};
       return '<td' + heat(teams[a].toRank, 32) + '><b class="' + tone(r.turnovers).trim() + '">' +
         signed(r.turnovers, 0) + '</b> <span class="pm-dim">(' + r.takeaways + '–' + r.giveaways + ')</span></td>';
-    }, 'pm-group-start');
+    });
+    row('Sacks +/-', 'Sack margin (sacks made–sacks allowed)', function (a) {
+      var r = teams[a].raw || {};
+      if (r.sackDiff == null) return '<td>—</td>';
+      return '<td' + heat(teams[a].sackRank, 32) + '><b class="' + tone(r.sackDiff).trim() + '">' +
+        signed(r.sackDiff, 0) + '</b> <span class="pm-dim">(' + r.sacks + '–' + r.sacksAllowed + ')</span></td>';
+    });
+    row('RZ %', 'Red-zone efficiency: touchdowns per trip inside the 20 (offense)', function (a) {
+      return rzCell(teams[a].eff && teams[a].eff.off);
+    });
+    row('RZ % D', 'Red-zone touchdowns allowed per opponent trip inside the 20 (defense)', function (a) {
+      return rzCell(teams[a].eff && teams[a].eff.def);
+    });
     return rows.join('');
+  }
+
+  /* One side's red-zone line: TD %, tinted by its league rank, with the
+   * touchdowns and trips behind it. */
+  function rzCell(side) {
+    var z = side && side.redZone;
+    if (!z || z.pct == null) return '<td>—</td>';
+    return '<td' + heat(z.rank, 32) + '>' + fmt(z.pct) + '% <span class="pm-dim">(' +
+      z.conv + '/' + z.att + ')</span></td>';
   }
 
   /* ---------- Metrics: the team-total chart ----------
    * Each side's projected team total, built in the open: the offense's
-   * points scored this season and the other defense's points allowed, each
-   * as its games (dots), its 80% range (the band) and its median (◆). The
-   * projected total is the mean of those two medians, plus or minus half the
-   * home field; its range is the mean of the two ranges. The implied spread
-   * and game total under the chart come off the two projected medians. */
+   * points scored this season and the other defense's points allowed. Every
+   * row answers the same three questions, in the same marks and columns:
+   *   expected value -- the average (| tick) and the median (◆);
+   *   volatility     -- the band spanning 8 in 10 games, and the SD column;
+   *   the games      -- one dot each.
+   * The projected row is the mean of its two input rows (each statistic
+   * averaged), plus or minus half the home field. The implied spread and
+   * game total above the chart come off the two projected rows, by median
+   * and by average. */
 
   function quantile(sorted, p) {
     if (!sorted.length) return null;
@@ -312,7 +349,14 @@
 
   function spreadOf(xs) {
     var s = xs.slice().sort(function (a, b) { return a - b; });
-    return { xs: xs, lo: quantile(s, 0.1), med: quantile(s, 0.5), hi: quantile(s, 0.9) };
+    var n = xs.length, avg = null, sd = null;
+    if (n) {
+      avg = xs.reduce(function (a, b) { return a + b; }, 0) / n;
+      if (n > 1) {
+        sd = Math.sqrt(xs.reduce(function (a, b) { return a + (b - avg) * (b - avg); }, 0) / (n - 1));
+      }
+    }
+    return { xs: xs, n: n, lo: quantile(s, 0.1), med: quantile(s, 0.5), hi: quantile(s, 0.9), avg: avg, sd: sd };
   }
 
   // A team's games in the chart's sample.
@@ -322,18 +366,18 @@
   }
 
   /* `shift` is this side's share of home field: +hfa/2 at home, -hfa/2 away.
-   * `neutral` is the median before it. */
+   * Every statistic of the projection is the mean of the offense's and the
+   * other defense's; SD is not shifted. */
   function sideTotal(off, def, shift) {
     var og = sample(off), dg = sample(def);
     var o = spreadOf(og.map(function (x) { return x.pf; }));
     var d = spreadOf(dg.map(function (x) { return x.pa; }));
     var ok = o.med != null && d.med != null;
+    function mix(k, sh) { return ok && o[k] != null && d[k] != null ? (o[k] + d[k]) / 2 + sh : null; }
     return {
-      off: off, def: def, o: o, d: d, shift: shift,
-      lo: ok ? (o.lo + d.lo) / 2 + shift : null,
-      med: ok ? (o.med + d.med) / 2 + shift : null,
-      hi: ok ? (o.hi + d.hi) / 2 + shift : null,
-      neutral: ok ? (o.med + d.med) / 2 : null,
+      off: off, def: def, o: o, d: d,
+      lo: mix('lo', shift), med: mix('med', shift), hi: mix('hi', shift),
+      avg: mix('avg', shift), sd: mix('sd', 0),
       games: { off: og, def: dg }
     };
   }
@@ -345,9 +389,10 @@
     var ok = away.med != null && home.med != null;
     return {
       away: away, home: home, hfa: hfa,
-      spread: ok ? home.med - away.med : null,   // the home side's edge
-      neutral: ok ? home.neutral - away.neutral : null,
-      total: ok ? home.med + away.med : null
+      spread: ok ? home.med - away.med : null,   // the home side's edge, home field included
+      total: ok ? home.med + away.med : null,
+      spreadAvg: ok ? home.avg - away.avg : null,
+      totalAvg: ok ? home.avg + away.avg : null
     };
   }
 
@@ -357,26 +402,30 @@
     return Math.ceil(x / 10) * 10;
   }
 
-  /* One row: a caption across its top left (and its numbers top right),
-   * then the band, the games and the median on one line. `cls` is the
-   * team's series class; a projected row has no games and a heavier band. */
+  function statTip(label, o) {
+    return label + ' · avg ' + fmt(o.avg) + ', median ' + fmt(o.med) + ', SD ' + fmt(o.sd) +
+      ' · 8 in 10 games ' + fmt(o.lo) + '–' + fmt(o.hi) + (o.n != null ? ' (' + o.n + ' games)' : '');
+  }
+
+  /* One row: a caption across the top (the projected row adds its TT), then the
+   * 8-in-10 band, the games, the average tick and the median diamond on one
+   * line. `cls` is the team's series class; a projected row has no games and
+   * a solid band. */
   function chartRow(o) {
     var s = '';
-    var y = o.top + 26;
+    var y = o.top + 27;
     if (o.band) s += '<rect class="pm-c-band" x="0" y="' + o.top + '" width="' + o.width + '" height="' + o.h + '"/>';
-    s += '<text class="pm-c-cap' + (o.proj ? ' is-proj' : '') + '" x="4" y="' + (o.top + 12) + '">' + esc(o.label) + '</text>';
+    s += '<text class="pm-c-cap' + (o.proj ? ' is-proj' : '') + '" x="6" y="' + (o.top + (o.proj ? 15 : 13)) + '">' + esc(o.label) + '</text>';
+    // The projected team total (its median, which the spread and total use).
+    if (o.proj && o.med != null) {
+      s += '<text class="pm-c-tt" x="' + (o.width - 6) + '" y="' + (o.top + 15) + '" text-anchor="end">' +
+        '<tspan class="pm-c-tt-k">TT </tspan>' + fmt(o.med) + '</text>';
+    }
+    var tip = '<title>' + esc(statTip(o.label, o)) + '</title>';
     if (o.med != null) {
-      s += '<text class="pm-c-val' + (o.proj ? ' is-proj' : '') + '" x="' + (o.width - 4) + '" y="' + (o.top + 12) +
-        '" text-anchor="end">' + (o.proj ? '<tspan class="pm-c-big">' + fmt(o.med) + '</tspan>' : fmt(o.med, 0)) +
-        '<tspan class="pm-c-rng"> ' + fmt(o.lo, o.proj ? 1 : 0) + '–' + fmt(o.hi, o.proj ? 1 : 0) + '</tspan></text>';
       var x1 = o.x(o.lo), x2 = o.x(o.hi);
-      if (o.proj) {
-        s += '<line class="pm-c-range ' + o.cls + '" x1="' + x1 + '" x2="' + x2 + '" y1="' + y + '" y2="' + y + '">' +
-          '<title>' + esc('8 in 10 games: ' + fmt(o.lo) + '–' + fmt(o.hi)) + '</title></line>';
-      } else {
-        s += '<rect class="pm-c-box ' + o.cls + '" x="' + x1 + '" y="' + (y - 8) + '" width="' + Math.max(2, x2 - x1) +
-          '" height="16" rx="4"><title>' + esc('8 in 10 games: ' + fmt(o.lo, 0) + '–' + fmt(o.hi, 0)) + '</title></rect>';
-      }
+      s += '<rect class="pm-c-box ' + o.cls + (o.proj ? ' is-proj' : '') + '" x="' + x1.toFixed(1) + '" y="' + (y - 7) +
+        '" width="' + Math.max(2, x2 - x1).toFixed(1) + '" height="14" rx="4">' + tip + '</rect>';
     }
     // The games, as a small beeswarm so equal scores stay countable.
     var lanes = [0, -4.5, 4.5, -9, 9], placed = [];
@@ -390,19 +439,28 @@
       s += '<circle class="pm-c-dot ' + o.cls + (d.po ? ' is-po' : '') + '" cx="' + cx.toFixed(1) + '" cy="' + (y + lanes[lane]) +
         '" r="3"><title>' + esc(d.tip) + '</title></circle>';
     });
+    // The average: a tick through the band, ringed in the surface.
+    if (o.avg != null) {
+      var ax = o.x(o.avg).toFixed(1), th = o.proj ? 11 : 10;
+      s += '<line class="pm-c-mean-ring" x1="' + ax + '" x2="' + ax + '" y1="' + (y - th) + '" y2="' + (y + th) + '"/>' +
+        '<line class="pm-c-mean" x1="' + ax + '" x2="' + ax + '" y1="' + (y - th) + '" y2="' + (y + th) + '">' +
+        '<title>' + esc(o.label + ' · average ' + fmt(o.avg)) + '</title></line>';
+    }
     if (o.med != null) {
       var mx = o.x(o.med), r = o.proj ? 6.5 : 5;
       s += '<path class="pm-c-diamond' + (o.proj ? ' is-proj' : '') + '" d="M' + mx + ',' + (y - r) + 'L' + (mx + r) + ',' + y +
-        'L' + mx + ',' + (y + r) + 'L' + (mx - r) + ',' + y + 'Z"><title>' + esc('Median ' + fmt(o.med)) + '</title></path>';
+        'L' + mx + ',' + (y + r) + 'L' + (mx - r) + ',' + y + 'Z"><title>' + esc(o.label + ' · median ' + fmt(o.med)) + '</title></path>';
     }
     return s;
   }
 
   function gameDots(list, side, who) {
+    // Rings mark playoff opponents only when the sample has other games.
+    var mixed = state.games !== 'playoff';
     return list.map(function (e) {
       var v = side === 'pf' ? e.pf : e.pa;
       return {
-        v: v, po: !!playoff[e.opp],
+        v: v, po: mixed && !!playoff[e.opp],
         tip: who + ' · Wk ' + e.week + ' ' + (e.home ? 'vs ' : '@ ') + e.opp + ': ' + v +
           (side === 'pf' ? ' scored' : ' allowed') + ' (' + e.result + ' ' + e.pf + '-' + e.pa + ')'
       };
@@ -412,7 +470,8 @@
   function chartSvg(g, width) {
     var P = projection(g);
     var xmax = chartMax;
-    var pad = { l: 10, r: 12, t: 4, b: 24 }, rowH = 40;
+    var headH = 4, rowH = 42;
+    var pad = { l: 12, r: 14, t: headH, b: 24 };
     var pw = width - pad.l - pad.r;
     var x = function (v) { return pad.l + Math.max(0, Math.min(xmax, v)) / xmax * pw; };
     var sides = [
@@ -421,7 +480,9 @@
     ];
     var hgt = pad.t + sides.length * 3 * rowH + pad.b;
     var s = '<svg class="pm-c-svg" width="' + width + '" height="' + hgt + '" viewBox="0 0 ' + width + ' ' + hgt +
-      '" role="img" aria-label="' + esc('Projected team totals: ' + g.away + ' ' + fmt(P.away.med) + ', ' + g.home + ' ' + fmt(P.home.med)) + '">';
+      '" role="img" aria-label="' + esc('Projected team totals: ' +
+        g.away + ' average ' + fmt(P.away.avg) + ', median ' + fmt(P.away.med) + ', SD ' + fmt(P.away.sd) + '; ' +
+        g.home + ' average ' + fmt(P.home.avg) + ', median ' + fmt(P.home.med) + ', SD ' + fmt(P.home.sd)) + '">';
     // Gridlines every 10 behind everything.
     var y0 = hgt - pad.b;
     for (var gx = 10; gx < xmax; gx += 10) {
@@ -431,20 +492,36 @@
       var t = sd.t, top = pad.t + i * 3 * rowH;
       var band = i % 2 === 1;
       if (i) s += '<line class="pm-c-rule" x1="0" x2="' + width + '" y1="' + top + '" y2="' + top + '"/>';
-      s += chartRow({ top: top, h: rowH, width: width, x: x, band: band, cls: sd.cls,
-        label: t.off + ' offense', lo: t.o.lo, med: t.o.med, hi: t.o.hi,
-        dots: gameDots(t.games.off, 'pf', t.off) });
-      s += chartRow({ top: top + rowH, h: rowH, width: width, x: x, band: band, cls: sd.ocls,
-        label: t.def + ' defense', lo: t.d.lo, med: t.d.med, hi: t.d.hi,
-        dots: gameDots(t.games.def, 'pa', t.def) });
-      s += chartRow({ top: top + 2 * rowH, h: rowH, width: width, x: x, band: band, cls: sd.cls, proj: true,
-        label: t.off + ' team total' + (t.shift ? ' (' + (t.shift > 0 ? '+' : '−') + Math.abs(t.shift) + ' home field)' : ''), lo: t.lo, med: t.med, hi: t.hi });
+      s += chartRow(Object.assign({ top: top, h: rowH, width: width, x: x, band: band, cls: sd.cls,
+        label: t.off + ' OFF', dots: gameDots(t.games.off, 'pf', t.off) }, statsOf(t.o)));
+      s += chartRow(Object.assign({ top: top + rowH, h: rowH, width: width, x: x, band: band, cls: sd.ocls,
+        label: t.def + ' DEF', dots: gameDots(t.games.def, 'pa', t.def) }, statsOf(t.d)));
+      s += '<line class="pm-c-sum" x1="' + pad.l + '" x2="' + (width - pad.r) + '" y1="' + (top + 2 * rowH) + '" y2="' + (top + 2 * rowH) + '"/>';
+      s += chartRow(Object.assign({ top: top + 2 * rowH, h: rowH, width: width, x: x, band: band, cls: sd.cls, proj: true,
+        label: t.off + ' projected' }, statsOf(t)));
     });
     s += '<line class="pm-c-axis" x1="' + pad.l + '" x2="' + (width - pad.r) + '" y1="' + y0 + '" y2="' + y0 + '"/>';
     for (var tx = 0; tx <= xmax; tx += 10) {
-      s += '<text class="pm-c-tick" x="' + x(tx) + '" y="' + (y0 + 15) + '" text-anchor="middle">' + tx + '</text>';
+      s += '<text class="pm-c-tick" x="' + x(tx) + '" y="' + (y0 + 15) + '" text-anchor="' +
+        (tx === 0 ? 'start' : tx === xmax ? 'end' : 'middle') + '">' + tx + (tx === xmax ? ' pts' : '') + '</text>';
     }
     return s + '</svg>';
+  }
+
+  function statsOf(o) {
+    return { lo: o.lo, med: o.med, hi: o.hi, avg: o.avg, sd: o.sd, n: o.n };
+  }
+
+  /* The marks' key, under the chart. */
+  function markKey() {
+    return '<div class="pm-c-key" aria-hidden="true">' +
+      '<span><svg width="12" height="12" viewBox="0 0 12 12"><path class="pm-c-diamond" d="M6,1L11,6L6,11L1,6Z"/></svg>Median</span>' +
+      '<span><svg width="6" height="14" viewBox="0 0 6 14"><line class="pm-c-mean" x1="3" x2="3" y1="1" y2="13"/></svg>Average</span>' +
+      '<span><i class="pm-c-key-band"></i>8 in 10 games</span>' +
+      '<span><i class="pm-c-key-dot"></i>One game</span>' +
+      (state.games === 'playoff' ? '' : '<span><i class="pm-c-key-dot is-po"></i>vs playoff team</span>') +
+      '<span class="pm-c-key-sd">Wider band = more volatile</span>' +
+      '</div>';
   }
 
   /* A spread from the favorite's side: "DEN −3.5", or PK. */
@@ -456,18 +533,18 @@
 
   function impliedHtml(g) {
     var P = projection(g);
-    function item(k, v, cls) {
-      return '<div class="pm-imp' + (cls ? ' ' + cls : '') + '"><span class="pm-k">' + k + '</span><b>' + v + '</b></div>';
+    function item(k, v, sub, cls) {
+      return '<div class="pm-imp' + (cls ? ' ' + cls : '') + '"><span class="pm-k">' + k + '</span><b>' + v + '</b>' +
+        (sub ? '<span class="pm-imp-sub">' + sub + '</span>' : '') + '</div>';
     }
     if (P.spread == null) {
       var none = [g.away, g.home].filter(function (a) { return !sample(a).length; });
-      return '<div class="pm-implied"><p class="pm-imp-none">' +
-        esc(none.join(' and ')) + (none.length > 1 ? ' have' : ' has') + ' no games against playoff teams.</p></div>';
+      return '<section class="pm-block pm-implied" aria-label="Implied line"><p class="pm-imp-none">' +
+        esc(none.join(' and ')) + (none.length > 1 ? ' have' : ' has') + ' no games against playoff teams.</p></section>';
     }
-    // Home field shown beside the spread, so its swing can be read off.
-    var out = item('Spread', spreadText(P.spread, g.away, g.home), 'is-key') +
-      (g.neutral ? '' : item('Neutral', spreadText(P.neutral, g.away, g.home))) +
-      item('Total', fmt(P.total), 'is-key');
+    var out = item('Spread · median', spreadText(P.spread, g.away, g.home),
+        'avg ' + spreadText(P.spreadAvg, g.away, g.home), 'is-key') +
+      item('Total · median', fmt(P.total), 'avg ' + fmt(P.totalAvg), 'is-key');
     // The market's numbers, once a game has them: `g.vegas` holds spread
     // (home side's edge, positive when home is favored) and total. Nothing
     // fills it until a source for playoff lines is wired in.
@@ -475,17 +552,16 @@
     if (V && V.spread != null) {
       out += item('Vegas', spreadText(V.spread, g.away, g.home) + ' · ' + fmt(V.total));
     }
-    return '<div class="pm-implied">' + out + '</div>';
+    return '<section class="pm-block pm-implied" aria-label="Implied line">' + out + '</section>';
   }
 
   function chartBlock(g) {
     return '<section class="pm-block pm-chart-block" aria-label="Projected team totals">' +
-      '<div class="pm-chart-head"><span class="pm-sec">Team totals · ' +
-      (g.neutral ? 'neutral site' : g.home + ' +' + (HFA / 2) + ', ' + g.away + ' −' + (HFA / 2)) +
-      (state.games === 'playoff' ? ' · vs playoff teams' : '') + '</span>' +
+      '<div class="pm-chart-head"><span class="pm-sec"><span class="pm-sec-title">Team Totals</span> · ' +
+      (g.neutral ? 'neutral site' : '±' + (HFA / 2) + ' home field') + '</span>' +
       '<span class="pm-key"><i class="pm-sw is-away"></i>' + g.away + '<i class="pm-sw is-home"></i>' + g.home + '</span></div>' +
       '<div class="pm-chart" data-game="' + gameKey(g) + '"></div>' +
-      impliedHtml(g) +
+      markKey() +
       '</section>';
   }
 
@@ -549,7 +625,7 @@
    * away side's projected margin). Quarters are tinted on the page's fixed
    * league-wide scale; 1H, 2H and FT are totals and are not. */
 
-  var QVIEWS = ['od', 'do', 'net'];
+  var QVIEWS = ['net', 'od', 'do'];
   var QCOLS = ['1st', '2nd', '1H', '3rd', '4th', '2H', 'FT'];
   var QTOT = [false, false, true, false, false, true, true];
   var PTS_STEPS = [[0, -1], [5.5, 0], [7, 0.3], [10, 0.7], [13, 1]];
@@ -716,6 +792,56 @@
       '<tbody>' + rows.join('') + '</tbody></table></section>';
   }
 
+  /* ---------- Notes ----------
+   * The game page's notes card, with a third section: the matchup's own
+   * notes ahead of each side's. A team's are its notes filed against this
+   * round, the same pair (team, week) the game page and the Manifesto read,
+   * so a note filed here shows there too. A game's are filed with no team
+   * and the matchup's key ('NE-DEN'), and appear nowhere else. */
+
+  function notesReady() {
+    return typeof bunNotesLoaded === 'function' && bunNotesLoaded();
+  }
+
+  function canAddNotes() {
+    return notesReady() && typeof canAddNote === 'function' && canAddNote();
+  }
+
+  function noteSection(head, list, add) {
+    return '<div class="pm-note-sec">' +
+      '<div class="pm-note-head">' + head + '</div>' +
+      (list.length
+        ? '<ul class="tc-notes">' + list.map(bunNoteBullet).join('') + '</ul>'
+        : '<p class="pm-note-none">Nothing filed.</p>') +
+      (canAddNotes() ? '<button type="button" class="tc-note-add" ' + add + '>+ Add note</button>' : '') +
+      '</div>';
+  }
+
+  function notesBlock(g) {
+    var wk = state.round;
+    if (notesLoading) {
+      return '<section class="pm-block pm-notes"><p class="pm-note-none pm-note-msg">Loading notes…</p></section>';
+    }
+    if (!notesReady()) {
+      return '<section class="pm-block pm-notes"><p class="pm-note-none pm-note-msg">' +
+        'The note store could not be reached.</p></section>';
+    }
+    var key = gameKey(g);
+    function team(a) {
+      var list = bunNotesFor(a).filter(function (n) { return String(n.week) === wk; });
+      var t = teams[a];
+      return noteSection(logo(a, 20, 'pm-note-logo') + '<span>' + esc(t ? t.team : a) + '</span>', list,
+        'data-note-add="' + esc(a) + '" data-note-week="' + esc(wk) + '"');
+    }
+    return '<section class="pm-block pm-notes" aria-label="Notes">' +
+      '<div class="pm-chart-head"><span class="pm-sec">Notes · ' + esc(roundLabel(wk)) + '</span></div>' +
+      noteSection('<span>Game</span><span class="pm-note-sub">' + esc(matchupText(g)) + '</span>',
+        bunNotesForGame(key),
+        'data-note-add="" data-note-week="' + esc(wk) + '" data-note-game="' + esc(key) + '"') +
+      '<div class="pm-note-teams">' + team(g.away) + team(g.home) + '</div>' +
+      '</section>';
+  }
+
   function gameKey(g) { return g.away + '-' + g.home; }
 
   /* The round's games in bracket order, each with the label its card and the
@@ -748,10 +874,11 @@
     var title = (item.conf === 'SB' ? '' : item.conf + ' ') + roundLabel(r) + ' · #' +
       seed(g.away) + ' ' + g.away + (g.neutral ? ' vs #' : ' at #') + seed(g.home) + ' ' + g.home;
     var body = state.tab === 'opponents' ? opponentRows(g)
-      : state.tab === 'quarters' ? ''
-      : metricRows(g);
-    var after = state.tab === 'metrics' ? chartBlock(g)
+      : state.tab === 'metrics' ? metricRows(g)
+      : '';
+    var after = state.tab === 'metrics' ? impliedHtml(g) + chartBlock(g)
       : state.tab === 'opponents' ? logTable(g)
+      : state.tab === 'notes' ? notesBlock(g)
       : quarterTable(g);
     return '<div class="pm-game">' +
       '<section class="pm-block" aria-label="' + esc(title) + '">' +
@@ -789,6 +916,25 @@
     }).then(function () {
       quartersLoading = false;
       if (state.tab === 'quarters') render();
+    });
+  }
+
+  /* The note store, the first time the Notes tab opens. The dialog is wired
+   * once it lands, for a reader who can write. */
+  function loadNotes() {
+    if (notesTried) return;
+    notesTried = true;
+    notesLoading = true;
+    bunNotesConfigure({ book: NOTE_BOOK });
+    bunNotesLoad().then(function () {
+      notesLoading = false;
+      if (canAddNotes()) {
+        initBunNotes({
+          teams: Object.keys(teams).map(function (a) { return { abbr: a, name: teams[a].team }; }),
+          onSaved: render
+        });
+      }
+      if (state.tab === 'notes') render();
     });
   }
 
@@ -873,7 +1019,7 @@
       : '';
 
     // The tabs and their tools are for a picked game only.
-    views.hidden = !pick;
+    viewbar.hidden = !pick;
     document.getElementById('pm-games').hidden = !pick || state.tab !== 'metrics';
     document.getElementById('pm-qview').hidden = !pick || state.tab !== 'quarters';
     drawn = {};
@@ -882,6 +1028,7 @@
       return;
     }
     if (state.tab === 'quarters') loadQuarters();
+    if (state.tab === 'notes') loadNotes();
     drawn[gameKey(pick.g)] = pick.g;
     var top = 30;
     [pick.g.away, pick.g.home].forEach(function (a) {
@@ -889,20 +1036,37 @@
     });
     chartMax = niceMax(top + 1);
     board.innerHTML = banner +
-      '<div class="pm-grid">' + card(pick, r) + '</div>' + pageNote();
+      '<div class="pm-grid">' + card(pick, r) + '</div>';
+    syncInfo();
     drawCharts();
   }
 
-  /* The tab's key, once under the cards rather than in each. */
+  /* The tab's key, in the info modal rather than under the cards. Refilled
+   * on every render, so an open modal follows the toggles and the Quarter
+   * Splits load. */
+  function syncInfo() {
+    var t = pageNote();
+    infoTitle.textContent = TAB_NAMES[state.tab];
+    infoBody.innerHTML = t ? '<p class="pm-note">' + t + '</p>' : '<p class="pm-note">Loading…</p>';
+  }
+
   function pageNote() {
     var t = '';
     if (state.tab === 'metrics') {
       t = (state.games === 'playoff'
         ? 'Only games against the current 1-7 seeds feed the chart, its team totals, spread and total. '
         : '') +
-        'Each band spans 8 in 10 games and ◆ is the median; ringed dots are games against playoff teams. ' +
-        'A team total is the mean of its offense\'s median and the other defense\'s, ±' + (HFA / 2) +
-        ' for home field (none in the Super Bowl). The spread and total come off the two team totals.';
+        'Each row shows expected value two ways, the average (|) and the median (◆), and volatility as the band, ' +
+        'which spans the middle 8 in 10 games: the wider it is, the less a team\'s output can be counted on. ' +
+        'Hover a band for its exact numbers. ' +
+        'A median well off the average means a few blowouts are pulling the average. ' +
+        (state.games === 'playoff' ? '' : 'Ringed dots are games against playoff teams. ') +
+        'A projected row averages each number of its offense\'s row and the other defense\'s, ±' + (HFA / 2) +
+        ' for home field (none in the Super Bowl); its TT is the projected median. The spread and total come off the two projected rows, by median and by average.';
+    } else if (state.tab === 'notes') {
+      t = 'Game notes are about this matchup alone. A team\'s are its notes filed against the ' +
+        roundLabel(state.round) + ' round, the same ones the game page and the Playoff Manifesto show. ' +
+        'Signed in, add one under any section; the pencil on your own note edits it.';
     } else if (state.tab === 'opponents') {
       t = 'Playoff teams are the current 1-7 seeds in either conference. Margin is points for minus against; ' +
         'hover a game for its score. The season log under it shades games against playoff teams.';
@@ -921,7 +1085,7 @@
         '. 1H, 2H and FT are totals and are not heatmapped; OT points are in FT only, marked *. ' +
         'Projected meets the two averages halfway, with no home field.';
     }
-    return t ? '<p class="pm-note">' + t + '</p>' : '';
+    return t;
   }
 
   function syncTabs() {
@@ -952,6 +1116,7 @@
     var btn = document.getElementById('pm-games');
     var on = state.games === 'playoff';
     btn.setAttribute('aria-pressed', String(on));
+    btn.title = on ? 'Switch to games vs all teams' : 'Switch to games vs playoff teams';
     btn.querySelector('.is-on').setAttribute('aria-hidden', String(!on));
     btn.querySelector('.is-off').setAttribute('aria-hidden', String(on));
   }
@@ -967,8 +1132,8 @@
     if (state.round !== 'wc') q.set('round', state.round);
     if (state.game) q.set('game', state.game);
     if (state.tab !== 'metrics') q.set('tab', state.tab);
-    if (state.games !== 'all') q.set('games', state.games);
-    if (state.qview !== 'od') q.set('qview', state.qview);
+    if (state.games !== 'playoff') q.set('games', state.games);
+    if (state.qview !== 'net') q.set('qview', state.qview);
     var s = q.toString();
     history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
   }
@@ -983,7 +1148,7 @@
     if (/^[A-Z]{2,3}-[A-Z]{2,3}$/.test(k)) state.game = k;
     var t = (q.get('tab') || '').toLowerCase();
     if (TABS.indexOf(t) >= 0) state.tab = t;
-    if (q.get('games') === 'playoff') state.games = 'playoff';
+    if (q.get('games') === 'all') state.games = 'all';
     var qv = (q.get('qview') || '').toLowerCase();
     if (QVIEWS.indexOf(qv) >= 0) state.qview = qv;
   }
@@ -1026,6 +1191,13 @@
       render();
       writeUrl();
       window.scrollTo(0, 0);
+    });
+    infoBtn.addEventListener('click', function () {
+      if (!infoModal.open) infoModal.showModal();
+    });
+    // The ×, or a click on the dialog itself (the backdrop), shuts it.
+    infoModal.addEventListener('click', function (e) {
+      if (e.target === infoModal || e.target.closest('[data-close]')) infoModal.close();
     });
     views.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('[data-tab]') : null;
@@ -1088,7 +1260,8 @@
     });
     var list = Object.keys(teams).map(function (a) { return teams[a]; });
     var to = rankAll(list, function (t) { return (t.raw && t.raw.turnovers) || 0; }, true);
-    list.forEach(function (t) { t.toRank = to[t.abbr]; });
+    var sk = rankAll(list, function (t) { return (t.raw && t.raw.sackDiff) || 0; }, true);
+    list.forEach(function (t) { t.toRank = to[t.abbr]; t.sackRank = sk[t.abbr]; });
 
     buildLogs(res[1]);
     render();

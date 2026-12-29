@@ -20,29 +20,24 @@ Two ways to run it
 ------------------
   --once   one sweep and exit. This is the cron shape, and what
            .github/workflows/bdl-refresh.yml runs every 15 minutes.
-  --loop   sweep, sleep until the next game is due, sweep again. This is the
-           game-day shape: GitHub's scheduled runners are best-effort and drift
-           five to fifteen minutes under load, which is fine for a Tuesday and
-           useless for a live game on a two-minute cadence. Run this in a
-           terminal from an hour before kickoff and the live games actually keep
-           up.
+  --loop   sweep, sleep until the next game is due, sweep again. Rarely
+           needed now: there are no in-game captures (see refresh_plan() --
+           live scores and stats are off), so nothing is on a cadence tighter
+           than the pregame lines' ten minutes. The scheduled live loop
+           was removed for that reason.
 
   --loop --exit-when-idle N
-           the same loop, but it gives up and exits 0 once the next game is
-           more than N seconds away. This is what lets the game-day shape run
-           unattended on a schedule: a job started hourly stays alive for a
-           live slate and exits in seconds on a day with no football, so
-           nothing has to predict kickoff times to decide when to start it.
-           See .github/workflows/bdl-live-loop.yml.
+           the same loop, exiting 0 once the next game is more than N seconds
+           away.
 
 Both write to Supabase and nothing else. No commit, no deploy -- the page is
 current on the next request, the same split the Action Network book uses.
 
 Cost
 ----
-A bundle is ~15 requests. A full slate of 16 live games at the two-minute live
-cadence is ~120 req/min against GOAT's 600, and bdl_common's limiter defaults to
-half of that anyway. Everything is cassetted, so a sweep is also an archive.
+A bundle is ~15 requests. A game is captured on its pregame cadence, once after
+it ends, and once overnight for stat corrections -- a full Sunday is a few
+hundred requests spread over the evening, not a sustained live rate.
 
 Usage:
     python3 scripts/bdl_refresh.py --once --dry-run        # what is due, no calls
@@ -230,7 +225,9 @@ def plan_sweep(schedule, stored, now, backfill=False, always=()):
             continue
         if st is None and plan["policy"] == "distant":
             continue
-        if last is None or now >= plan["next_ts"]:
+        # Never captured is due now -- except a game in progress, which waits
+        # for its post-game slot like any other: no in-game captures.
+        if (last is None and plan["policy"] != "postgame") or now >= plan["next_ts"]:
             due.append(row)
         else:
             waiting.append(row)
@@ -245,10 +242,10 @@ def plan_sweep(schedule, stored, now, backfill=False, always=()):
 def describe(g, plan, st, now):
     tag = f"{g['away']}@{g['home']}"
     age = f"{since(st['updated_ts'], now)} old" if st and st.get("updated_ts") else "never captured"
-    if not plan["interval_s"]:
-        every = "one-off   "
-    elif plan["interval_s"] < 60:                # live is 30s -- "every 0m" lied
-        every = f"every {plan['interval_s']:>3}s"
+    if plan.get("frozen"):
+        every = "settled   "
+    elif not plan["interval_s"]:
+        every = "one-off   "                    # postgame / nightly slot
     else:
         every = f"every {plan['interval_s'] // 60:>3}m"
     return (f"  {g['id']:>9}  {tag:<9} wk{str(g['week'] or '-'):<3} "
@@ -462,10 +459,7 @@ def main():
                     help="longest --loop sleep, seconds (default 600)")
     ap.add_argument("--exit-when-idle", type=int, default=0, metavar="SECONDS",
                     help="--loop only: exit 0 when the next game is further "
-                         "away than this, instead of sleeping. 0 disables. "
-                         "This is what makes a long-lived scheduled job cheap "
-                         "on a day with no football -- see "
-                         ".github/workflows/bdl-live-loop.yml")
+                         "away than this, instead of sleeping. 0 disables.")
     bdl.add_mode_args(ap)
     args = ap.parse_args()
 
@@ -528,10 +522,9 @@ def main():
         # that distinction is the entire point of this branch. Ask the
         # unclamped distance instead.
         #
-        # The thresholds line up with refresh_plan() without restating it: a
-        # live game naps 30s and an imminent one 600s, so any --exit-when-idle
-        # above ten minutes keeps the loop running through a game and drops it
-        # on a gameday/upcoming cadence, which the */15 sweep already covers.
+        # An imminent game naps 600s and nothing is tighter (no in-game
+        # captures), so any --exit-when-idle above ten minutes keeps the loop
+        # through the pregame window and drops it otherwise.
         if still_due:
             idle = 0.0
         elif waiting:

@@ -37,14 +37,21 @@
 
 /* The view tabs: Player Projections' (.pp-views) -- plain words on a rule,
  * the open one underlined in the accent, not boxed like the filters. */
-.pm-views {
+/* The tabs and the info button share one rule. */
+.pm-viewbar {
   display: flex;
-  gap: 20px;
+  align-items: center;
+  gap: 12px;
   margin: 4px 0 12px;
   border-bottom: 1px solid var(--border);
 }
-.pm-views .dd-btn {
+.pm-viewbar[hidden] { display: none; }
+.pm-views {
+  display: flex;
+  gap: 20px;
   margin-bottom: -1px;
+}
+.pm-views .dd-btn {
   padding: 6px 1px 7px;
   background: none;
   border: 0;
@@ -122,7 +129,10 @@
  * and the pressed state cross-fades between them. */
 .pm-toggle {
   display: inline-grid;
-  padding: 4px 12px;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 6px;
+  padding: 4px 12px 4px 9px;
   border: 1px solid var(--border); border-radius: 6px;
   background: var(--surface);
   font: inherit; font-size: 11.5px; font-weight: 600;
@@ -133,20 +143,20 @@
 .pm-toggle:focus-visible { outline: none; border-color: var(--accent); }
 .pm-toggle[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
 .pm-toggle[hidden] { display: none; }
-.pm-toggle-txt { grid-area: 1 / 1; text-align: center; white-space: nowrap; transition: opacity 0.16s ease, transform 0.16s ease; }
+.pm-toggle-ico { grid-area: 1 / 1; }
+.pm-toggle-txt { grid-area: 1 / 2; text-align: left; white-space: nowrap; transition: opacity 0.16s ease, transform 0.16s ease; }
 .pm-toggle .is-on,
 .pm-toggle[aria-pressed="true"] .is-off { opacity: 0; transform: translateY(-4px); }
 .pm-toggle[aria-pressed="true"] .is-on { opacity: 1; transform: none; }
 
 /* The chart's contents fade out while the sample swaps, then back in
- * (SWAP_MS in the script). */
-.pm-chart, .pm-implied, .pm-chart-head .pm-sec { transition: opacity 0.16s ease; }
+ * (SWAP_MS in the script). The heading and key stay put: neither changes. */
+.pm-chart, .pm-implied { transition: opacity 0.16s ease; }
 #pm-board.is-swapping .pm-chart,
-#pm-board.is-swapping .pm-implied,
-#pm-board.is-swapping .pm-chart-head .pm-sec { opacity: 0; }
+#pm-board.is-swapping .pm-implied { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pm-pick, .pm-toggle, .pm-toggle-txt, .pm-chart, .pm-implied, .pm-chart-head .pm-sec { transition: none; }
+  .pm-pick, .pm-toggle, .pm-toggle-txt, .pm-chart, .pm-implied { transition: none; }
   .pm-pick:hover { transform: none; }
 }
 
@@ -258,6 +268,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 4px 6px; background: var(--pm-head); border-bottom: 1px solid var(--border);
 }
+.pm-chart-head .pm-sec-title { font-size: 13px; color: var(--text-2); }
 .pm-key { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--text-3); }
 .pm-sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 6px; background: var(--c); }
 .pm-sw.is-away, .pm-c-svg .is-away { --c: var(--series-a); }
@@ -268,23 +279,44 @@
 .pm-c-band { fill: var(--surface-2); opacity: 0.45; }
 .pm-c-grid { stroke: var(--border-soft); stroke-width: 1; }
 .pm-c-rule { stroke: var(--border); stroke-width: 1; }
+.pm-c-sum { stroke: var(--border-soft); stroke-width: 1; stroke-dasharray: 2 3; }
 .pm-c-axis { stroke: var(--border); stroke-width: 1; }
 .pm-c-tick { font-size: 10.5px; fill: var(--text-4); font-variant-numeric: tabular-nums; }
-.pm-c-cap { font-size: 11.5px; font-weight: 600; fill: var(--text-3); }
-.pm-c-cap.is-proj { fill: var(--text-hi); font-weight: 700; }
-.pm-c-val { font-size: 11.5px; font-weight: 650; fill: var(--text-2); font-variant-numeric: tabular-nums; }
-.pm-c-val.is-proj { fill: var(--text-hi); }
-.pm-c-big { font-size: 13px; font-weight: 700; }
-.pm-c-rng { font-weight: 400; fill: var(--text-4); }
-.pm-c-box { fill: color-mix(in srgb, var(--c) 20%, transparent); stroke: color-mix(in srgb, var(--c) 45%, transparent); stroke-width: 1; }
-.pm-c-range { stroke: var(--c); stroke-width: 5; stroke-linecap: round; opacity: 0.75; }
+.pm-c-cap { font-size: 11px; font-weight: 600; fill: var(--text-3); }
+.pm-c-cap.is-proj { font-size: 14px; fill: var(--text-hi); font-weight: 700; }
+.pm-c-tt { font-size: 15px; font-weight: 700; fill: var(--text-hi); font-variant-numeric: tabular-nums; }
+.pm-c-tt-k { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; fill: var(--text-4); }
+/* The 8-in-10 band: a tint on the inputs, the team's color on the projection. */
+.pm-c-box { fill: color-mix(in srgb, var(--c) 18%, transparent); stroke: color-mix(in srgb, var(--c) 45%, transparent); stroke-width: 1; }
+.pm-c-box.is-proj { fill: color-mix(in srgb, var(--c) 55%, transparent); stroke: var(--c); }
 .pm-c-dot { fill: var(--c); opacity: 0.8; }
 .pm-c-dot.is-po { stroke: var(--text-hi); stroke-width: 1.2; opacity: 1; }
-.pm-c-diamond { fill: var(--text-hi); stroke: var(--surface); stroke-width: 1; }
-.pm-c-diamond.is-proj { stroke-width: 1.5; }
+/* The average: a tick; the median: a diamond. Both ringed in the surface. */
+.pm-c-mean-ring { stroke: var(--surface); stroke-width: 5; stroke-linecap: round; }
+.pm-c-mean { stroke: var(--text-hi); stroke-width: 2; stroke-linecap: round; }
+.pm-c-diamond { fill: var(--text-hi); stroke: var(--surface); stroke-width: 1.5; }
+.pm-c-diamond.is-proj { stroke-width: 2; }
 
-/* The implied numbers, off the two projected medians. */
-.pm-implied { display: flex; flex-wrap: wrap; border-top: 1px solid var(--border); }
+/* The marks' key, under the chart. */
+.pm-c-key {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+  padding: 6px 10px; border-top: 1px solid var(--border-soft);
+  font-size: 11px; color: var(--text-3);
+}
+.pm-c-key > span { display: inline-flex; align-items: center; gap: 5px; }
+.pm-c-key svg { display: block; overflow: visible; }
+.pm-c-key-band {
+  display: inline-block; width: 18px; height: 9px; border-radius: 3px;
+  background: color-mix(in srgb, var(--text-3) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-3) 50%, transparent);
+}
+.pm-c-key-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+.pm-c-key-dot.is-po { box-shadow: 0 0 0 1.2px var(--text-hi); }
+.pm-c-key .pm-c-key-sd { color: var(--text-4); }
+
+/* The implied numbers, off the two projected medians: their own card
+ * between the metrics table and the team-total chart. */
+.pm-implied { display: flex; flex-wrap: wrap; }
 .pm-imp {
   flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 1px;
   padding: 6px 4px; border-left: 1px solid var(--border-soft);
@@ -296,8 +328,82 @@
 /* The open tab's toggles, under the tab row; gone when the tab has none. */
 .pm-tools { flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 10px; }
 .pm-tools:not(:has(> :not([hidden]))) { display: none; }
+.pm-imp-sub { font-size: 11px; color: var(--text-4); }
 .pm-imp b { font-size: 15px; font-weight: 700; color: var(--text-hi); white-space: nowrap; }
-.pm-note { margin: 12px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--text-4); max-width: 820px; }
+.pm-note { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--text-3); }
+
+/* The info button, at the far end of the tab row. */
+.pm-info-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text-4);
+  cursor: pointer;
+}
+.pm-info-btn:hover { color: var(--text-hi); }
+.pm-info-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* The info modal: defense-vs-players' filters modal, wider for prose. */
+.pm-modal {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  margin: auto;
+  padding: 0;
+  background: var(--bg-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 16px 48px var(--overlay-strong);
+}
+.pm-modal::backdrop { background: var(--scrim); }
+.pm-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 8px 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.pm-modal-head h3 { margin: 0; font-size: 14px; font-weight: 650; color: var(--text-hi); }
+.pm-modal-x {
+  background: none;
+  border: 0;
+  padding: 0 4px;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text-4);
+  cursor: pointer;
+}
+.pm-modal-x:hover { color: var(--text-hi); }
+.pm-modal-body { padding: 14px 16px 16px; }
+
+/* ---- Notes: the game's, then each side's ----
+ * The game page's notes card: the matchup's own section across the top, the
+ * two teams side by side under it, away first. Every note here is this
+ * round's, so the bullets' week chip is off. */
+.pm-note-sec { padding: 10px 12px; min-width: 0; }
+.pm-note-teams { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+.pm-note-teams > .pm-note-sec + .pm-note-sec { border-left: 1px solid var(--border); }
+.pm-note-head {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 7px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--text-hi);
+}
+.pm-note-sub { font-weight: 600; color: var(--text-4); }
+.pm-note-logo { width: 20px; height: 20px; flex: none; }
+.pm-note-none { margin: 0; font-size: 11.5px; font-style: italic; color: var(--text-4); }
+.pm-note-msg { padding: 12px; }
+.pm-notes .tc-note-wk { display: none; }
+
+@media (max-width: 600px) {
+  .pm-note-teams { grid-template-columns: 1fr; }
+  .pm-note-teams > .pm-note-sec + .pm-note-sec { border-left: none; border-top: 1px solid var(--border); }
+}
 
 @media (max-width: 420px) {
   .pm-grid { grid-template-columns: 1fr; }

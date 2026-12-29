@@ -10,18 +10,15 @@
 # current on the next request, the same no-deploy path the Action Network book
 # takes. That is why this workflow needs no write permission and never pushes.
 #
-# WHAT THIS CADENCE CANNOT DO
+# NO LIVE SCORES
 #
-# GitHub's scheduled runners are best-effort: under load they fire five to
-# fifteen minutes late, and a */15 cron can miss slots entirely. That is fine
-# for a Tuesday and useless for a live game, whose policy asks for two minutes.
-# For a live slate, run the loop on a machine that is actually awake:
-#
-#     python3 scripts/bdl_refresh.py --loop --publish
-#
-# The two compose -- the loop and this workflow read the same state out of
-# Supabase, so whichever ran last simply moves the next-due time.
-#
+# Real-time scores and stats are off. refresh_plan() schedules no captures while
+# a game is in progress: one post-game capture ~3.5h after kickoff, one overnight
+# capture (07:00Z) for stat corrections, then the game is settled. GitHub's
+# drift only delays those by a sweep or two, which is fine. The nightly jobs
+# (quarter splits, defense vs. players, team stats, team context, the ledger)
+# read the settled bundles from 5am ET.
+
 # ALSO WORTH KNOWING
 #
 # - Scheduled workflows are disabled automatically after 60 days with no commits

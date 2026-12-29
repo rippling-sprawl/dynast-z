@@ -70,7 +70,7 @@ import time
 import unicodedata
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -147,28 +147,38 @@ STAT_IDENTITY = ("player", "team", "game")
 # /football/schedule/game/<id> can say when the page will next change instead of
 # leaving the reader to guess.
 #
-# The shape of it follows the market. Books have not posted a line eight days
-# out; it drifts through the week, moves through the day, and moves on every
-# snap. At the whistle it stops -- but the box score does not, because stat
-# corrections keep landing for a few hours, which is why a final game is not
-# frozen the moment it goes final.
+# Before kickoff the shape follows the market. Books have not posted a line eight
+# days out; it drifts through the week and moves through the day.
+#
+# NO IN-GAME CAPTURES. Real-time scores and stats are deliberately off: once a
+# game kicks off nothing is fetched until it should be over (POSTGAME_DELAY).
+# That post-game capture records the final, and one nightly capture
+# (NIGHTLY_HOUR_UTC) picks up the stat corrections that land afterwards. After
+# that the game is settled and never fetched again. Everything downstream
+# (standings, quarter splits, defense vs. players, team context, the ledger)
+# reads these final bundles from its own nightly job.
 
 HOUR = 3600
-# 30s, not the 2 minutes this used to be. Affordable because a live capture no
-# longer re-fetches the static sections: measured on NE@SEA week 1 2026 a
-# capture fell from 36 requests to 10, so a 16-game live slate at 30s costs
-# ~320 req/min against GOAT's 600 -- about what the old 2-minute cadence cost
-# before the carry-forward existed. See reusable_static().
-LIVE_INTERVAL = 30
 IMMINENT_INTERVAL = 10 * 60
 GAMEDAY_INTERVAL = HOUR
 UPCOMING_INTERVAL = 6 * HOUR
-SETTLING_INTERVAL = 30 * 60
 
-# How long after kickoff a final game keeps being re-fetched for stat
-# corrections. Six hours covers a 3.5-hour game plus the window in which the
-# league revises a fumble recovery or a target.
-SETTLING_WINDOW = 6 * HOUR
+# Kickoff to the first post-game capture. A regulation game runs ~3h10m; 3.5h
+# lands after most finals. A game still in progress then (overtime, weather
+# delay) is retried every POSTGAME_RETRY until it reads final.
+POSTGAME_DELAY = 3.5 * HOUR
+POSTGAME_RETRY = 30 * 60
+
+# The nightly stat-correction capture: the first 07:00 UTC (2-3am ET) after the
+# game should be over. Two hours ahead of the nightly jobs in .github/workflows
+# that read these bundles from 5am ET, so a late */15 sweep still usually lands
+# first.
+NIGHTLY_HOUR_UTC = 7
+
+# How long after kickoff an unfetched game still counts as "just played", and
+# is captured by an ordinary sweep rather than left to --backfill. Covers the
+# game plus the night that follows it.
+SETTLING_WINDOW = 30 * HOUR
 
 # Beyond this, nothing is fetched at all: there is no market to record.
 DISTANT_HORIZON = 8 * 24 * HOUR
@@ -177,8 +187,8 @@ DISTANT_HORIZON = 8 * 24 * HOUR
 # lives next to the cadence rather than being reinvented in JavaScript.
 REFRESH_NOTE = {
     "settled": "final and past stat corrections \u2014 this will not change again",
-    "settling": "final; stat corrections still land for a few hours",
-    "live": "in progress",
+    "settling": "final; one more capture overnight for stat corrections",
+    "postgame": "in progress \u2014 live scores are off; the final posts after the game",
     "imminent": "kickoff is close, lines move fastest now",
     "gameday": "game day",
     "upcoming": "more than a day out",
@@ -197,21 +207,11 @@ def refresh_plan(kickoff_ts, phase, last_ts=None, now=None):
     now = float(now if now is not None else time.time())
     to_kick = (kickoff_ts - now) if kickoff_ts else None
 
-    if phase == "final":
-        since = (now - kickoff_ts) if kickoff_ts else SETTLING_WINDOW + 1
-        if since > SETTLING_WINDOW:
-            policy, interval = "settled", None
-        else:
-            policy, interval = "settling", SETTLING_INTERVAL
-    elif phase == "live":
-        policy, interval = "live", LIVE_INTERVAL
-    elif to_kick is None:
+    if phase in ("final", "live") or (to_kick is not None and to_kick <= 0):
+        return _after_kickoff_plan(kickoff_ts, phase, last_ts, now)
+    if to_kick is None:
         # No kickoff to reason from. Hourly is the safe middle.
         policy, interval = "gameday", GAMEDAY_INTERVAL
-    elif to_kick <= 0:
-        # Kickoff has passed but status_state has not caught up. This is exactly
-        # the window in which it is about to, so poll at the live cadence.
-        policy, interval = "live", LIVE_INTERVAL
     elif to_kick <= 3 * HOUR:
         policy, interval = "imminent", IMMINENT_INTERVAL
     elif to_kick <= 36 * HOUR:
@@ -230,6 +230,62 @@ def refresh_plan(kickoff_ts, phase, last_ts=None, now=None):
         plan["next_at"] = datetime.fromtimestamp(
             plan["next_ts"], timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     return plan
+
+
+def nightly_after(ts):
+    """-> the first NIGHTLY_HOUR_UTC on the hour at or after `ts`."""
+    d = datetime.fromtimestamp(ts, timezone.utc).replace(
+        minute=0, second=0, microsecond=0)
+    n = d.replace(hour=NIGHTLY_HOUR_UTC)
+    if n.timestamp() < ts:
+        n += timedelta(days=1)
+    return n.timestamp()
+
+
+def _stamp(policy, next_ts):
+    plan = {"policy": policy, "interval_s": None,
+            "frozen": next_ts is None, "note": REFRESH_NOTE[policy]}
+    if next_ts is not None:
+        plan["next_ts"] = int(next_ts)
+        plan["next_at"] = datetime.fromtimestamp(
+            plan["next_ts"], timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return plan
+
+
+def _after_kickoff_plan(kickoff_ts, phase, last_ts, now):
+    """Kickoff has passed: no in-game polling. One post-game capture, one
+    nightly capture for stat corrections, then settled.
+
+    `next_ts` here is a fixed point in time, not last + interval, so nothing
+    is due while the game is being played no matter when it was last captured."""
+    if not kickoff_ts:
+        # Nothing to time from. Treat a final as settled; anything else gets the
+        # retry cadence so it is eventually read as final.
+        if phase == "final":
+            return _stamp("settled", None)
+        return _stamp("postgame", max((last_ts or now) + POSTGAME_RETRY, now))
+
+    postgame_at = kickoff_ts + POSTGAME_DELAY
+    nightly_at = nightly_after(postgame_at)
+
+    if phase != "final":
+        # In progress, or kicked off and not captured since. Wait for the
+        # expected end; past it, retry until the game reads final.
+        nxt = postgame_at
+        if last_ts is not None and last_ts >= postgame_at:
+            nxt = last_ts + POSTGAME_RETRY
+        return _stamp("postgame", max(nxt, now))
+
+    # Final. Settled once a capture has landed at or after the nightly slot --
+    # or once that slot is a full day behind us, so a missed nightly is not
+    # chased forever (and a never-captured game is left to --backfill).
+    if last_ts is not None and last_ts >= nightly_at:
+        return _stamp("settled", None)
+    if now > nightly_at + 24 * HOUR:
+        return _stamp("settled", None)
+    if last_ts is None:
+        return _stamp("settling", now)          # never captured: due now
+    return _stamp("settling", max(nightly_at, now))
 
 
 class PublishError(RuntimeError):
@@ -710,7 +766,7 @@ def build_bundle(g, label, title, mode, books=DEFAULT_BOOKS, carry=None):
     bundle["unavailable"] = notes
     bundle["timing"] = bdl.latency_summary()
     # Stamped last, off the phase this fetch actually observed -- a game that
-    # went final during the fetch gets the settling cadence, not the live one.
+    # went final during the fetch gets the settling cadence, not the postgame one.
     bundle["refresh"] = refresh_plan(kickoff.timestamp(), phase,
                                      bundle["fetched_ts"])
     return bundle

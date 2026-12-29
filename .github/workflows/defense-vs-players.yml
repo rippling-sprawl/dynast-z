@@ -1,4 +1,4 @@
-# Rebuild /football/defense-vs-players every Tuesday from 5:00am ET.
+# Rebuild /football/defense-vs-players nightly from 5:00am ET.
 #
 # Reads the box score of every final game this season out of Supabase
 # `game_odds` and writes what each defense gave up to `defense_vs_players`, one
@@ -34,7 +34,7 @@ name: Build Defense vs. Players
 
 on:
   schedule:
-    - cron: '17 9,10,13 * * 2'
+    - cron: '17 9,10,13 * * *'
   workflow_dispatch:
     inputs:
       season:

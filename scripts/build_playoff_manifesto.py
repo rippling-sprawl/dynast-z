@@ -337,6 +337,8 @@ def build_model(model_rows, rec, srs, pbp, inputs, status):
             "winsAbovePythag": round(actual - pyth_w, 1),
             "turnovers": s["takeaways"] - s["giveaways"],
             "takeaways": s["takeaways"], "giveaways": s["giveaways"],
+            "sackDiff": s["sacks"] - s["sacks_allowed"],
+            "sacks": s["sacks"], "sacksAllowed": s["sacks_allowed"],
             "downs": pct(s["third_conv"] + s["fourth_conv"], s["third_att"] + s["fourth_att"]),
             "thirdConv": s["third_conv"], "thirdAtt": s["third_att"],
             "fourthConv": s["fourth_conv"], "fourthAtt": s["fourth_att"],

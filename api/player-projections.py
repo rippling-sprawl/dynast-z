@@ -156,6 +156,10 @@ def game_row(s):
     g = s["game"]
     if g["date"][:10] < f"{g['season']}-09-01":
         return None
+    # Final games only: live stats are off. A game still in progress would
+    # otherwise land here as a partial line and sit in the 6-hour cache.
+    if (g.get("status_state") or "").lower() != "final":
+        return None
     team = (s.get("team") or {}).get("abbreviation") or ""
     home = g["home_team"]["abbreviation"] == team
     opp = g["visitor_team" if home else "home_team"]["abbreviation"]
