@@ -8,6 +8,11 @@
  *
  * Class names (bun-*, proj-*, tc-*) are kept from the fork, because the shared
  * notes, markets and standings scripts write them. */
+
+/* The VegasInsider skin the rest of the NFL pages wear (Standings, Quarter
+ * Edges, Pick 'Em…) — it is what sets the page title in display caps over the
+ * gold rule. See styles/base/vegasinsider.css. */
+@import url('/styles/base/vegasinsider.css');
 /* --- Section --- */
 .bun-section {
   margin: 28px 0 0;

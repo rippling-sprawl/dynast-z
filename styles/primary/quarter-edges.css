@@ -54,7 +54,7 @@
 .qe-table caption .qe-sub { margin-left: 6px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-4); }
 .qe-table thead th {
   border-bottom: 1px solid var(--border);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -72,19 +72,25 @@
 .qe-table col.qe-c { width: 44px; }
 .qe-table col.qe-c-edge { width: 52px; }
 
-/* Rank and logo, no name: the logo's title carries it. The side with the
- * higher Net leads the row and opens its Quarter Splits on this matchup; the
- * other side is plain. */
-.qe-table td.qe-team { text-align: left; overflow: hidden; }
-.qe-name { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-hi); font-weight: 600; text-decoration: none; }
-a.qe-name { width: max-content; border-radius: 4px; }
-a.qe-name:hover, a.qe-name:focus-visible { background: var(--surface-2); outline: 1px solid var(--accent); outline-offset: 2px; }
-.qe-name img { width: 22px; height: 22px; display: block; flex: none; }
-.qe-at { flex: none; width: 14px; text-align: center; font-size: 11px; color: var(--text-4); }
-.qe-rank { flex: none; min-width: 1ch; text-align: right; color: var(--text-4); font-weight: 500; font-variant-numeric: tabular-nums; }
+/* Playoff Matchups' team head: the logo covers the left 40% of the cell, the
+ * team's primary color behind it fading to transparent left to right. Rank
+ * (or vs/@) sits at the cell's far end, where the color has faded out. The
+ * side with the higher Net leads the row and opens its Quarter Splits on this
+ * matchup; the other side is plain. */
+.qe-table tbody td { box-sizing: border-box; height: 30px; padding-top: 0; padding-bottom: 0; }
+.qe-table td.qe-team {
+  padding: 0;
+  text-align: left;
+  overflow: hidden;
+  background: linear-gradient(to right, var(--team-bg, transparent), transparent);
+}
+.qe-name { display: flex; align-items: center; gap: 8px; width: 100%; height: 29px; min-width: 0; padding-right: 8px; box-sizing: border-box; color: var(--text-hi); font-weight: 600; text-decoration: none; }
+a.qe-name:hover, a.qe-name:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+a.qe-name:hover .qe-rank { color: var(--accent); }
+.qe-logo { display: block; flex: none; width: 40%; height: 100%; object-fit: cover; }
+.qe-at { flex: none; margin-left: auto; font-size: 11px; color: var(--text-4); }
+.qe-rank { flex: none; margin-left: auto; color: var(--text-4); font-weight: 500; font-variant-numeric: tabular-nums; }
 @media (max-width: 420px) {
-  .qe-name { gap: 5px; }
-  .qe-name img { width: 18px; height: 18px; }
   .qe-table col.qe-c { width: 38px; }
 }
 

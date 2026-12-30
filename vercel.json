@@ -259,6 +259,10 @@
       "destination": "/views/football/playoff-matchups.html"
     },
     {
+      "source": "/ncaaf/games/:week",
+      "destination": "/views/ncaaf/matchups.html"
+    },
+    {
       "source": "/football/bakers-oven/:leagueId/week-1",
       "destination": "/views/football/oven-week1.html"
     },

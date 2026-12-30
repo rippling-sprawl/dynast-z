@@ -2490,6 +2490,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif self.path.split("?")[0] == "/football/playoff-matchups":
             self.path = "/views/football/playoff-matchups.html"
             super().do_GET()
+        # The college equivalent, /ncaaf/games/{week}. Only "playoffs" is
+        # built; the page itself says so for any other week.
+        elif re.match(r"^/ncaaf/games/[^/]+/?$", self.path.split("?")[0]):
+            self.path = "/views/ncaaf/matchups.html"
+            super().do_GET()
         # Baker's Oven — live draft companion. /football/bakers-oven is the
         # account's saved-league list; /{leagueId} is that league's draft and
         # team picker; /{leagueId}/{rosterId} is that team's big board. Only

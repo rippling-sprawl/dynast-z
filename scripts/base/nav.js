@@ -81,6 +81,15 @@ const NAV_SECTIONS = [
     ],
   },
   {
+    // Everything that is not the NFL (or golf, which has its own hub). For
+    // now, college football: the CFP bracket and the bowls, on the NFL
+    // Playoff Matchups template (scripts/build_ncaaf_playoffs.py).
+    label: 'Other Sports',
+    items: [
+      { label: 'NCAAF Matchups', href: '/ncaaf/games/playoffs', emoji: '🏈' },
+    ],
+  },
+  {
     // Pools, not fixtures: the same slate played by a set of rules against
     // other people. Pick 'Em is every game, Survivor is one team a week.
     label: 'Games',

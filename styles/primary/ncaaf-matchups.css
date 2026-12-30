@@ -1,0 +1,52 @@
+/* /ncaaf/games/playoffs: what the college page adds to playoff-matchups.css.
+ * Everything else (tables, chart, tiles, tabs) is the NFL page's. */
+
+/* College logos are transparent marks, not full-bleed tiles: contained and
+ * padded on the team's color, where the NFL's are cropped to cover. */
+.nm-content .pm-logo { object-fit: contain; padding: 6px; box-sizing: border-box; height: 60px; }
+
+/* ---- the picker ---- */
+.nm-bar.is-cfp { --conf-color: #1d3a6b; }
+.nm-bar.is-bowls { --conf-color: #5b4a1f; }
+.nm-pick { flex-wrap: wrap; }
+.nm-pick-meta {
+  flex: 1 0 100%;
+  padding: 4px 10px 5px;
+  border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--text-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* A committee or AP rank (CFP games show the seed as #n instead). */
+.nm-rank { font-size: 10.5px; font-weight: 600; opacity: 0.8; }
+.nm-score { font-size: 12.5px; }
+
+/* The game on screen: its bowl and kickoff over the card. */
+.nm-game-meta { margin: 0 0 8px; font-size: 12.5px; color: var(--text-3); }
+.nm-game-meta b { color: var(--text-hi); font-weight: 600; }
+
+/* ---- Trenches: the field's placeholder ---- */
+.nm-missing {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  margin: 8px 12px 12px; padding: 18px 12px;
+  border: 1px dashed var(--border); border-radius: 8px;
+  font-size: 12.5px; color: var(--text-3); text-align: center;
+}
+.nm-missing p { margin: 0; }
+.nm-missing-logo { width: 32px; height: 32px; object-fit: contain; opacity: 0.7; }
+
+/* ---- the data footnotes ---- */
+.nm-fn { font-size: 0.68em; line-height: 0; margin-left: 1px; vertical-align: super; font-weight: 600; }
+.nm-fn a { color: var(--accent); text-decoration: none; padding: 0 1px; }
+.nm-fn a:hover, .nm-fn a:focus-visible { text-decoration: underline; }
+.nm-footnotes {
+  margin: 22px 0 8px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 12px; line-height: 1.5; color: var(--text-3);
+}
+.nm-footnotes h3 {
+  margin: 0 0 6px; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-4);
+}
+.nm-footnotes ol { margin: 0; padding-left: 20px; }
+.nm-footnotes li + li { margin-top: 3px; }
+.nm-footnotes li:target { color: var(--text-hi); }

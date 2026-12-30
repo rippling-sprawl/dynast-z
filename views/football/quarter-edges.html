@@ -31,6 +31,7 @@
   <script src="/scripts/base/nav.js"></script>
   <!-- The week's matchups come from the schedule file /football/schedule
        reads; the quarter lines from /api/quarter-splits. -->
+  <script src="/scripts/base/team-colors.js"></script>
   <script src="/scripts/components/nfl-pickers.js"></script>
   <script src="/scripts/components/nfl-schedule.js"></script>
   <script>initPage();</script>
@@ -73,13 +74,13 @@
 
     // Each period is a sum over the [q1, q2, q3, q4, ot] line. OT is in none.
     var PERIODS = [
-      // Laid out two across: the quarters in pairs, then the halves.
-      { key: '1q', label: '1Q', sub: '1st quarter', idx: [0] },
-      { key: '2q', label: '2Q', sub: '2nd quarter', idx: [1] },
-      { key: '3q', label: '3Q', sub: '3rd quarter', idx: [2] },
-      { key: '4q', label: '4Q', sub: '4th quarter, no OT', idx: [3] },
-      { key: '1h', label: '1H', sub: '1st half', idx: [0, 1] },
-      { key: '2h', label: '2H', sub: '2nd half, no OT', idx: [2, 3] }
+      // Laid out two across, in reading order: 1Q 2Q 1H, then 3Q 4Q 2H.
+      { key: '1q', label: '1Q', sub: '', idx: [0] },
+      { key: '2q', label: '2Q', sub: '', idx: [1] },
+      { key: '1h', label: '1H', sub: '', idx: [0, 1] },
+      { key: '3q', label: '3Q', sub: '', idx: [2] },
+      { key: '4q', label: '4Q', sub: 'no OT', idx: [3] },
+      { key: '2h', label: '2H', sub: 'no OT', idx: [2, 3] }
     ];
 
     // field: the median each view reads. splits: the Quarter Splits view a
@@ -104,7 +105,14 @@
     }
 
     function logo(abbr, name) {
-      return '<img ' + nflLogo(abbr, 22) + ' alt="' + esc(name) + '" title="' + esc(name) + '">';
+      return '<img class="qe-logo" ' + nflLogo(abbr, 64) + ' alt="' + esc(name) + '" title="' + esc(name) + '">';
+    }
+
+    // Playoff Matchups' team head: the logo covers its slot, the team's
+    // primary color behind it fading out to the right.
+    function teamCell(abbr, inner) {
+      var bg = teamColor('nfl', abbr);
+      return '<td class="qe-team"' + (bg ? ' style="--team-bg:' + bg + '"' : '') + '>' + inner + '</td>';
     }
 
     function round1(x) { return Math.round(x * 10) / 10; }
@@ -210,10 +218,10 @@
         // vs/@ from the leading team's side.
         var at = r.neutral || r.aHome ? 'vs' : '@';
         return '<tr>' +
-          '<td class="qe-team"><a class="qe-name" href="' + esc(splitsHref(r.a, week, v)) + '">' +
-            '<span class="qe-rank">' + (i + 1) + '</span>' + logo(r.a, names[r.a] || r.a) + '</a></td>' +
+          teamCell(r.a, '<a class="qe-name" href="' + esc(splitsHref(r.a, week, v)) + '">' +
+            logo(r.a, names[r.a] || r.a) + '<span class="qe-rank">' + (i + 1) + '</span></a>') +
           '<td class="' + (signed ? tone(r.aVal) : '') + '">' + (signed ? fmt(r.aVal) : r.aVal.toFixed(1)) + '</td>' +
-          '<td class="qe-team"><span class="qe-name is-opp"><span class="qe-at">' + at + '</span>' + logo(r.b, names[r.b] || r.b) + '</span></td>' +
+          teamCell(r.b, '<span class="qe-name is-opp">' + logo(r.b, names[r.b] || r.b) + '<span class="qe-at">' + at + '</span></span>') +
           '<td class="' + (signed ? tone(r.bVal) : '') + '">' + (signed ? fmt(r.bVal) : r.bVal.toFixed(1)) + '</td>' +
           '<td class="qe-edge">' + r.value.toFixed(1) + '</td>' +
           '</tr>';
@@ -234,7 +242,7 @@
           groupRow('Low Scores', cfg.low, 'is-low') +
           rowsHtml(totals(p, s.games, s.byTeam, cfg.field, false), v, s.week, s.names);
       return '<div class="qe-block"><table class="qe-table">' +
-        '<caption>' + esc(p.label) + '<span class="qe-sub">' + esc(p.sub) + '</span></caption>' +
+        '<caption>' + esc(p.label) + (p.sub ? '<span class="qe-sub">' + esc(p.sub) + '</span>' : '') + '</caption>' +
         '<colgroup><col><col class="qe-c"><col><col class="qe-c"><col class="qe-c-edge"></colgroup>' +
         '<thead><tr><th class="qe-team">Team</th><th>' + cfg.col + '</th><th class="qe-team">Opponent</th>' +
           '<th>' + cfg.col + '</th><th>' + cfg.value + '</th></tr></thead>' +

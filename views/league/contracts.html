@@ -63,7 +63,15 @@
     const leagueId = leagueMatch ? leagueMatch[1] : null;
     if (leagueId) initTabBar(leagueId);
     else {
-      document.getElementById('tab-bar').outerHTML = '<h1 class="contracts-title">NFL Contracts</h1>';
+      // /football/contracts is a football page, so it wears the skin the rest
+      // of them do (styles/base/vegasinsider.css): its `.masters-content h2`
+      // is the site's page title. The league tab keeps the league pages' look.
+      const skin = document.createElement('link');
+      skin.rel = 'stylesheet';
+      skin.href = '/styles/base/vegasinsider.css';
+      document.head.appendChild(skin);
+      document.querySelector('.contracts-content').classList.add('masters-content');
+      document.getElementById('tab-bar').outerHTML = '<h2 class="contracts-title">NFL Contracts</h2>';
       document.getElementById('owner-chips').remove();
     }
 

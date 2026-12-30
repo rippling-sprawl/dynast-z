@@ -4,6 +4,11 @@
  * The table is one long sortable list. On a phone it scrolls sideways under
  * a pinned Year + Team, the head held under the site header by srs.js. */
 
+/* The VegasInsider skin the rest of the NFL pages wear (Standings, Quarter
+ * Edges, Pick 'Em…) — it is what sets the page title in display caps over the
+ * gold rule. See styles/base/vegasinsider.css. */
+@import url('/styles/base/vegasinsider.css');
+
 .srs-lede { margin: -4px 0 12px; font-size: 13px; color: var(--text-3); max-width: 62ch; }
 
 .srs-controls { flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }

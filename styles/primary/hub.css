@@ -66,8 +66,7 @@
 .hub-card h3 {
   font-family: var(--vi-display);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.2px;
   color: var(--text-hi);
 }
 
@@ -84,10 +83,10 @@
  * cards, the gaps between them and the bands over them, so more of the list
  * fits on a screen. Every other hub page keeps the roomier spacing above. */
 
-.hub-home .hub-section { margin-top: 18px; }
+.hub-home .hub-section { margin-top: 12px; }
 .hub-home .hub-section + .hub-grid { margin-top: 8px; }
-.hub-home .hub-grid { gap: 8px; }
-.hub-home .hub-card { padding: 10px 12px; }
+.hub-home .hub-grid { gap: 4px; }
+.hub-home .hub-card { padding: 6px 12px; }
 
 /* With the bottom bar up, the bar already says where you are, so the page
  * title and subtitle go and the first band moves up to the top of the page.
