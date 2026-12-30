@@ -86,7 +86,7 @@
     // field: the median each view reads. splits: the Quarter Splits view a
     // team link opens on. high/low: what each section of the view picks out.
     var VIEWS = {
-      net: { field: 'net', col: 'Net', value: 'Edge', splits: 'diff' },
+      net: { field: 'net', col: 'Net', value: 'Pts', splits: 'diff' },
       off: { field: 'pf', col: 'PF', value: 'Total', splits: 'for', high: 'hot offenses', low: 'cold offenses' },
       def: { field: 'pa', col: 'PA', value: 'Total', splits: 'against', high: 'weak defenses', low: 'tough defenses' }
     };
@@ -105,7 +105,7 @@
     }
 
     function logo(abbr, name) {
-      return '<img class="qe-logo" ' + nflLogo(abbr, 64) + ' alt="' + esc(name) + '" title="' + esc(name) + '">';
+      return '<img class="qe-logo" ' + nflLogo(abbr, 160) + ' alt="' + esc(name) + '" title="' + esc(name) + '">';
     }
 
     // Playoff Matchups' team head: the logo covers its slot, the team's
@@ -211,17 +211,19 @@
 
     function rowsHtml(rows, v, week, names) {
       if (!rows.length) {
-        return '<tr><td class="qe-none" colspan="5">No matchups with completed games on both sides.</td></tr>';
+        return '<tr><td class="qe-none" colspan="6">No matchups with completed games on both sides.</td></tr>';
       }
       var signed = v === 'net';
-      return rows.map(function (r, i) {
+      return rows.map(function (r) {
         // vs/@ from the leading team's side.
         var at = r.neutral || r.aHome ? 'vs' : '@';
         return '<tr>' +
           teamCell(r.a, '<a class="qe-name" href="' + esc(splitsHref(r.a, week, v)) + '">' +
-            logo(r.a, names[r.a] || r.a) + '<span class="qe-rank">' + (i + 1) + '</span></a>') +
+            logo(r.a, names[r.a] || r.a) + '</a>') +
           '<td class="' + (signed ? tone(r.aVal) : '') + '">' + (signed ? fmt(r.aVal) : r.aVal.toFixed(1)) + '</td>' +
-          teamCell(r.b, '<span class="qe-name is-opp">' + logo(r.b, names[r.b] || r.b) + '<span class="qe-at">' + at + '</span></span>') +
+          '<td class="qe-at">' + at + '</td>' +
+          teamCell(r.b, '<a class="qe-name" href="' + esc(splitsHref(r.b, week, v)) + '">' +
+            logo(r.b, names[r.b] || r.b) + '</a>') +
           '<td class="' + (signed ? tone(r.bVal) : '') + '">' + (signed ? fmt(r.bVal) : r.bVal.toFixed(1)) + '</td>' +
           '<td class="qe-edge">' + r.value.toFixed(1) + '</td>' +
           '</tr>';
@@ -229,7 +231,7 @@
     }
 
     function groupRow(title, sub, cls) {
-      return '<tr class="qe-group ' + cls + '"><th colspan="5">' + esc(title) +
+      return '<tr class="qe-group ' + cls + '"><th colspan="6">' + esc(title) +
         '<span class="qe-sub">' + esc(sub) + '</span></th></tr>';
     }
 
@@ -243,15 +245,15 @@
           rowsHtml(totals(p, s.games, s.byTeam, cfg.field, false), v, s.week, s.names);
       return '<div class="qe-block"><table class="qe-table">' +
         '<caption>' + esc(p.label) + (p.sub ? '<span class="qe-sub">' + esc(p.sub) + '</span>' : '') + '</caption>' +
-        '<colgroup><col><col class="qe-c"><col><col class="qe-c"><col class="qe-c-edge"></colgroup>' +
-        '<thead><tr><th class="qe-team">Team</th><th>' + cfg.col + '</th><th class="qe-team">Opponent</th>' +
+        '<colgroup><col><col class="qe-c"><col class="qe-c-at"><col><col class="qe-c"><col class="qe-c-edge"></colgroup>' +
+        '<thead><tr><th class="qe-team">Team</th><th>' + cfg.col + '</th><th aria-hidden="true"></th><th class="qe-team">Opponent</th>' +
           '<th>' + cfg.col + '</th><th>' + cfg.value + '</th></tr></thead>' +
         '<tbody>' + body + '</tbody></table></div>';
     }
 
     var NOTES = {
       net: 'Net is points scored minus points allowed in that period · ' +
-        'Edge is the leading team\'s expected margin: its Net and its opponent\'s, turned round, averaged — (Net − opponent\'s Net) ÷ 2',
+        'Pts is the leading team\'s expected margin: its Net and its opponent\'s, turned round, averaged — (Net − opponent\'s Net) ÷ 2',
       off: 'PF is points scored in that period · ' +
         'Total is the two teams\' PF added: High Scores are the hottest offenses meeting, Low Scores the coldest',
       def: 'PA is points allowed in that period · ' +

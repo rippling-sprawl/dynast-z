@@ -45,7 +45,7 @@
   text-align: left;
   background: var(--surface-2);
   border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -54,7 +54,7 @@
 .qe-table caption .qe-sub { margin-left: 6px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-4); }
 .qe-table thead th {
   border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -63,6 +63,7 @@
 }
 .qe-table thead th.qe-team { text-align: left; }
 .qe-table td {
+  font-size: 15px;
   text-align: right;
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
@@ -71,25 +72,25 @@
 .qe-table tbody tr:last-child td { border-bottom: 0; }
 .qe-table col.qe-c { width: 44px; }
 .qe-table col.qe-c-edge { width: 52px; }
+.qe-table col.qe-c-at { width: 30px; }
 
-/* Playoff Matchups' team head: the logo covers the left 40% of the cell, the
- * team's primary color behind it fading to transparent left to right. Rank
- * (or vs/@) sits at the cell's far end, where the color has faded out. The
- * side with the higher Net leads the row and opens its Quarter Splits on this
- * matchup; the other side is plain. */
+/* Playoff Matchups' team head: the logo covers 40% of the cell, inset from
+ * the left edge, the team's primary color behind it fading to transparent
+ * left to right. vs/@ has its own column between the two teams. The side
+ * with the higher Net leads the row; either logo opens that team's Quarter
+ * Splits on this matchup. The logo is asked for at 160px (nflLogo),
+ * above the ~115px it can stretch to, so it is never upscaled. */
 .qe-table tbody td { box-sizing: border-box; height: 30px; padding-top: 0; padding-bottom: 0; }
 .qe-table td.qe-team {
   padding: 0;
   text-align: left;
   overflow: hidden;
-  background: linear-gradient(to right, var(--team-bg, transparent), transparent);
+  background: linear-gradient(to right, var(--team-bg, transparent), transparent 90%);
 }
-.qe-name { display: flex; align-items: center; gap: 8px; width: 100%; height: 29px; min-width: 0; padding-right: 8px; box-sizing: border-box; color: var(--text-hi); font-weight: 600; text-decoration: none; }
+.qe-name { display: flex; align-items: center; gap: 8px; width: 100%; height: 29px; min-width: 0; padding: 0 8px 0 10px; box-sizing: border-box; color: var(--text-hi); font-weight: 600; text-decoration: none; }
 a.qe-name:hover, a.qe-name:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
-a.qe-name:hover .qe-rank { color: var(--accent); }
-.qe-logo { display: block; flex: none; width: 40%; height: 100%; object-fit: cover; }
-.qe-at { flex: none; margin-left: auto; font-size: 11px; color: var(--text-4); }
-.qe-rank { flex: none; margin-left: auto; color: var(--text-4); font-weight: 500; font-variant-numeric: tabular-nums; }
+.qe-logo { display: block; flex: none; height: 50px; object-fit: cover; }
+.qe-table td.qe-at { padding: 0; text-align: center; font-size: 13px; color: var(--text-4); }
 @media (max-width: 420px) {
   .qe-table col.qe-c { width: 38px; }
 }
